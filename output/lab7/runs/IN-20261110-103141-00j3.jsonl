@@ -1,0 +1,6 @@
+{"ts":"2026-11-10T02:31:41.278Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"有豆腐和金针菇，想吃清淡点，两个人吃"}
+{"ts":"2026-11-10T02:31:43.826Z","event":"model.turn","step":"parse","ms":2543,"usage":{"prompt_tokens":246,"completion_tokens":76,"total_tokens":322,"completion_tokens_details":{"reasoning_tokens":48},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"ingredients\":[\"豆腐\",\"金针菇\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null}"}
+{"ts":"2026-11-10T02:31:43.832Z","event":"retrieve","ingredients":["豆腐","金针菇"],"candCount":8,"top":["R-009:香煎豆腐","R-015:番茄豆腐汤","R-050:豆腐鲫鱼汤"]}
+{"ts":"2026-11-10T02:32:57.172Z","event":"model.turn","step":"select","ms":73334,"usage":{"prompt_tokens":458,"completion_tokens":2151,"total_tokens":2609,"completion_tokens_details":{"reasoning_tokens":2095},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"dishes\":[{\"recipeId\":\"R-063\",\"reason\":\"同时用上豆腐和金针菇，菌菇煲清淡暖胃\"},{\"recipeId\":\"R-015\",\"reason\":\"番茄豆腐汤清淡，与菌菇煲搭配不重复\"}]}"}
+{"ts":"2026-11-10T02:32:57.173Z","event":"verify","ok":true,"issues":[],"dishes":["R-063:菌菇豆腐煲","R-015:番茄豆腐汤"]}
+{"ts":"2026-11-10T02:32:57.181Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":704,"ct":2227}

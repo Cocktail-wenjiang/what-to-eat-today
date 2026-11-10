@@ -1,0 +1,55 @@
+{
+ "taskId": "IN-20261110-121233-i9yj",
+ "version": "v2",
+ "input": "冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行",
+ "status": "OK",
+ "req": {
+  "raw": [
+   "西红柿",
+   "鸡蛋",
+   "葱"
+  ],
+  "ingredients": [
+   "番茄",
+   "鸡蛋",
+   "葱"
+  ],
+  "avoid": [],
+  "servings": 2,
+  "maxMinutes": null
+ },
+ "dishes": [
+  {
+   "id": "R-006",
+   "name": "番茄炒蛋",
+   "minutes": 10,
+   "have": [
+    "番茄",
+    "鸡蛋"
+   ],
+   "missing": [],
+   "coverage": 1,
+   "cite": "C2",
+   "reason": "用到番茄、鸡蛋，无缺，10分钟出餐"
+  },
+  {
+   "id": "R-001",
+   "name": "微波蒸蛋",
+   "minutes": 5,
+   "have": [
+    "鸡蛋"
+   ],
+   "missing": [],
+   "coverage": 1,
+   "cite": "C1",
+   "reason": "用到鸡蛋，无缺，5分钟快手菜"
+  }
+ ],
+ "issues": [],
+ "usage": {
+  "modelCalls": 2,
+  "promptTokens": 694,
+  "completionTokens": 1615
+ },
+ "ms": 55994
+}

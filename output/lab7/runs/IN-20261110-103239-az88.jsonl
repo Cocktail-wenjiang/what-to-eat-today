@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T02:32:39.847Z","event":"run.start","variant":"B0","input":"只剩一把面条和两个鸡蛋了，十分钟能搞定的"}
+{"ts":"2026-11-10T02:32:39.856Z","event":"retrieve","ingredients":["鸡蛋","面条"],"candCount":8}
+{"ts":"2026-11-10T02:32:39.860Z","event":"select.rule","dishes":["R-001:微波蒸蛋","R-088:葱油拌面","R-090:西红柿鸡蛋面"]}
+{"ts":"2026-11-10T02:32:39.864Z","event":"run.end","status":"OK","dishes":3,"modelCalls":0,"pt":0,"ct":0}

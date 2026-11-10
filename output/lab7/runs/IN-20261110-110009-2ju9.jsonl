@@ -1,0 +1,6 @@
+{"ts":"2026-11-10T03:00:09.157Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"有豆腐和金针菇，想吃清淡点，两个人吃"}
+{"ts":"2026-11-10T03:00:21.106Z","event":"model.turn","step":"parse","ms":11939,"usage":{"prompt_tokens":247,"completion_tokens":214,"total_tokens":461},"text":"{\"ingredients\":[\"豆腐\",\"金针菇\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
+{"ts":"2026-11-10T03:00:21.109Z","event":"retrieve","ingredients":["豆腐","金针菇"],"candCount":8,"top":["R-009:香煎豆腐","R-015:番茄豆腐汤","R-050:豆腐鲫鱼汤"]}
+{"ts":"2026-11-10T03:04:18.806Z","event":"model.turn","step":"select","ms":237693,"usage":{"prompt_tokens":437,"completion_tokens":2205,"total_tokens":2642,"prompt_tokens_details":{"cached_tokens":384}},"text":"{\"dishes\":[{\"recipeId\":\"R-015\",\"cite\":\"C2\",\"reason\":\"用到豆腐，清淡汤品，还缺番茄\"},{\"recipeId\":\"R-131\",\"cite\":\"C5\",\"reason\":\"用到金针菇，凉拌清爽，还缺小米辣\"}]}"}
+{"ts":"2026-11-10T03:04:18.807Z","event":"verify","ok":true,"issues":[],"dishes":["R-015:番茄豆腐汤","R-131:凉拌金针菇"]}
+{"ts":"2026-11-10T03:04:18.813Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":684,"ct":2419}

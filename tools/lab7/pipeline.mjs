@@ -7,15 +7,16 @@
  *   rule   基线 B0：子串匹配抽食材 + 规则排序选菜，全程不调模型
  *   raw    基线 B1：直接把原话交给模型，不给菜谱库
  */
-import { LIMITS } from './config.mjs'
+import { LIMITS, VERSIONS } from './config.mjs'
 import { chatStrict, checkShape, parseJson } from './llm.mjs'
 import { openLog, newTaskId } from './logger.mjs'
 import { buildParseMessages, buildRawMessages, buildSelectMessages, PROMPT_VERSION } from './prompt.mjs'
-import { candidateLine, candidates, extractBySubstring, loadRecipes, normalize } from './retrieve.mjs'
+import { candidateLine, candidates, extractBySubstring, loadRecipes, makeNormalizer } from './retrieve.mjs'
 import { verify } from './verify.mjs'
 
 /** 主链路：原型 */
 export async function runProto(input, version = 'v2') {
+	const cfgV = VERSIONS[version]
 	const taskId = newTaskId()
 	const log = openLog(taskId)
 	const t0 = Date.now()
@@ -45,25 +46,43 @@ export async function runProto(input, version = 'v2') {
 		return finish(rec, log, 'SCHEMA_INVALID', { error: { code: 'SCHEMA_INVALID', message: shapeErr } })
 	}
 
+	const norm = makeNormalizer(cfgV.synonym)
 	const rawIngredients = parsed.ingredients.map((s) => String(s).trim()).filter(Boolean)
-	const ingredients = [...new Set(rawIngredients.map(normalize))]
+	const ingredients = [...new Set(rawIngredients.map(norm))]
 	const avoid = (parsed.avoid || []).map((s) => String(s).trim()).filter(Boolean)
 	rec.req = { raw: rawIngredients, ingredients, avoid, servings: parsed.servings ?? null, maxMinutes: parsed.maxMinutes ?? null }
 
+	// ---- 2. v2 的前置判断：信息不足 / 超出范围，先于检索 ----
+	if (cfgV.guard) {
+		if (parsed.outOfScope) {
+			log.write('guard.outOfScope', { reason: parsed.scopeReason || '' })
+			return finish(rec, log, 'OUT_OF_SCOPE', { message: parsed.scopeReason || '这个问题超出本原型的能力范围' })
+		}
+		if (parsed.needsMore || ingredients.length === 0) {
+			log.write('guard.needsMore', { question: parsed.question || '' })
+			return finish(rec, log, 'INSUFFICIENT_INFO', { message: parsed.question || '没听出你手头有什么食材，说说冰箱里有什么？' })
+		}
+	}
+
 	// ---- 3. 检索候选 ----
 	const haveSet = new Set(ingredients)
-	const cands = candidates(haveSet, LIMITS)
+	const cands = candidates(haveSet, { ...LIMITS, version })
 	rec.candCount = cands.length
 	log.write('retrieve', { ingredients, candCount: cands.length, top: cands.slice(0, 3).map((c) => `${c.recipe.id}:${c.recipe.name}`) })
 
 	if (!cands.length) {
-		// 初版没有「候选为空」的出口，仍然把空列表交给模型，由模型决定怎么办
-		log.write('retrieve.empty', { note: '候选为空，仍调用模型' })
+		if (cfgV.guard) {
+			return finish(rec, log, 'NO_MATCH', {
+				message: `库里没有能用「${ingredients.join('、')}」做出来的菜，换几样食材再试试。`
+			})
+		}
+		// v1 没有这条出口：即使候选为空也继续让模型选，用来暴露问题
+		log.write('retrieve.empty', { note: 'v1 无空候选出口，继续调用模型' })
 	}
 
 	// ---- 4. 模型在候选里做取舍 ----
 	const lines = cands.map((c, i) => candidateLine(c, i))
-	const selRes = await chatStrict(buildSelectMessages(input, { ...rec.req, ingredients }, cands, lines), { maxTokens: LIMITS.tokens.select })
+	const selRes = await chatStrict(buildSelectMessages(version, input, { ...rec.req, ingredients }, cands, lines), { maxTokens: LIMITS.tokens.select })
 	rec.modelCalls++
 	if (selRes.ok) {
 		rec.pt += selRes.usage.prompt_tokens || 0
@@ -82,7 +101,7 @@ export async function runProto(input, version = 'v2') {
 	}
 
 	// ---- 5. 程序检查：菜必须在候选内、忌口不得冲突、覆盖率重算 ----
-	const checked = verify(selected.dishes, cands, haveSet, avoid)
+	const checked = verify(selected.dishes, cands, haveSet, avoid, version)
 	rec.issues = checked.issues
 	rec.dishes = checked.dishes
 	log.write('verify', { ok: checked.ok, issues: checked.issues, dishes: checked.dishes.map((d) => `${d.id}:${d.name}`) })
@@ -100,10 +119,10 @@ export function runRule(input) {
 	rec._t0 = t0
 	log.write('run.start', { variant: 'B0', input })
 
-	const ingredients = extractBySubstring(input)
+	const ingredients = extractBySubstring(input, false)
 	rec.req = { raw: ingredients, ingredients, avoid: [], servings: null, maxMinutes: null }
 	const haveSet = new Set(ingredients)
-	const cands = candidates(haveSet, LIMITS)
+	const cands = candidates(haveSet, { ...LIMITS, version: 'v1' })
 	rec.candCount = cands.length
 	log.write('retrieve', { ingredients, candCount: cands.length })
 

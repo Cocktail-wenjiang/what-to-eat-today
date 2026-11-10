@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T03:00:00.710Z","event":"run.start","variant":"B1","input":"有五花肉和半棵白菜，想做点下饭的"}
+{"ts":"2026-11-10T03:03:10.192Z","event":"model.turn","step":"raw","ms":189480,"usage":{"prompt_tokens":112,"completion_tokens":1734,"total_tokens":1846,"prompt_tokens_details":{"cached_tokens":64}},"text":"{\"dishes\":[{\"name\":\"醋溜白菜五花肉\",\"ingredients\":[\"五花肉\",\"白菜\",\"蒜\",\"干辣椒\",\"醋\",\"生抽\"],\"minutes\":20,\"reason\":\"五花肉煸出油脂，白菜帮子裹上酸辣芡汁，酸香开胃，特别下饭\"},{\"name\":\"五花肉炒白菜\",\"ingredients\":[\"五花肉\",\"白菜\",\"生抽\",\"蚝油\",\"蒜\"],\"minutes\":15,\"reason\":\"家常快手，肉片焦香白菜清甜，酱汁浓郁，直接拌饭能吃两碗\"},{\"name\":\"香辣白菜炒五花肉\",\"ingredients\":[\"五花肉\",\"白菜\",\"豆瓣酱\",\"蒜\",\"干辣椒\"],\"minutes\":25,\"reason\":\"豆瓣酱炒出红油，辣香扑鼻，白菜炒软吸满肉汁和酱香，重口下饭\"}]}"}
+{"ts":"2026-11-10T03:03:10.194Z","event":"verify","inLib":0,"total":3}
+{"ts":"2026-11-10T03:03:10.199Z","event":"run.end","status":"HALLUCINATED","dishes":3,"modelCalls":1,"pt":112,"ct":1734}

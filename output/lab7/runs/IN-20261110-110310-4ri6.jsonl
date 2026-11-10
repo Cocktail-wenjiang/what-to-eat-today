@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T03:03:10.206Z","event":"run.start","variant":"B1","input":"还剩点虾仁和一棵西兰花，最近在减脂"}
+{"ts":"2026-11-10T03:03:48.915Z","event":"model.turn","step":"raw","ms":38706,"usage":{"prompt_tokens":112,"completion_tokens":1169,"total_tokens":1281},"text":"{\"dishes\":[{\"name\":\"西兰花炒虾仁\",\"ingredients\":[\"虾仁\",\"西兰花\",\"蒜\",\"盐\",\"生抽\"],\"minutes\":15,\"reason\":\"少油快炒，高蛋白低脂肪，蒜提香不影响减脂\"},{\"name\":\"白灼虾仁西兰花\",\"ingredients\":[\"虾仁\",\"西兰花\",\"生抽\",\"醋\",\"香油\"],\"minutes\":12,\"reason\":\"水煮几乎无油，最大程度降低热量，蘸料提味\"},{\"name\":\"虾仁西兰花汤\",\"ingredients\":[\"虾仁\",\"西兰花\",\"姜\",\"盐\",\"白胡椒粉\"],\"minutes\":18,\"reason\":\"清淡暖胃，高蛋白低卡，饱腹感强适合减脂期\"}]}"}
+{"ts":"2026-11-10T03:03:48.917Z","event":"verify","inLib":0,"total":3}
+{"ts":"2026-11-10T03:03:48.922Z","event":"run.end","status":"HALLUCINATED","dishes":3,"modelCalls":1,"pt":112,"ct":1169}

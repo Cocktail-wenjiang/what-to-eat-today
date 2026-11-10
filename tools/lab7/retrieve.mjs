@@ -29,8 +29,25 @@ export function loadRecipes() {
 	return _recipes
 }
 
-export function normalize(name) {
-	return String(name || '').trim()
+export function loadSynonyms() {
+	const file = path.join(path.dirname(fileURLToPath(import.meta.url)), 'synonyms.json')
+	const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+	const map = {}
+	for (const [k, v] of Object.entries(raw)) {
+		if (k.startsWith('_')) continue
+		map[k] = v
+	}
+	return map
+}
+
+/** 归一化：启用同义词时把别名换成库内标准名；未启用时原样返回 */
+export function makeNormalizer(useSynonym) {
+	const syn = useSynonym ? loadSynonyms() : {}
+	return (name) => {
+		const s = String(name || '').trim()
+		if (!s) return ''
+		return syn[s] || s
+	}
 }
 
 /** 判断某食材是否属于「常备」，不计入缺失 */
@@ -62,18 +79,26 @@ export function scoreRecipe(recipe, haveSet) {
 }
 
 /**
- * 候选集：覆盖率与缺料数双门槛，按覆盖率排序。
+ * 候选集：覆盖率与缺料数双门槛，按「覆盖率优先、用时次之」排序。
+ * v1 只按覆盖率排；v2 加入用时与缺料惩罚（见 rank()）。
  */
 export function candidates(haveSet, opts) {
-	const { minCoverage, maxMissing, maxCandidates } = opts
+	const { minCoverage, maxMissing, maxCandidates, version } = opts
 	const rows = loadRecipes()
 		.map((r) => scoreRecipe(r, haveSet))
 		.filter((s) => s.need.length > 0)
 		.filter((s) => s.coverage >= minCoverage && s.missingCount <= maxMissing)
-		.map((s) => ({ ...s, score: s.coverage }))
+		.map((s) => ({ ...s, score: rank(s, version) }))
 		.sort((a, b) => b.score - a.score)
 		.slice(0, maxCandidates)
 	return rows
+}
+
+function rank(s, version) {
+	if (version === 'v1') return s.coverage
+	// v2：缺一样扣 0.15，超过 40 分钟按每 10 分钟扣 0.05 计入
+	const penalty = s.missingCount * 0.15 + Math.max(0, s.recipe.minutes - 40) / 200
+	return s.coverage - penalty
 }
 
 /** 把候选压成 prompt 里的一行，控制体积 */
@@ -85,13 +110,14 @@ export function candidateLine(s, index) {
  * 无 AI 基线 B0 的抽取方式：把输入按标点切开，用食材名做子串匹配。
  * 这是「不上模型」时最自然的做法，也是 v1 要超越的对象。
  */
-export function extractBySubstring(text) {
+export function extractBySubstring(text, useSynonym) {
+	const norm = makeNormalizer(useSynonym)
 	const names = new Set()
 	for (const r of loadRecipes()) for (const i of r.ingredients) names.add(i)
 	const hit = []
 	for (const name of names) {
 		if (name.length < 2) continue
-		if (text.includes(name)) hit.push(name)
+		if (text.includes(name)) hit.push(norm(name))
 	}
 	return [...new Set(hit)]
 }

@@ -103,7 +103,8 @@ export function modelConfig() {
 	return { ...cfg, model: MODEL }
 }
 
-/** 当前只有初版一套策略；第 2 周在此基础上加同义词、引用与边界出口 */
+/** 版本化的 Prompt 与检索策略，供 v1/v2 对比 */
 export const VERSIONS = {
-	v1: { label: '初版（第 1 周）' }
+	v1: { synonym: false, citation: false, guard: false, label: '初版（第 1 周）' },
+	v2: { synonym: true, citation: true, guard: true, label: '修订版（第 2 周）' }
 }

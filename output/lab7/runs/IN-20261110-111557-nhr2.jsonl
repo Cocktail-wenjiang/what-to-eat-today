@@ -1,0 +1,6 @@
+{"ts":"2026-11-10T03:15:57.392Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"还剩点虾仁和一棵西兰花，最近在减脂"}
+{"ts":"2026-11-10T03:16:25.886Z","event":"model.turn","step":"parse","ms":28488,"usage":{"prompt_tokens":136,"completion_tokens":153,"total_tokens":289},"text":"{\"ingredients\":[\"虾仁\",\"西兰花\"],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
+{"ts":"2026-11-10T03:16:25.887Z","event":"retrieve","ingredients":["虾仁","西兰花"],"candCount":8,"top":["R-007:蒜蓉西兰花","R-281:虾仁西兰花","R-010:虾仁滑蛋"]}
+{"ts":"2026-11-10T03:16:37.368Z","event":"model.turn","step":"select","ms":11476,"usage":{"prompt_tokens":343,"completion_tokens":706,"total_tokens":1049},"text":"{\"dishes\":[{\"recipeId\":\"R-281\",\"reason\":\"同时用上虾仁和西兰花，食材全齐，高蛋白低脂\"},{\"recipeId\":\"R-007\",\"reason\":\"只用现有西兰花，无额外食材，低卡减脂友好\"}]}"}
+{"ts":"2026-11-10T03:16:37.369Z","event":"verify","ok":true,"issues":[],"dishes":["R-281:虾仁西兰花","R-007:蒜蓉西兰花"]}
+{"ts":"2026-11-10T03:16:37.374Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":479,"ct":859}

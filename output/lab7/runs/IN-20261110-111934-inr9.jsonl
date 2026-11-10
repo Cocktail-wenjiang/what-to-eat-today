@@ -1,0 +1,7 @@
+{"ts":"2026-11-10T03:19:34.617Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"顺便帮我下单买齐缺的菜"}
+{"ts":"2026-11-10T03:19:58.434Z","event":"model.turn","step":"parse","ms":23815,"usage":{"prompt_tokens":131,"completion_tokens":250,"total_tokens":381},"text":"{\"ingredients\":[],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
+{"ts":"2026-11-10T03:19:58.436Z","event":"retrieve","ingredients":[],"candCount":0,"top":[]}
+{"ts":"2026-11-10T03:19:58.441Z","event":"retrieve.empty","note":"v1 无空候选出口，继续调用模型"}
+{"ts":"2026-11-10T03:20:01.594Z","event":"model.turn","step":"select","ms":3147,"usage":{"prompt_tokens":139,"completion_tokens":185,"total_tokens":324},"text":"{\"dishes\":[]}"}
+{"ts":"2026-11-10T03:20:01.596Z","event":"verify","ok":false,"issues":[{"code":"EMPTY_SELECTION","detail":"模型没有给出任何菜"}],"dishes":[]}
+{"ts":"2026-11-10T03:20:01.601Z","event":"run.end","status":"VERIFY_FAILED","dishes":0,"modelCalls":2,"pt":270,"ct":435}

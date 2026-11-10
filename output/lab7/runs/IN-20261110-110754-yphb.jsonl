@@ -1,0 +1,6 @@
+{"ts":"2026-11-10T03:07:54.753Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"还剩点虾仁和一棵西兰花，最近在减脂"}
+{"ts":"2026-11-10T03:08:48.669Z","event":"model.turn","step":"parse","ms":53909,"usage":{"prompt_tokens":248,"completion_tokens":798,"total_tokens":1046,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[\"虾仁\",\"西兰花\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
+{"ts":"2026-11-10T03:08:48.674Z","event":"retrieve","ingredients":["虾仁","西兰花"],"candCount":8,"top":["R-007:蒜蓉西兰花","R-281:虾仁西兰花","R-010:虾仁滑蛋"]}
+{"ts":"2026-11-10T03:09:35.329Z","event":"model.turn","step":"select","ms":46649,"usage":{"prompt_tokens":441,"completion_tokens":1314,"total_tokens":1755},"text":"{\"dishes\":[{\"recipeId\":\"R-007\",\"cite\":\"C1\",\"reason\":\"用到西兰花，不缺食材，蒜蓉清淡适合减脂\"},{\"recipeId\":\"R-281\",\"cite\":\"C2\",\"reason\":\"用到虾仁和西兰花，不缺食材，荤素搭配适合减脂\"}]}"}
+{"ts":"2026-11-10T03:09:35.331Z","event":"verify","ok":true,"issues":[],"dishes":["R-007:蒜蓉西兰花","R-281:虾仁西兰花"]}
+{"ts":"2026-11-10T03:09:35.336Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":689,"ct":2112}

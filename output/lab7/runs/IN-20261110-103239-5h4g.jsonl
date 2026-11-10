@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T02:32:39.785Z","event":"run.start","variant":"B0","input":"冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行"}
+{"ts":"2026-11-10T02:32:39.793Z","event":"retrieve","ingredients":["鸡蛋","西红柿"],"candCount":8}
+{"ts":"2026-11-10T02:32:39.794Z","event":"select.rule","dishes":["R-001:微波蒸蛋","R-078:冰镇糖拌西红柿","R-090:西红柿鸡蛋面"]}
+{"ts":"2026-11-10T02:32:39.799Z","event":"run.end","status":"OK","dishes":3,"modelCalls":0,"pt":0,"ct":0}

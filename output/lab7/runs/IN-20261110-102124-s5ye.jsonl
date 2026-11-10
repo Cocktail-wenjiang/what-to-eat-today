@@ -1,0 +1,5 @@
+{"ts":"2026-11-10T02:21:24.866Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行"}
+{"ts":"2026-11-10T02:21:51.228Z","event":"model.turn","step":"parse","ms":26353,"usage":{"prompt_tokens":256,"completion_tokens":85,"total_tokens":341,"completion_tokens_details":{"reasoning_tokens":57},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"ingredients\":[\"西红柿\",\"鸡蛋\",\"葱\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null}"}
+{"ts":"2026-11-10T02:21:51.245Z","event":"retrieve","ingredients":["西红柿","鸡蛋","葱"],"candCount":8,"top":["R-001:微波蒸蛋","R-078:冰镇糖拌西红柿","R-090:西红柿鸡蛋面"]}
+{"ts":"2026-11-10T02:22:23.824Z","event":"model.error","step":"select","ok":false,"code":"MODEL_EMPTY","message":"content 为空（finish=length）","ms":32576,"attempts":2}
+{"ts":"2026-11-10T02:22:23.826Z","event":"run.end","status":"MODEL_FAILED","dishes":0,"modelCalls":2,"pt":256,"ct":85}

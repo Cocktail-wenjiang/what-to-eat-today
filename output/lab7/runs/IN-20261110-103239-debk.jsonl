@@ -1,0 +1,3 @@
+{"ts":"2026-11-10T02:32:39.972Z","event":"run.start","variant":"B0","input":"我有和牛和黑松露，做个高级点的"}
+{"ts":"2026-11-10T02:32:39.974Z","event":"retrieve","ingredients":[],"candCount":0}
+{"ts":"2026-11-10T02:32:39.979Z","event":"run.end","status":"NO_MATCH","dishes":0,"modelCalls":0,"pt":0,"ct":0}

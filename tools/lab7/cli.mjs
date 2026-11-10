@@ -11,7 +11,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { LIMITS, MODEL, OUT_DIR, VERSIONS, modelConfig } from './config.mjs'
+import { LIMITS, MODEL, OUT_DIR, SEASONING, AROMATIC, VERSIONS, modelConfig } from './config.mjs'
 import { loadCases } from './eval/metrics.mjs'
 import { readLog } from './logger.mjs'
 import { runProto } from './pipeline.mjs'
@@ -48,9 +48,9 @@ function needModel() {
 async function cmdAsk() {
 	const flags = args.filter((a) => a.startsWith('--'))
 	const rest = args.filter((a) => !a.startsWith('--'))
-	const version = (flags.find((f) => f.startsWith('--v')) || '').split('=')[1] || 'v1'
+	const version = (flags.find((f) => f.startsWith('--v')) || '').split('=')[1] || 'v2'
 	const input = rest.join(' ')
-	if (!input) return console.error('用法：cli.mjs ask "你的原话"')
+	if (!input) return console.error('用法：cli.mjs ask "你的原话" --v=v2')
 
 	const cfg = needModel()
 	console.log(C.dim(`模型 ${cfg.model}｜版本 ${version}｜候选上限 ${LIMITS.maxCandidates}｜覆盖率门槛 ${LIMITS.minCoverage}`))
@@ -75,7 +75,7 @@ async function cmdAsk() {
 		console.log('\n' + C.bold('程序检查：'))
 		for (const i of rec.issues) console.log('  ' + C.red('✗') + ` ${i.code} — ${i.detail}`)
 	} else if (rec.status === 'OK') {
-		console.log('\n' + C.bold('程序检查：') + C.green(' 全部通过（菜在库、无忌口冲突、覆盖率达标）'))
+		console.log('\n' + C.bold('程序检查：') + C.green(' 全部通过（菜在库、无忌口冲突、覆盖率达标' + (version === 'v2' ? '、引用可追溯' : '') + '）'))
 	}
 	// 2.4 要求「展示或保存」：终端给人看，JSON 给程序看
 	const menuFile = saveMenu(rec, version, input)
@@ -127,7 +127,7 @@ function statusText(s) {
 function cmdCases() {
 	const cases = loadCases()
 	console.log(C.bold(`评测集 tools/lab7/eval/cases.json　共 ${cases.length} 条\n`))
-	console.log(C.dim('编号    分组      预期状态           输入'))
+	console.log(C.dim(pad('编号', 7) + pad('分组', 10) + pad('预期状态', 20) + '输入'))
 	console.log(C.dim('─'.repeat(100)))
 	for (const c of cases) {
 		console.log(`${c.id}  ${pad(c.group, 10)}${pad(c.expect, 20)}${c.input}`)
@@ -170,9 +170,9 @@ function cmdLog() {
 }
 
 function cmdVersions() {
-	console.log(C.bold('当前策略（config.mjs 的 VERSIONS）\n'))
+	console.log(C.bold('两版策略差异（config.mjs 的 VERSIONS）\n'))
 	for (const [k, v] of Object.entries(VERSIONS)) {
-		console.log(`  ${C.cyan(k)} ${v.label}　同义词归一 关｜引用编号 无｜无信息不足/超范围出口`)
+		console.log(`  ${C.cyan(k)} ${v.label}　同义词归一 ${v.synonym ? '开' : '关'}｜引用编号 ${v.citation ? '开' : '关'}｜信息不足/超范围出口 ${v.guard ? '开' : '关'}`)
 	}
 	console.log(C.dim(`\n当前模型 ${MODEL}｜候选上限 ${LIMITS.maxCandidates}｜覆盖率门槛 ${LIMITS.minCoverage}｜允许缺料 ${LIMITS.maxMissing} 样`))
 }
@@ -198,7 +198,7 @@ function cmdReport() {
 			pad(s.coverageMean == null ? '—' : String(s.coverageMean), 9),
 			pad(s.citationRate == null ? '—' : (s.citationRate * 100).toFixed(0) + '%', 9),
 			pad(String(s.modelCalls), 7),
-			pad(s.msP95 == null ? '—' : (s.msP95 / 1000).toFixed(1) + 's', 9)
+			pad(s.msP95 == null ? '—' : (s.msP95 < 1000 ? s.msP95 + 'ms' : (s.msP95 / 1000).toFixed(1) + 's'), 9)
 		]
 		console.log(cells.join(''))
 	}
@@ -209,16 +209,37 @@ function cmdReport() {
 	}
 }
 
+function cmdConfig() {
+	const cfg = modelConfig()
+	console.log(C.bold('集中配置（tools/lab7/config.mjs）\n'))
+	const rows = [
+		['MODEL', MODEL],
+		['网关地址', cfg.ok ? cfg.baseUrl : '（未配置）'],
+		['密钥', cfg.ok ? '已从 config.local.js / 环境变量读取，不在仓库内' : '缺失'],
+		['modelTimeoutMs', LIMITS.modelTimeoutMs + ' ms'],
+		['minCallGapMs', LIMITS.minCallGapMs + ' ms（主动限速）'],
+		['rateRetries / rateBackoffMs', `${LIMITS.rateRetries} 次 / ${LIMITS.rateBackoffMs} ms`],
+		['tokens.parse / select / raw', `${LIMITS.tokens.parse} / ${LIMITS.tokens.select} / ${LIMITS.tokens.raw}`],
+		['maxCandidates', LIMITS.maxCandidates + ' 道'],
+		['minCoverage / maxMissing', `${LIMITS.minCoverage} / ${LIMITS.maxMissing} 样`],
+		['SEASONING / AROMATIC', `${SEASONING.length} 项 / ${AROMATIC.length} 项（不计入缺料）`],
+		['VERSIONS', Object.keys(VERSIONS).join(' / ')]
+	]
+	for (const [k, v] of rows) console.log('  ' + pad(k, 30) + v)
+	console.log(C.dim('\n模型、Prompt 版本与影响结果的参数都在这一处；业务代码里没有硬编码。'))
+}
+
 function help() {
 	console.log(`实验7 原型：食材 → 一餐菜单
 
-  ask "<原话>"               跑一次完整链路
+  ask "<原话>" [--v=v1|v2]   跑一次完整链路
   cases                      列出 12 条评测样例
   bench                      实测各模型响应时间
+  config                     查看集中配置（模型 / 超时 / 阈值 / 预算）
   report                     四方案对比汇总（读 eval-*.json）
   show <编号> [版本]          查看某条样例的完整记录
   log <taskId>               查看一次运行的 JSONL 日志
-  versions                   查看当前策略
+  versions                   查看两版策略差异
 
 评测：node tools/lab7/eval/run.mjs all`)
 }
@@ -232,6 +253,9 @@ switch (cmd) {
 		break
 	case 'bench':
 		await cmdBench()
+		break
+	case 'config':
+		cmdConfig()
 		break
 	case 'report':
 		cmdReport()

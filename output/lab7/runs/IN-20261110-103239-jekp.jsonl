@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T02:32:39.881Z","event":"run.start","variant":"B0","input":"有五花肉和半棵白菜，想做点下饭的"}
+{"ts":"2026-11-10T02:32:39.888Z","event":"retrieve","ingredients":["五花肉","白菜"],"candCount":8}
+{"ts":"2026-11-10T02:32:39.893Z","event":"select.rule","dishes":["R-055:家常红烧肉","R-167:醋溜白菜","R-101:干锅花菜"]}
+{"ts":"2026-11-10T02:32:39.897Z","event":"run.end","status":"OK","dishes":3,"modelCalls":0,"pt":0,"ct":0}

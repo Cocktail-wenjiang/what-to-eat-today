@@ -1,0 +1,6 @@
+{"ts":"2026-11-10T02:30:53.391Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"下班晚了，家里有土豆和一块鸡胸肉，30 分钟内能做完的"}
+{"ts":"2026-11-10T02:30:56.417Z","event":"model.turn","step":"parse","ms":3018,"usage":{"prompt_tokens":252,"completion_tokens":101,"total_tokens":353,"completion_tokens_details":{"reasoning_tokens":73},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"ingredients\":[\"土豆\",\"鸡胸肉\"],\"servings\":null,\"avoid\":[],\"maxMinutes\":30}"}
+{"ts":"2026-11-10T02:30:56.419Z","event":"retrieve","ingredients":["土豆","鸡胸肉"],"candCount":6,"top":["R-084:酸辣土豆丝","R-200:香辣土豆片","R-014:青椒土豆丝"]}
+{"ts":"2026-11-10T02:31:41.265Z","event":"model.turn","step":"select","ms":44840,"usage":{"prompt_tokens":416,"completion_tokens":2690,"total_tokens":3106,"completion_tokens_details":{"reasoning_tokens":2640},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"dishes\":[{\"recipeId\":\"R-084\",\"reason\":\"酸辣土豆丝快手，用上土豆\"},{\"recipeId\":\"R-036\",\"reason\":\"宫保鸡丁用鸡胸肉，搭配合理\"}]}"}
+{"ts":"2026-11-10T02:31:41.266Z","event":"verify","ok":true,"issues":[],"dishes":["R-084:酸辣土豆丝","R-036:宫保鸡丁"]}
+{"ts":"2026-11-10T02:31:41.271Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":668,"ct":2791}

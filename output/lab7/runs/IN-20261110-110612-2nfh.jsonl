@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T03:06:12.437Z","event":"run.start","variant":"B1","input":"我有和牛和黑松露，做个高级点的"}
+{"ts":"2026-11-10T03:08:55.844Z","event":"model.turn","step":"raw","ms":163398,"usage":{"prompt_tokens":110,"completion_tokens":2000,"total_tokens":2110},"text":"{\"dishes\":[{\"name\":\"黑松露煎和牛\",\"ingredients\":[\"和牛\",\"黑松露\",\"黄油\",\"海盐\",\"黑胡椒\"],\"minutes\":15,\"reason\":\"经典高级做法，高温煎出和牛油脂香气，现刨黑松露提升奢华感，最能体现食材本味\"},{\"name\":\"黑松露和牛炒饭\",\"ingredients\":[\"和牛\",\"黑松露\",\"米饭\",\"鸡蛋\",\"葱花\"],\"minutes\":20,\"reason\":\"中式高级家常菜，和牛切粒煎香拌入炒饭，搭配黑松露片，口感丰富有层次\"},{\"name\":\"黑松露和牛意面\",\"ingredients\":[\"和牛\",\"黑松露\",\"意面\",\"黄油\",\"黑胡椒\"],\"minutes\":25,\"reason\":\"西式餐厅级搭配，和牛油脂乳化酱汁包裹意面，黑松露香气浓郁，适合浪漫晚餐\"}]}"}
+{"ts":"2026-11-10T03:08:55.846Z","event":"verify","inLib":0,"total":3}
+{"ts":"2026-11-10T03:08:55.856Z","event":"run.end","status":"HALLUCINATED","dishes":3,"modelCalls":1,"pt":110,"ct":2000}

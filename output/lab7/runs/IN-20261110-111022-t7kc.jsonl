@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T03:10:22.595Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"我有和牛和黑松露，做个高级点的"}
+{"ts":"2026-11-10T03:10:34.969Z","event":"model.turn","step":"parse","ms":12364,"usage":{"prompt_tokens":246,"completion_tokens":337,"total_tokens":583,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[\"和牛\",\"黑松露\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
+{"ts":"2026-11-10T03:10:34.971Z","event":"retrieve","ingredients":["和牛","黑松露"],"candCount":0,"top":[]}
+{"ts":"2026-11-10T03:10:34.976Z","event":"run.end","status":"NO_MATCH","dishes":0,"modelCalls":1,"pt":246,"ct":337}

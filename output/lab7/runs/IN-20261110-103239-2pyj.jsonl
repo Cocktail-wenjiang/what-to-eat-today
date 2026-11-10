@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T02:32:39.805Z","event":"run.start","variant":"B0","input":"下班晚了，家里有土豆和一块鸡胸肉，30 分钟内能做完的"}
+{"ts":"2026-11-10T02:32:39.812Z","event":"retrieve","ingredients":["土豆","鸡胸肉"],"candCount":6}
+{"ts":"2026-11-10T02:32:39.816Z","event":"select.rule","dishes":["R-084:酸辣土豆丝","R-200:香辣土豆片","R-014:青椒土豆丝"]}
+{"ts":"2026-11-10T02:32:39.820Z","event":"run.end","status":"OK","dishes":3,"modelCalls":0,"pt":0,"ct":0}

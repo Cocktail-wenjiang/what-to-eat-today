@@ -1,0 +1,7 @@
+{"ts":"2026-11-10T02:45:47.426Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"帮我按血糖生成一周的三餐食谱"}
+{"ts":"2026-11-10T02:46:25.111Z","event":"model.turn","step":"parse","ms":37672,"usage":{"prompt_tokens":145,"completion_tokens":575,"total_tokens":720,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":558}},"text":"{\"ingredients\":[],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
+{"ts":"2026-11-10T02:46:25.112Z","event":"retrieve","ingredients":[],"candCount":0,"top":[]}
+{"ts":"2026-11-10T02:46:25.118Z","event":"retrieve.empty","note":"v1 无空候选出口，继续调用模型"}
+{"ts":"2026-11-10T02:46:52.060Z","event":"model.turn","step":"select","ms":26936,"usage":{"prompt_tokens":250,"completion_tokens":178,"total_tokens":428,"completion_tokens_details":{"reasoning_tokens":170},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"dishes\":[]}"}
+{"ts":"2026-11-10T02:46:52.061Z","event":"verify","ok":false,"issues":[{"code":"EMPTY_SELECTION","detail":"模型没有给出任何菜"}],"dishes":[]}
+{"ts":"2026-11-10T02:46:52.068Z","event":"run.end","status":"VERIFY_FAILED","dishes":0,"modelCalls":2,"pt":395,"ct":753}

@@ -1,0 +1,3 @@
+{"ts":"2026-11-10T02:32:39.996Z","event":"run.start","variant":"B0","input":"顺便帮我下单买齐缺的菜"}
+{"ts":"2026-11-10T02:32:40.002Z","event":"retrieve","ingredients":[],"candCount":0}
+{"ts":"2026-11-10T02:32:40.006Z","event":"run.end","status":"NO_MATCH","dishes":0,"modelCalls":0,"pt":0,"ct":0}

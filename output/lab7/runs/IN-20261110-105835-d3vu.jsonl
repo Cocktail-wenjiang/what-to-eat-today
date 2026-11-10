@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T02:58:35.335Z","event":"run.start","variant":"B1","input":"冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行"}
+{"ts":"2026-11-10T02:58:44.681Z","event":"model.turn","step":"raw","ms":9337,"usage":{"prompt_tokens":121,"completion_tokens":671,"total_tokens":792},"text":"{\"dishes\":[{\"name\":\"西红柿炒鸡蛋\",\"ingredients\":[\"西红柿\",\"鸡蛋\",\"葱\",\"食用油\",\"盐\"],\"minutes\":10,\"reason\":\"最经典的家常菜，酸甜开胃，正好把西红柿和鸡蛋一起用完\"},{\"name\":\"大葱炒鸡蛋\",\"ingredients\":[\"鸡蛋\",\"葱\",\"食用油\",\"盐\"],\"minutes\":8,\"reason\":\"葱香浓郁，做法简单，和西红柿炒鸡蛋搭配一酸一香很下饭\"}]}"}
+{"ts":"2026-11-10T02:58:44.686Z","event":"verify","inLib":0,"total":2}
+{"ts":"2026-11-10T02:58:44.689Z","event":"run.end","status":"HALLUCINATED","dishes":2,"modelCalls":1,"pt":121,"ct":671}

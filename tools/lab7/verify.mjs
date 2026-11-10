@@ -7,7 +7,7 @@
  */
 import { LIMITS } from './config.mjs'
 
-export function verify(selected, cands, haveSet, avoid) {
+export function verify(selected, cands, haveSet, avoid, version) {
 	const issues = []
 	const byId = new Map(cands.map((c, i) => [c.recipe.id, { ...c, cite: 'C' + (i + 1) }]))
 	const avoidSet = new Set((avoid || []).map((a) => String(a).trim()).filter(Boolean))
@@ -44,6 +44,12 @@ export function verify(selected, cands, haveSet, avoid) {
 			issues.push({ code: 'LOW_COVERAGE', detail: `${hit.recipe.name} 覆盖率 ${hit.coverage.toFixed(2)}` })
 			continue
 		}
+		if (version === 'v2') {
+			const cite = String(d.cite || '').replace(/[\[\]]/g, '').trim()
+			if (!cite) issues.push({ code: 'CITATION_MISSING', detail: `${hit.recipe.name} 没有引用编号` })
+			else if (cite !== hit.cite) issues.push({ code: 'CITATION_MISMATCH', detail: `${hit.recipe.name} 引用 ${cite}，应为 ${hit.cite}` })
+		}
+
 		dishes.push({
 			id: hit.recipe.id,
 			name: hit.recipe.name,

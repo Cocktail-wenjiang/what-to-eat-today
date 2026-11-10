@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T02:32:39.827Z","event":"run.start","variant":"B0","input":"有豆腐和金针菇，想吃清淡点，两个人吃"}
+{"ts":"2026-11-10T02:32:39.830Z","event":"retrieve","ingredients":["豆腐","金针菇"],"candCount":8}
+{"ts":"2026-11-10T02:32:39.835Z","event":"select.rule","dishes":["R-009:香煎豆腐","R-015:番茄豆腐汤","R-050:豆腐鲫鱼汤"]}
+{"ts":"2026-11-10T02:32:39.841Z","event":"run.end","status":"OK","dishes":3,"modelCalls":0,"pt":0,"ct":0}

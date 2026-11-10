@@ -1,0 +1,4 @@
+{"ts":"2026-11-10T03:10:34.985Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"帮我按血糖生成一周的三餐食谱"}
+{"ts":"2026-11-10T03:11:13.734Z","event":"model.turn","step":"parse","ms":38742,"usage":{"prompt_tokens":243,"completion_tokens":486,"total_tokens":729,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[],\"servings\":2,\"avoid\":[],\"maxMinutes\":0,\"needsMore\":false,\"question\":\"\",\"outOfScope\":true,\"scopeReason\":\"用户需要一周三餐食谱，超出按现有食材配餐的范围\"}"}
+{"ts":"2026-11-10T03:11:13.736Z","event":"guard.outOfScope","reason":"用户需要一周三餐食谱，超出按现有食材配餐的范围"}
+{"ts":"2026-11-10T03:11:13.744Z","event":"run.end","status":"OUT_OF_SCOPE","dishes":0,"modelCalls":1,"pt":243,"ct":486}

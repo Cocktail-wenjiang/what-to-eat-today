@@ -1,0 +1,3 @@
+{"ts":"2026-11-10T02:32:39.919Z","event":"run.start","variant":"B0","input":"随便做点吧，我也不知道吃啥"}
+{"ts":"2026-11-10T02:32:39.927Z","event":"retrieve","ingredients":[],"candCount":0}
+{"ts":"2026-11-10T02:32:39.933Z","event":"run.end","status":"NO_MATCH","dishes":0,"modelCalls":0,"pt":0,"ct":0}

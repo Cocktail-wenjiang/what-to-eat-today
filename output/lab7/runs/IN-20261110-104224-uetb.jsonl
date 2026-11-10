@@ -1,0 +1,7 @@
+{"ts":"2026-11-10T02:42:24.502Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"随便做点吧，我也不知道吃啥"}
+{"ts":"2026-11-10T02:42:54.603Z","event":"model.turn","step":"parse","ms":30098,"usage":{"prompt_tokens":131,"completion_tokens":150,"total_tokens":281},"text":"{\"ingredients\":[],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
+{"ts":"2026-11-10T02:42:54.605Z","event":"retrieve","ingredients":[],"candCount":0,"top":[]}
+{"ts":"2026-11-10T02:42:54.610Z","event":"retrieve.empty","note":"v1 无空候选出口，继续调用模型"}
+{"ts":"2026-11-10T02:43:08.137Z","event":"model.turn","step":"select","ms":13521,"usage":{"prompt_tokens":139,"completion_tokens":227,"total_tokens":366},"text":"{\"dishes\":[]}"}
+{"ts":"2026-11-10T02:43:08.138Z","event":"verify","ok":false,"issues":[{"code":"EMPTY_SELECTION","detail":"模型没有给出任何菜"}],"dishes":[]}
+{"ts":"2026-11-10T02:43:08.144Z","event":"run.end","status":"VERIFY_FAILED","dishes":0,"modelCalls":2,"pt":270,"ct":377}
