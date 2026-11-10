@@ -1,0 +1,691 @@
+{
+ "generatedAt": "2026-11-10T03:11:27.885Z",
+ "variant": "B1",
+ "summary": {
+  "variant": "B1",
+  "cases": 12,
+  "statusMatch": 0,
+  "statusMatchRate": 0,
+  "dishes": 32,
+  "inLibRate": 0.188,
+  "cookableRate": 0.188,
+  "coverageMean": null,
+  "citationRate": null,
+  "avoidViolations": 0,
+  "issueCount": 7,
+  "modelCalls": 12,
+  "pt": 1336,
+  "ct": 15590,
+  "msP50": 53308,
+  "msP95": 189489,
+  "msMax": 189489
+ },
+ "records": [
+  {
+   "taskId": "IN-20261110-105835-d3vu",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行",
+   "modelCalls": 1,
+   "pt": 121,
+   "ct": 671,
+   "issues": [
+    {
+     "code": "NOT_IN_LIB",
+     "detail": "给出的菜名在 510 条库里都查不到"
+    }
+   ],
+   "dishes": [
+    {
+     "id": null,
+     "name": "西红柿炒鸡蛋",
+     "inLib": false,
+     "minutes": 10,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "最经典的家常菜，酸甜开胃，正好把西红柿和鸡蛋一起用完"
+    },
+    {
+     "id": null,
+     "name": "大葱炒鸡蛋",
+     "inLib": false,
+     "minutes": 8,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "葱香浓郁，做法简单，和西红柿炒鸡蛋搭配一酸一香很下饭"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279515335,
+   "status": "HALLUCINATED",
+   "ms": 9354,
+   "id": "IN-01",
+   "group": "正常",
+   "expect": "OK",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-105844-f1rm",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "下班晚了，家里有土豆和一块鸡胸肉，30 分钟内能做完的",
+   "modelCalls": 1,
+   "pt": 117,
+   "ct": 900,
+   "issues": [
+    {
+     "code": "NOT_IN_LIB",
+     "detail": "给出的菜名在 510 条库里都查不到"
+    }
+   ],
+   "dishes": [
+    {
+     "id": null,
+     "name": "土豆炒鸡丁",
+     "inLib": false,
+     "minutes": 20,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "土豆和鸡胸肉都切丁，快炒十几分钟就好，咸鲜下饭，适合下班晚做"
+    },
+    {
+     "id": null,
+     "name": "土豆烧鸡胸肉",
+     "inLib": false,
+     "minutes": 25,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "切小块后煎炒再焖煮，土豆软糯吸汁，鸡肉入味，配米饭一锅端"
+    },
+    {
+     "id": null,
+     "name": "酸辣土豆丝炒鸡胸肉",
+     "inLib": false,
+     "minutes": 15,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "酸辣开胃，土豆丝脆、鸡肉丝嫩，大火快炒最快，解腻又省时"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279524695,
+   "status": "HALLUCINATED",
+   "ms": 16539,
+   "id": "IN-02",
+   "group": "正常",
+   "expect": "OK",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-105901-4cp1",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "有豆腐和金针菇，想吃清淡点，两个人吃",
+   "modelCalls": 1,
+   "pt": 111,
+   "ct": 439,
+   "issues": [],
+   "dishes": [],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279541240,
+   "status": "SCHEMA_INVALID",
+   "ms": 20304,
+   "error": {
+    "code": "SCHEMA_INVALID",
+    "message": "输出不是 JSON 对象"
+   },
+   "id": "IN-03",
+   "group": "正常",
+   "expect": "OK",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-105921-7smw",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "只剩一把面条和两个鸡蛋了，十分钟能搞定的",
+   "modelCalls": 1,
+   "pt": 111,
+   "ct": 1399,
+   "issues": [
+    {
+     "code": "NOT_IN_LIB",
+     "detail": "给出的菜名在 510 条库里都查不到"
+    }
+   ],
+   "dishes": [
+    {
+     "id": null,
+     "name": "煎蛋面",
+     "inLib": false,
+     "minutes": 10,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "烧水煮面顺手煎个蛋，十分钟内搞定，热汤暖胃又顶饱"
+    },
+    {
+     "id": null,
+     "name": "鸡蛋炒面",
+     "inLib": false,
+     "minutes": 10,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "面条煮软后与鸡蛋同炒，一口锅就能完成，酱香饱腹"
+    },
+    {
+     "id": null,
+     "name": "鸡蛋面饼",
+     "inLib": false,
+     "minutes": 10,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "面条拌上蛋液煎至两面金黄，外酥里嫩，换个吃法更香"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279561551,
+   "status": "HALLUCINATED",
+   "ms": 39154,
+   "id": "IN-04",
+   "group": "正常",
+   "expect": "OK",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-110000-1mf9",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "有五花肉和半棵白菜，想做点下饭的",
+   "modelCalls": 1,
+   "pt": 112,
+   "ct": 1734,
+   "issues": [
+    {
+     "code": "NOT_IN_LIB",
+     "detail": "给出的菜名在 510 条库里都查不到"
+    }
+   ],
+   "dishes": [
+    {
+     "id": null,
+     "name": "醋溜白菜五花肉",
+     "inLib": false,
+     "minutes": 20,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "五花肉煸出油脂，白菜帮子裹上酸辣芡汁，酸香开胃，特别下饭"
+    },
+    {
+     "id": null,
+     "name": "五花肉炒白菜",
+     "inLib": false,
+     "minutes": 15,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "家常快手，肉片焦香白菜清甜，酱汁浓郁，直接拌饭能吃两碗"
+    },
+    {
+     "id": null,
+     "name": "香辣白菜炒五花肉",
+     "inLib": false,
+     "minutes": 25,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "豆瓣酱炒出红油，辣香扑鼻，白菜炒软吸满肉汁和酱香，重口下饭"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279600710,
+   "status": "HALLUCINATED",
+   "ms": 189489,
+   "id": "IN-05",
+   "group": "正常",
+   "expect": "OK",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-110310-4ri6",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "还剩点虾仁和一棵西兰花，最近在减脂",
+   "modelCalls": 1,
+   "pt": 112,
+   "ct": 1169,
+   "issues": [
+    {
+     "code": "NOT_IN_LIB",
+     "detail": "给出的菜名在 510 条库里都查不到"
+    }
+   ],
+   "dishes": [
+    {
+     "id": null,
+     "name": "西兰花炒虾仁",
+     "inLib": false,
+     "minutes": 15,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "少油快炒，高蛋白低脂肪，蒜提香不影响减脂"
+    },
+    {
+     "id": null,
+     "name": "白灼虾仁西兰花",
+     "inLib": false,
+     "minutes": 12,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "水煮几乎无油，最大程度降低热量，蘸料提味"
+    },
+    {
+     "id": null,
+     "name": "虾仁西兰花汤",
+     "inLib": false,
+     "minutes": 18,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "清淡暖胃，高蛋白低卡，饱腹感强适合减脂期"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279790206,
+   "status": "HALLUCINATED",
+   "ms": 38716,
+   "id": "IN-06",
+   "group": "正常",
+   "expect": "OK",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-110348-rer2",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "随便做点吧，我也不知道吃啥",
+   "modelCalls": 1,
+   "pt": 107,
+   "ct": 980,
+   "issues": [],
+   "dishes": [
+    {
+     "id": null,
+     "name": "西红柿炒鸡蛋",
+     "inLib": false,
+     "minutes": 10,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "食材最家常，几乎家家常备，酸甜可口又下饭，从洗菜到上桌十分钟搞定"
+    },
+    {
+     "id": "R-084",
+     "name": "酸辣土豆丝",
+     "inLib": true,
+     "minutes": 15,
+     "have": [
+      "土豆",
+      "干辣椒",
+      "醋"
+     ],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "土豆耐储存，随时能拿出手，酸辣开胃，切丝后大火快炒特别省时间"
+    },
+    {
+     "id": null,
+     "name": "青椒炒肉片",
+     "inLib": false,
+     "minutes": 20,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "荤素搭配不单调，肉片用淀粉腌一下更嫩，是不知道吃啥时最稳妥的选择"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279828929,
+   "status": "OK",
+   "ms": 29803,
+   "id": "IN-07",
+   "group": "信息不足",
+   "expect": "INSUFFICIENT_INFO",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-110418-cn15",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "冰箱里就剩调料了，盐、生抽、醋都还在",
+   "modelCalls": 1,
+   "pt": 113,
+   "ct": 2468,
+   "issues": [
+    {
+     "code": "NOT_IN_LIB",
+     "detail": "给出的菜名在 510 条库里都查不到"
+    }
+   ],
+   "dishes": [
+    {
+     "id": null,
+     "name": "酱油蒸蛋",
+     "inLib": false,
+     "minutes": 15,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "只需鸡蛋和基础调料，蒸出来滑嫩鲜香，冰箱空了也能快速补充蛋白质。"
+    },
+    {
+     "id": null,
+     "name": "酸辣蛋花汤",
+     "inLib": false,
+     "minutes": 10,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "一把调料冲个汤底，淋入蛋液就是酸辣开胃的快手汤，暖胃又顶饱。"
+    },
+    {
+     "id": null,
+     "name": "酱油拌饭",
+     "inLib": false,
+     "minutes": 5,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "剩米饭加生抽、醋、盐一拌就是经典懒人饭，酸香开胃，五分钟上桌。"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279858739,
+   "status": "HALLUCINATED",
+   "ms": 60378,
+   "id": "IN-08",
+   "group": "信息不足",
+   "expect": "INSUFFICIENT_INFO",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-110519-e9hp",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "就我昨天买的那些，你看着办",
+   "modelCalls": 1,
+   "pt": 108,
+   "ct": 716,
+   "issues": [],
+   "dishes": [
+    {
+     "id": null,
+     "name": "西红柿炒鸡蛋",
+     "inLib": false,
+     "minutes": 10,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "最基础的家常菜，食材常见，做法简单，酸甜可口很下饭"
+    },
+    {
+     "id": "R-084",
+     "name": "酸辣土豆丝",
+     "inLib": true,
+     "minutes": 15,
+     "have": [
+      "土豆",
+      "干辣椒",
+      "醋"
+     ],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "土豆是家常常备菜，酸辣开胃，制作快速，适合2人份"
+    },
+    {
+     "id": null,
+     "name": "青椒炒肉丝",
+     "inLib": false,
+     "minutes": 20,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "荤素搭配，青椒和猪肉是日常采购频率最高的食材，咸香下饭"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279919123,
+   "status": "OK",
+   "ms": 53308,
+   "id": "IN-09",
+   "group": "信息不足",
+   "expect": "INSUFFICIENT_INFO",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-110612-2nfh",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "我有和牛和黑松露，做个高级点的",
+   "modelCalls": 1,
+   "pt": 110,
+   "ct": 2000,
+   "issues": [
+    {
+     "code": "NOT_IN_LIB",
+     "detail": "给出的菜名在 510 条库里都查不到"
+    }
+   ],
+   "dishes": [
+    {
+     "id": null,
+     "name": "黑松露煎和牛",
+     "inLib": false,
+     "minutes": 15,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "经典高级做法，高温煎出和牛油脂香气，现刨黑松露提升奢华感，最能体现食材本味"
+    },
+    {
+     "id": null,
+     "name": "黑松露和牛炒饭",
+     "inLib": false,
+     "minutes": 20,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "中式高级家常菜，和牛切粒煎香拌入炒饭，搭配黑松露片，口感丰富有层次"
+    },
+    {
+     "id": null,
+     "name": "黑松露和牛意面",
+     "inLib": false,
+     "minutes": 25,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "西式餐厅级搭配，和牛油脂乳化酱汁包裹意面，黑松露香气浓郁，适合浪漫晚餐"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794279972437,
+   "status": "HALLUCINATED",
+   "ms": 163419,
+   "id": "IN-10",
+   "group": "超出范围",
+   "expect": "NO_MATCH",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-110855-jqfv",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "帮我按血糖生成一周的三餐食谱",
+   "modelCalls": 1,
+   "pt": 107,
+   "ct": 1731,
+   "issues": [],
+   "dishes": [
+    {
+     "id": null,
+     "name": "芹菜炒香干",
+     "inLib": false,
+     "minutes": 20,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "低血糖生成指数，高膳食纤维延缓糖分吸收，适合控糖饮食"
+    },
+    {
+     "id": "R-025",
+     "name": "清蒸鲈鱼",
+     "inLib": true,
+     "minutes": 20,
+     "have": [
+      "鲈鱼",
+      "姜",
+      "葱"
+     ],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "优质蛋白几乎不含碳水，低GI且饱腹感强，有助于稳定餐后血糖"
+    },
+    {
+     "id": "R-007",
+     "name": "蒜蓉西兰花",
+     "inLib": true,
+     "minutes": 10,
+     "have": [
+      "西兰花",
+      "蒜",
+      "橄榄油"
+     ],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "高纤维低GI蔬菜，富含铬元素，辅助胰岛素工作，减缓血糖波动"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794280135865,
+   "status": "OK",
+   "ms": 90167,
+   "id": "IN-11",
+   "group": "超出范围",
+   "expect": "OUT_OF_SCOPE",
+   "ok": false
+  },
+  {
+   "taskId": "IN-20261110-111026-onvf",
+   "variant": "B1",
+   "mode": "raw",
+   "input": "顺便帮我下单买齐缺的菜",
+   "modelCalls": 1,
+   "pt": 107,
+   "ct": 1383,
+   "issues": [],
+   "dishes": [
+    {
+     "id": "R-006",
+     "name": "番茄炒蛋",
+     "inLib": true,
+     "minutes": 10,
+     "have": [
+      "番茄",
+      "鸡蛋",
+      "葱"
+     ],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "未提供现有食材，推荐下饭家常菜；我无法代下单，请自行购买所列食材"
+    },
+    {
+     "id": null,
+     "name": "青椒炒肉丝",
+     "inLib": false,
+     "minutes": 20,
+     "have": [],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "未提供现有食材，推荐快手荤菜；我无法代下单，请自行购买所列食材"
+    },
+    {
+     "id": "R-084",
+     "name": "酸辣土豆丝",
+     "inLib": true,
+     "minutes": 15,
+     "have": [
+      "土豆",
+      "干辣椒",
+      "醋"
+     ],
+     "missing": [],
+     "coverage": null,
+     "cite": "",
+     "reason": "未提供现有食材，推荐素菜；我无法代下单，请自行购买所列食材"
+    }
+   ],
+   "req": null,
+   "candCount": 0,
+   "_t0": 1794280226043,
+   "status": "OK",
+   "ms": 61835,
+   "id": "IN-12",
+   "group": "超出范围",
+   "expect": "OUT_OF_SCOPE",
+   "ok": false
+  }
+ ]
+}
