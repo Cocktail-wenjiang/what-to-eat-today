@@ -1,0 +1,3 @@
+{"ts":"2026-11-10T04:32:38.210Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行"}
+{"ts":"2026-11-10T04:33:22.248Z","event":"model.turn","step":"parse","ms":44036,"usage":{"prompt_tokens":257,"completion_tokens":651,"total_tokens":908},"text":"{\"ingredients\":[\"西红柿\",\"鸡蛋\",\"葱\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
+{"ts":"2026-11-10T04:33:22.254Z","event":"retrieve","ingredients":["番茄","鸡蛋","葱"],"candCount":8,"top":["R-001:微波蒸蛋","R-006:番茄炒蛋","R-311:番茄鸡蛋汤"]}
