@@ -50,8 +50,10 @@ export function summarize(variant, records, cases) {
 		inLibRate: dishes.length ? +(inLib.length / dishes.length).toFixed(3) : 0,
 		cookableRate: dishes.length ? +(cookable.length / dishes.length).toFixed(3) : 0,
 		coverageMean: withCoverage.length ? +(withCoverage.reduce((s, d) => s + d.coverage, 0) / withCoverage.length).toFixed(3) : null,
-		// 引用可追溯只有 v2 要求：v1 的 cite 字段是候选序号，不代表「模型被要求给出引用」
-		citationRate: variant === 'v2' && dishes.length ? +(cited.length / dishes.length).toFixed(3) : null,
+		// 引用可追溯只有 v2 及之后要求：v1 的 cite 字段是候选序号，不代表「模型被要求给出引用」
+		citationRate: ['v2', 'v3'].includes(variant) && dishes.length ? +(cited.length / dishes.length).toFixed(3) : null,
+		// 份量不足只统计 v3：v1/v2 没有份量判断，记为 null 而不是 0
+		portionShort: variant === 'v3' ? dishes.filter((d) => (d.portionShort || []).length > 0).length : null,
 		avoidViolations,
 		issueCount,
 		modelCalls: records.reduce((s, r) => s + (r.modelCalls || 0), 0),

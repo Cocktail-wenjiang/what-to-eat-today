@@ -1,13 +1,13 @@
 /**
- * 模型调用：限流、超时、重试、JSON 解析、用量统计都在这里。
+ * 模型调用：降级链、限流、超时、重试、JSON 解析、用量统计都在这里。
  *
- * 实测发现网关有每分钟请求数上限（连续两次调用即返回 429 rpm exhausted），
- * 所以调用层必须做两件事，否则评测跑到一半就会整批失败：
- *   1. 全局最小调用间隔（LIMITS.minCallGapMs），主动把速率压到限流阈值以下；
- *   2. 429 单独退避重试（LIMITS.rateBackoffMs 递增），而不是当成 4xx 直接放弃。
- * 这两条都是「程序执行」的限制，不是提示词里的请求。
+ * 三条限制都由程序执行，不靠提示词：
+ *   1. 模型降级链：主模型超时或 5xx 时自动切下一个型号，整条链路不会因为
+ *      某一个型号抖动而失败（MODEL_CHAIN 见 config.mjs）；
+ *   2. 全局最小调用间隔：压住瞬时并发，撞上 429 再按退避重试；
+ *   3. 单次超时：按型号取值，重推理模型单独放宽。
  */
-import { LIMITS, modelConfig } from './config.mjs'
+import { LIMITS, MODEL_CHAIN, TIMEOUT_BY_MODEL, modelConfig } from './config.mjs'
 
 let lastCallAt = 0
 
@@ -20,13 +20,11 @@ async function throttle() {
 }
 
 /**
+ * 单个型号的调用，含限流退避、5xx 重试、空内容重试。
  * @returns {Promise<{ok:true, text:string, usage:object, ms:number, model:string, attempts:number}
  *                 | {ok:false, code:string, message:string, ms:number, attempts:number}>}
  */
-export async function chat(messages, { temperature = 0, maxTokens = 800, timeoutMs = LIMITS.modelTimeoutMs, model = '' } = {}) {
-	const cfg = modelConfig()
-	if (!cfg.ok) return { ok: false, code: 'NO_MODEL_CONFIG', message: cfg.reason, ms: 0, attempts: 0 }
-	const useModel = model || cfg.model
+async function chatOnce(cfg, messages, { temperature, maxTokens, timeoutMs, model }) {
 	const t0 = Date.now()
 
 	let softAttempt = 0 // 超时 / 5xx / 空内容
@@ -42,7 +40,7 @@ export async function chat(messages, { temperature = 0, maxTokens = 800, timeout
 			const res = await fetch(cfg.baseUrl + '/chat/completions', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey },
-				body: JSON.stringify({ model: useModel, messages, temperature, max_tokens: maxTokens }),
+				body: JSON.stringify({ model, messages, temperature, max_tokens: maxTokens }),
 				signal: ctrl.signal
 			})
 
@@ -71,7 +69,12 @@ export async function chat(messages, { temperature = 0, maxTokens = 800, timeout
 					await sleep(1500 * routeAttempt)
 					continue
 				}
-				last = { ok: false, code: res.status >= 500 ? 'MODEL_5XX' : 'MODEL_4XX', message: `HTTP ${res.status} ${body}`, ms: Date.now() - t0 }
+				last = {
+					ok: false,
+					code: res.status >= 500 ? 'MODEL_5XX' : 'MODEL_4XX',
+					message: `HTTP ${res.status} ${body}`,
+					ms: Date.now() - t0
+				}
 				if (res.status < 500 || softAttempt >= LIMITS.maxRetries) return { ...last, attempts: softAttempt + 1 }
 				softAttempt++
 				await sleep(1000 * softAttempt)
@@ -82,13 +85,25 @@ export async function chat(messages, { temperature = 0, maxTokens = 800, timeout
 			const msg = json.choices?.[0]?.message || {}
 			const text = msg.content || ''
 			if (!text.trim()) {
-				// reasoning 模型可能把 token 全花在思考上，content 为空
-				last = { ok: false, code: 'MODEL_EMPTY', message: `content 为空（finish=${json.choices?.[0]?.finish_reason}）`, ms: Date.now() - t0 }
+				// 个别型号会把 token 全花在思考上，content 为空
+				last = {
+					ok: false,
+					code: 'MODEL_EMPTY',
+					message: `content 为空（finish=${json.choices?.[0]?.finish_reason}）`,
+					ms: Date.now() - t0
+				}
 				if (softAttempt >= LIMITS.maxRetries) return { ...last, attempts: softAttempt + 1 }
 				softAttempt++
 				continue
 			}
-			return { ok: true, text, usage: json.usage || {}, ms: Date.now() - t0, model: useModel, attempts: softAttempt + rateAttempt + 1 }
+			return {
+				ok: true,
+				text,
+				usage: json.usage || {},
+				ms: Date.now() - t0,
+				model,
+				attempts: softAttempt + rateAttempt + 1
+			}
 		} catch (e) {
 			const aborted = e.name === 'AbortError'
 			last = {
@@ -106,6 +121,31 @@ export async function chat(messages, { temperature = 0, maxTokens = 800, timeout
 			clearTimeout(timer)
 		}
 	}
+}
+
+/**
+ * 对外入口：沿 MODEL_CHAIN 逐个尝试，第一个成功即返回。
+ * 请求类错误（4xx，非路由抖动）不降级——换个型号也是同样的拒绝。
+ */
+export async function chat(messages, { temperature = 0, maxTokens = 800, timeoutMs = 0, model = '' } = {}) {
+	const cfg = modelConfig()
+	if (!cfg.ok) return { ok: false, code: 'NO_MODEL_CONFIG', message: cfg.reason, ms: 0, attempts: 0 }
+
+	const chain = model ? [model] : MODEL_CHAIN
+	const tried = []
+	let firstFail = null
+
+	for (let i = 0; i < chain.length; i++) {
+		const m = chain[i]
+		const limit = timeoutMs || TIMEOUT_BY_MODEL[m] || LIMITS.modelTimeoutMs
+		const r = await chatOnce(cfg, messages, { temperature, maxTokens, timeoutMs: limit, model: m })
+		if (r.ok) return { ...r, model: m, fallbackFrom: tried.length ? tried : undefined }
+		tried.push({ model: m, code: r.code, message: r.message })
+		if (!firstFail) firstFail = r
+		if (r.code === 'MODEL_4XX') break
+	}
+
+	return { ...firstFail, code: firstFail?.code || 'MODEL_FAILED', tried }
 }
 
 /**

@@ -11,11 +11,12 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { LIMITS, MODEL, OUT_DIR, SEASONING, AROMATIC, VERSIONS, modelConfig } from './config.mjs'
+import { BENCH_MODELS, LIMITS, MODEL, MODEL_CHAIN, OUT_DIR, PORTION, SEASONING, AROMATIC, VERSIONS, modelConfig } from './config.mjs'
 import { loadCases } from './eval/metrics.mjs'
 import { readLog } from './logger.mjs'
 import { runProto } from './pipeline.mjs'
-import { chat } from './llm.mjs'
+import { loadSession } from './session.mjs'
+import { runBench } from './bench.mjs'
 
 const [, , cmd = 'help', ...args] = process.argv
 
@@ -45,43 +46,90 @@ function needModel() {
 	return cfg
 }
 
-async function cmdAsk() {
-	const flags = args.filter((a) => a.startsWith('--'))
-	const rest = args.filter((a) => !a.startsWith('--'))
-	const version = (flags.find((f) => f.startsWith('--v')) || '').split('=')[1] || 'v2'
-	const input = rest.join(' ')
-	if (!input) return console.error('用法：cli.mjs ask "你的原话" --v=v2')
-
-	const cfg = needModel()
-	console.log(C.dim(`模型 ${cfg.model}｜版本 ${version}｜候选上限 ${LIMITS.maxCandidates}｜覆盖率门槛 ${LIMITS.minCoverage}`))
-	console.log(C.dim('─'.repeat(78)))
-	console.log(C.bold('输入：') + input)
-
-	const rec = await runProto(input, version)
-
+/** 把一次运行的结果打到终端：ask 与 swap 共用 */
+function printRun(rec, version, input) {
 	console.log(C.bold('状态：') + statusText(rec.status))
 	if (rec.req) {
 		console.log(C.bold('抽出食材：') + (rec.req.ingredients.join('、') || '（无）') + C.dim(`　候选 ${rec.candCount} 道`))
+		const qty = Object.entries(rec.req.quantities || {})
+		if (qty.length) console.log(C.bold('手头数量：') + qty.map(([k, v]) => `${k} ${v.qty}${v.unit}`).join('、'))
+		if (rec.req.noPantry?.length) console.log(C.bold('家里没有：') + rec.req.noPantry.join('、'))
 		if (rec.req.avoid?.length) console.log(C.bold('忌口：') + rec.req.avoid.join('、'))
 	}
 	if (rec.message) console.log(C.bold('提示：') + rec.message)
 
 	for (const d of rec.dishes) {
 		const miss = d.missing.length ? C.yellow('缺 ' + d.missing.join('/')) : C.green('不用再买')
-		console.log(`\n  ${C.cyan('▸')} ${C.bold(d.name)} ${C.dim(d.id)}　${d.minutes} 分钟　覆盖率 ${(d.coverage * 100).toFixed(0)}%　${miss}`)
+		const short = d.portionShort?.length ? C.yellow('　份量不足 ' + d.portionShort.map((p) => p.name).join('/')) : ''
+		console.log(`\n  ${C.cyan('▸')} ${C.bold(d.name)} ${C.dim(d.id)}　${d.minutes} 分钟　覆盖率 ${(d.coverage * 100).toFixed(0)}%　${miss}${short}`)
 		if (d.reason) console.log(`    ${d.reason}`)
+	}
+	// v3：需要补料的菜单独列为备选，不混进主菜单
+	if (rec.suggestions?.length) {
+		console.log('\n' + C.bold('备选（需要补料）：'))
+		for (const d of rec.suggestions) {
+			console.log(`  ${C.dim('·')} ${d.name} ${C.dim(d.id)}　${d.minutes} 分钟　${C.yellow('缺 ' + d.missing.join('/'))}`)
+			if (d.reason) console.log(`    ${C.dim(d.reason)}`)
+		}
 	}
 	if (rec.issues?.length) {
 		console.log('\n' + C.bold('程序检查：'))
-		for (const i of rec.issues) console.log('  ' + C.red('✗') + ` ${i.code} — ${i.detail}`)
+		for (const i of rec.issues) {
+			const mark = i.code === 'PORTION_SHORT' ? C.yellow('!') : C.red('✗')
+			console.log('  ' + mark + ` ${i.code} — ${i.detail}`)
+		}
 	} else if (rec.status === 'OK') {
-		console.log('\n' + C.bold('程序检查：') + C.green(' 全部通过（菜在库、无忌口冲突、覆盖率达标' + (version === 'v2' ? '、引用可追溯' : '') + '）'))
+		console.log(
+			'\n' + C.bold('程序检查：') +
+				C.green(' 全部通过（菜在库、无忌口冲突、覆盖率达标' + (version !== 'v1' ? '、引用可追溯' : '') + '）')
+		)
 	}
 	// 2.4 要求「展示或保存」：终端给人看，JSON 给程序看
 	const menuFile = saveMenu(rec, version, input)
 	if (menuFile) console.log(C.dim(`菜单已保存 ${path.relative(process.cwd(), menuFile)}`))
-	console.log(C.dim(`\n任务编号 ${rec.taskId}｜模型调用 ${rec.modelCalls} 次｜${rec.pt} 输入 / ${rec.ct} 输出 token｜${rec.ms} ms`))
+	console.log(
+		C.dim(
+			`\n会话 ${rec.sessionId}｜任务 ${rec.taskId}｜模型调用 ${rec.modelCalls} 次｜${rec.pt} 输入 / ${rec.ct} 输出 token｜${rec.ms} ms`
+		)
+	)
 	console.log(C.dim(`日志 output/lab7/runs/${rec.taskId}.jsonl`))
+	if (rec.status === 'OK') console.log(C.dim(`换一道：node tools/lab7/cli.mjs swap ${rec.sessionId}`))
+}
+
+async function cmdAsk() {
+	const flags = args.filter((a) => a.startsWith('--'))
+	const rest = args.filter((a) => !a.startsWith('--'))
+	const version = (flags.find((f) => f.startsWith('--v')) || '').split('=')[1] || 'v3'
+	const input = rest.join(' ')
+	if (!input) return console.error('用法：cli.mjs ask "你的原话" --v=v3')
+
+	const cfg = needModel()
+	console.log(C.dim(`模型链 ${cfg.model} → …｜版本 ${version}｜候选上限 ${LIMITS.maxCandidates}｜覆盖率门槛 ${LIMITS.minCoverage}`))
+	console.log(C.dim('─'.repeat(78)))
+	console.log(C.bold('输入：') + input)
+
+	const rec = await runProto(input, version)
+	printRun(rec, version, input)
+}
+
+/**
+ * 换一道：读会话状态，复用上次抽出的需求，把已给过的菜排除后重排。
+ * 不重新解析口语，因此只花一次模型调用。
+ */
+async function cmdSwap() {
+	const id = args[0]
+	if (!id) return console.error('用法：cli.mjs swap <会话编号>（编号在 ask 输出的最后一行）')
+	const s = loadSession(id)
+	if (!s) return console.error('没有这个会话：' + id)
+
+	const cfg = needModel()
+	console.log(C.dim(`模型链 ${cfg.model} → …｜会话 ${id}｜已给过 ${s.exclude.length} 道`))
+	console.log(C.dim('─'.repeat(78)))
+	console.log(C.bold('原话：') + s.input)
+	console.log(C.bold('换一道') + C.dim('（复用上次需求，不再重新解析）'))
+
+	const rec = await runProto(s.input, s.version || 'v3', { session: s, reuseReq: s.req })
+	printRun(rec, s.version || 'v3', s.input)
 }
 
 function saveMenu(rec, version, input) {
@@ -139,18 +187,9 @@ function cmdCases() {
 
 async function cmdBench() {
 	needModel()
-	const prompt = '把这句话里的食材抽成 JSON 数组，只输出 JSON：冰箱里有鸡蛋、西红柿和半根葱'
-	const models = ['sensenova-6.8-flash-lite', 'glm-5.3-flash', 'MiniMax-M3.1-Flash', 'DeepSeek-V4.1-Flash']
-	console.log(C.bold('同一道题、同一网关，各模型一次调用的实测：\n'))
-	for (const m of models) {
-		const t0 = Date.now()
-		const r = await chat([{ role: 'user', content: prompt }], { maxTokens: 300, timeoutMs: 30_000, model: m })
-		const ms = Date.now() - t0
-		const flag = r.ok ? C.green('可用') : C.red('不可用')
-		const body = r.ok ? JSON.stringify(r.text.slice(0, 40)) : r.code + ' ' + r.message
-		console.log(`  ${m.padEnd(24)} ${String(ms).padStart(6)} ms  ${flag}  ${C.dim(body)}`)
-	}
-	console.log(C.dim('\n结论写进 config.mjs 的 MODEL 常量：只改一行即可换模型，业务代码不动。'))
+	console.log(C.bold('同一批真实任务、同一网关，各型号的实测耗时与输出合格情况：\n'))
+	await runBench(BENCH_MODELS, (s) => console.log(s))
+	console.log(C.dim('\n结论写进 config.mjs 的 MODEL_CHAIN：主模型失败时沿链条自动降级，业务代码不动。'))
 }
 
 function cmdShow() {
@@ -170,15 +209,22 @@ function cmdLog() {
 }
 
 function cmdVersions() {
-	console.log(C.bold('两版策略差异（config.mjs 的 VERSIONS）\n'))
+	console.log(C.bold('三版策略差异（config.mjs 的 VERSIONS）\n'))
 	for (const [k, v] of Object.entries(VERSIONS)) {
-		console.log(`  ${C.cyan(k)} ${v.label}　同义词归一 ${v.synonym ? '开' : '关'}｜引用编号 ${v.citation ? '开' : '关'}｜信息不足/超范围出口 ${v.guard ? '开' : '关'}`)
+		console.log(
+			`  ${C.cyan(k)} ${v.label}　同义词归一 ${v.synonym ? '开' : '关'}｜引用编号 ${v.citation ? '开' : '关'}` +
+				`｜信息不足/超范围出口 ${v.guard ? '开' : '关'}｜常备调料可配置 ${v.pantry ? '开' : '关'}｜份量判定 ${v.portion ? '开' : '关'}`
+		)
 	}
-	console.log(C.dim(`\n当前模型 ${MODEL}｜候选上限 ${LIMITS.maxCandidates}｜覆盖率门槛 ${LIMITS.minCoverage}｜允许缺料 ${LIMITS.maxMissing} 样`))
+	console.log(
+		C.dim(
+			`\n模型链 ${MODEL_CHAIN.join(' → ')}｜候选上限 ${LIMITS.maxCandidates}｜覆盖率门槛 ${LIMITS.minCoverage}｜允许缺料 ${LIMITS.maxMissing} 样`
+		)
+	)
 }
 
 function cmdReport() {
-	const variants = ['B0', 'B1', 'v1', 'v2']
+	const variants = ['B0', 'B1', 'v1', 'v2', 'v3']
 	const rows = []
 	for (const v of variants) {
 		const f = path.join(OUT_DIR, `eval-${v}.json`)
@@ -186,10 +232,13 @@ function cmdReport() {
 		rows.push(JSON.parse(fs.readFileSync(f, 'utf8')).summary)
 	}
 	if (!rows.length) return console.error('还没有评测结果，先跑 node tools/lab7/eval/run.mjs all')
-	console.log(C.bold('四个方案 · 同一批 12 条样例\n'))
-	const head = ['方案', '状态正确', '可做率', '覆盖率', '引用率', '调用', 'P95']
-	console.log(C.dim(head.map((h, i) => pad(h, [8, 10, 9, 9, 9, 7, 9][i])).join('')))
-	console.log(C.dim('─'.repeat(72)))
+	const n = rows[0].cases
+	console.log(C.bold(`五个方案 · 同一批 ${n} 条样例\n`))
+	const head = ['方案', '状态正确', '可做率', '覆盖率', '引用率', '调用', 'P50', 'P95']
+	const widths = [8, 10, 9, 9, 9, 7, 9, 9]
+	console.log(C.dim(head.map((h, i) => pad(h, widths[i])).join('')))
+	console.log(C.dim('─'.repeat(80)))
+	const fmt = (ms) => (ms == null ? '—' : ms < 1000 ? ms + 'ms' : (ms / 1000).toFixed(1) + 's')
 	for (const s of rows) {
 		const cells = [
 			pad(s.variant, 8),
@@ -198,14 +247,21 @@ function cmdReport() {
 			pad(s.coverageMean == null ? '—' : String(s.coverageMean), 9),
 			pad(s.citationRate == null ? '—' : (s.citationRate * 100).toFixed(0) + '%', 9),
 			pad(String(s.modelCalls), 7),
-			pad(s.msP95 == null ? '—' : (s.msP95 < 1000 ? s.msP95 + 'ms' : (s.msP95 / 1000).toFixed(1) + 's'), 9)
+			pad(fmt(s.msP50), 9),
+			pad(fmt(s.msP95), 9)
 		]
 		console.log(cells.join(''))
 	}
 	const v1 = rows.find((r) => r.variant === 'v1')
-	const v2 = rows.find((r) => r.variant === 'v2')
-	if (v1 && v2) {
-		console.log(C.dim(`\nv1 → v2：状态正确 ${v1.statusMatch} → ${v2.statusMatch}｜可做率 ${(v1.cookableRate * 100).toFixed(0)}% → ${(v2.cookableRate * 100).toFixed(0)}%`))
+	const v3 = rows.find((r) => r.variant === 'v3')
+	if (v1 && v3) {
+		console.log(
+			C.dim(
+				`\nv1 → v3：状态正确 ${v1.statusMatch} → ${v3.statusMatch}｜可做率 ` +
+					`${(v1.cookableRate * 100).toFixed(0)}% → ${(v3.cookableRate * 100).toFixed(0)}%｜` +
+					`P95 ${fmt(v1.msP95)} → ${fmt(v3.msP95)}`
+			)
+		)
 	}
 }
 
@@ -213,16 +269,17 @@ function cmdConfig() {
 	const cfg = modelConfig()
 	console.log(C.bold('集中配置（tools/lab7/config.mjs）\n'))
 	const rows = [
-		['MODEL', MODEL],
+		['MODEL_CHAIN', MODEL_CHAIN.join(' → ')],
 		['网关地址', cfg.ok ? cfg.baseUrl : '（未配置）'],
 		['密钥', cfg.ok ? '已从 config.local.js / 环境变量读取，不在仓库内' : '缺失'],
-		['modelTimeoutMs', LIMITS.modelTimeoutMs + ' ms'],
+		['modelTimeoutMs', LIMITS.modelTimeoutMs + ' ms（按型号可覆盖）'],
 		['minCallGapMs', LIMITS.minCallGapMs + ' ms（主动限速）'],
 		['rateRetries / rateBackoffMs', `${LIMITS.rateRetries} 次 / ${LIMITS.rateBackoffMs} ms`],
 		['tokens.parse / select / raw', `${LIMITS.tokens.parse} / ${LIMITS.tokens.select} / ${LIMITS.tokens.raw}`],
 		['maxCandidates', LIMITS.maxCandidates + ' 道'],
 		['minCoverage / maxMissing', `${LIMITS.minCoverage} / ${LIMITS.maxMissing} 样`],
-		['SEASONING / AROMATIC', `${SEASONING.length} 项 / ${AROMATIC.length} 项（不计入缺料）`],
+		['SEASONING / AROMATIC', `${SEASONING.length} 项 / ${AROMATIC.length} 项（默认常备，可被用户覆盖）`],
+		['PORTION.tolerance', `${PORTION.tolerance}（低于需求的这个比例才提示份量不足）`],
 		['VERSIONS', Object.keys(VERSIONS).join(' / ')]
 	]
 	for (const [k, v] of rows) console.log('  ' + pad(k, 30) + v)
@@ -232,14 +289,15 @@ function cmdConfig() {
 function help() {
 	console.log(`实验7 原型：食材 → 一餐菜单
 
-  ask "<原话>" [--v=v1|v2]   跑一次完整链路
-  cases                      列出 12 条评测样例
-  bench                      实测各模型响应时间
+  ask "<原话>" [--v=v1|v2|v3]  跑一次完整链路（默认 v3）
+  swap <会话编号>             换一道（复用上次需求，只花一次模型调用）
+  cases                      列出评测样例
+  bench                      实测各模型在两道真实任务上的耗时
   config                     查看集中配置（模型 / 超时 / 阈值 / 预算）
   report                     四方案对比汇总（读 eval-*.json）
   show <编号> [版本]          查看某条样例的完整记录
   log <taskId>               查看一次运行的 JSONL 日志
-  versions                   查看两版策略差异
+  versions                   查看三版策略差异
 
 评测：node tools/lab7/eval/run.mjs all`)
 }
@@ -247,6 +305,9 @@ function help() {
 switch (cmd) {
 	case 'ask':
 		await cmdAsk()
+		break
+	case 'swap':
+		await cmdSwap()
 		break
 	case 'cases':
 		cmdCases()

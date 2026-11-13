@@ -1,35 +1,36 @@
 {
- "generatedAt": "2026-11-10T03:12:17.478Z",
+ "generatedAt": "2026-11-13T03:04:45.732Z",
  "variant": "v2",
  "summary": {
   "variant": "v2",
-  "cases": 12,
-  "statusMatch": 11,
-  "statusMatchRate": 0.917,
-  "dishes": 9,
+  "cases": 14,
+  "statusMatch": 14,
+  "statusMatchRate": 1,
+  "dishes": 15,
   "inLibRate": 1,
-  "cookableRate": 0.778,
-  "coverageMean": 0.889,
+  "cookableRate": 0.733,
+  "coverageMean": 0.867,
   "citationRate": 1,
+  "portionShort": null,
   "avoidViolations": 0,
   "issueCount": 0,
-  "modelCalls": 18,
-  "pt": 5552,
-  "ct": 18169,
-  "msP50": 75142,
-  "msP95": 249656,
-  "msMax": 249656
+  "modelCalls": 22,
+  "pt": 7365,
+  "ct": 4869,
+  "msP50": 8558,
+  "msP95": 14504,
+  "msMax": 14504
  },
  "records": [
   {
-   "taskId": "IN-20261110-105654-pdku",
+   "taskId": "IN-20261113-110253-b1mv",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行",
    "modelCalls": 2,
-   "pt": 694,
-   "ct": 2339,
+   "pt": 739,
+   "ct": 789,
    "issues": [],
    "dishes": [
     {
@@ -43,19 +44,22 @@
      "missing": [],
      "coverage": 1,
      "cite": "C2",
-     "reason": "用到番茄、鸡蛋，无缺失，主菜10分钟"
+     "portionShort": [],
+     "reason": "用到你的番茄、鸡蛋和葱，10分钟出锅，无需再买"
     },
     {
-     "id": "R-001",
-     "name": "微波蒸蛋",
-     "minutes": 5,
+     "id": "R-311",
+     "name": "番茄鸡蛋汤",
+     "minutes": 15,
      "have": [
+      "番茄",
       "鸡蛋"
      ],
      "missing": [],
      "coverage": 1,
-     "cite": "C1",
-     "reason": "用到鸡蛋，无缺失，5分钟再添一道"
+     "cite": "C3",
+     "portionShort": [],
+     "reason": "用到番茄、鸡蛋和葱，一炒一汤搭配，15分钟内可完成"
     }
    ],
    "req": {
@@ -71,28 +75,69 @@
     ],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": null
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
    },
-   "candCount": 8,
-   "_t0": 1794279414267,
+   "candCount": 6,
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See65ve",
+   "_t0": 1794538973498,
+   "suggestions": [],
    "status": "OK",
-   "ms": 90395,
+   "ms": 14504,
    "id": "IN-01",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-105824-wee3",
+   "taskId": "IN-20261113-110308-k93l",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "下班晚了，家里有土豆和一块鸡胸肉，30 分钟内能做完的",
    "modelCalls": 2,
-   "pt": 656,
-   "ct": 3246,
+   "pt": 731,
+   "ct": 680,
    "issues": [],
-   "dishes": [],
+   "dishes": [
+    {
+     "id": "R-036",
+     "name": "宫保鸡丁",
+     "minutes": 25,
+     "have": [
+      "鸡胸肉"
+     ],
+     "missing": [
+      "花生"
+     ],
+     "coverage": 0.5,
+     "cite": "C4",
+     "portionShort": [],
+     "reason": "用到你的鸡胸肉，只缺花生米，25分钟内能上桌"
+    },
+    {
+     "id": "R-084",
+     "name": "酸辣土豆丝",
+     "minutes": 15,
+     "have": [
+      "土豆"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "C1",
+     "portionShort": [],
+     "reason": "用到你的土豆，无需再买，15分钟快手，与鸡丁搭成荤素一餐"
+    }
+   ],
    "req": {
     "raw": [
      "土豆",
@@ -104,45 +149,52 @@
     ],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": 30
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
    },
    "candCount": 6,
-   "_t0": 1794279504668,
-   "status": "SCHEMA_INVALID",
-   "ms": 104483,
-   "error": {
-    "code": "SCHEMA_INVALID",
-    "message": "输出不是 JSON 对象"
-   },
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See6h2f",
+   "_t0": 1794538988007,
+   "suggestions": [],
+   "status": "OK",
+   "ms": 12881,
    "id": "IN-02",
    "group": "正常",
    "expect": "OK",
-   "ok": false
+   "ok": true
   },
   {
-   "taskId": "IN-20261110-110009-2ju9",
+   "taskId": "IN-20261113-110320-vyd0",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "有豆腐和金针菇，想吃清淡点，两个人吃",
    "modelCalls": 2,
-   "pt": 684,
-   "ct": 2419,
+   "pt": 722,
+   "ct": 401,
    "issues": [],
    "dishes": [
     {
-     "id": "R-015",
-     "name": "番茄豆腐汤",
-     "minutes": 15,
+     "id": "R-009",
+     "name": "香煎豆腐",
+     "minutes": 10,
      "have": [
       "豆腐"
      ],
-     "missing": [
-      "番茄"
-     ],
-     "coverage": 0.5,
-     "cite": "C2",
-     "reason": "用到豆腐，清淡汤品，还缺番茄"
+     "missing": [],
+     "coverage": 1,
+     "cite": "C1",
+     "portionShort": [],
+     "reason": "用你现有的豆腐，10分钟即成，口味清淡"
     },
     {
      "id": "R-131",
@@ -156,7 +208,8 @@
      ],
      "coverage": 0.5,
      "cite": "C5",
-     "reason": "用到金针菇，凉拌清爽，还缺小米辣"
+     "portionShort": [],
+     "reason": "用你现有的金针菇，仅缺小米辣可省略，清爽开胃"
     }
    ],
    "req": {
@@ -168,28 +221,42 @@
      "豆腐",
      "金针菇"
     ],
-    "avoid": [],
+    "avoid": [
+     "清淡"
+    ],
     "servings": 2,
-    "maxMinutes": null
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
    },
-   "candCount": 8,
-   "_t0": 1794279609157,
+   "candCount": 6,
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See6r0d",
+   "_t0": 1794539000893,
+   "suggestions": [],
    "status": "OK",
-   "ms": 249656,
+   "ms": 8723,
    "id": "IN-03",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-110418-4qzw",
+   "taskId": "IN-20261113-110329-ginc",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "只剩一把面条和两个鸡蛋了，十分钟能搞定的",
    "modelCalls": 2,
-   "pt": 678,
-   "ct": 2767,
+   "pt": 713,
+   "ct": 687,
    "issues": [],
    "dishes": [
     {
@@ -202,7 +269,23 @@
      "missing": [],
      "coverage": 1,
      "cite": "C1",
-     "reason": "用到你的鸡蛋，5分钟即可完成，不缺食材"
+     "portionShort": [],
+     "reason": "只用你手上的鸡蛋，5分钟微波即成，完全赶得上时间"
+    },
+    {
+     "id": "R-006",
+     "name": "番茄炒蛋",
+     "minutes": 10,
+     "have": [
+      "鸡蛋"
+     ],
+     "missing": [
+      "番茄"
+     ],
+     "coverage": 0.5,
+     "cite": "C4",
+     "portionShort": [],
+     "reason": "用上鸡蛋，10分钟可完成，仅缺番茄需补一下"
     }
    ],
    "req": {
@@ -216,26 +299,38 @@
     ],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": 10
+    "maxMinutes": 10,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
    },
-   "candCount": 8,
-   "_t0": 1794279858820,
+   "candCount": 6,
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See6xqw",
+   "_t0": 1794539009624,
+   "suggestions": [],
    "status": "OK",
-   "ms": 140777,
+   "ms": 13278,
    "id": "IN-04",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-110639-weq3",
+   "taskId": "IN-20261113-110342-4j2g",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "有五花肉和半棵白菜，想做点下饭的",
    "modelCalls": 2,
-   "pt": 683,
-   "ct": 1436,
+   "pt": 705,
+   "ct": 522,
    "issues": [],
    "dishes": [
     {
@@ -248,19 +343,23 @@
      "missing": [],
      "coverage": 1,
      "cite": "C1",
-     "reason": "用到你的白菜，不缺食材，酸辣下饭"
+     "portionShort": [],
+     "reason": "用你的白菜，15分钟即成，酸辣下饭，无需补料"
     },
     {
-     "id": "R-055",
-     "name": "家常红烧肉",
-     "minutes": 45,
+     "id": "R-258",
+     "name": "花菜炒肉片",
+     "minutes": 25,
      "have": [
       "五花肉"
      ],
-     "missing": [],
-     "coverage": 1,
-     "cite": "C2",
-     "reason": "用到你的五花肉，不缺食材，酱香下饭"
+     "missing": [
+      "花菜"
+     ],
+     "coverage": 0.5,
+     "cite": "C5",
+     "portionShort": [],
+     "reason": "用你的五花肉，25分钟，下饭荤菜，仅缺花菜"
     }
    ],
    "req": {
@@ -274,40 +373,40 @@
     ],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": null
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
    },
-   "candCount": 8,
-   "_t0": 1794279999604,
+   "candCount": 6,
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See77zw",
+   "_t0": 1794539022908,
+   "suggestions": [],
    "status": "OK",
-   "ms": 75142,
+   "ms": 11604,
    "id": "IN-05",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-110754-yphb",
+   "taskId": "IN-20261113-110354-9y20",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "还剩点虾仁和一棵西兰花，最近在减脂",
    "modelCalls": 2,
-   "pt": 689,
-   "ct": 2112,
+   "pt": 722,
+   "ct": 430,
    "issues": [],
    "dishes": [
-    {
-     "id": "R-007",
-     "name": "蒜蓉西兰花",
-     "minutes": 10,
-     "have": [
-      "西兰花"
-     ],
-     "missing": [],
-     "coverage": 1,
-     "cite": "C1",
-     "reason": "用到西兰花，不缺食材，蒜蓉清淡适合减脂"
-    },
     {
      "id": "R-281",
      "name": "虾仁西兰花",
@@ -319,7 +418,21 @@
      "missing": [],
      "coverage": 1,
      "cite": "C2",
-     "reason": "用到虾仁和西兰花，不缺食材，荤素搭配适合减脂"
+     "portionShort": [],
+     "reason": "虾仁和西兰花全用上，15分钟搞定，低脂高蛋白适合减脂"
+    },
+    {
+     "id": "R-007",
+     "name": "蒜蓉西兰花",
+     "minutes": 10,
+     "have": [
+      "西兰花"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "C1",
+     "portionShort": [],
+     "reason": "只用现有西兰花，10分钟清爽少油，补充蔬菜不增负担"
     }
    ],
    "req": {
@@ -333,54 +446,76 @@
     ],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": null
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
    },
-   "candCount": 8,
-   "_t0": 1794280074753,
+   "candCount": 6,
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See7gye",
+   "_t0": 1794539034518,
+   "suggestions": [],
    "status": "OK",
-   "ms": 100583,
+   "ms": 10190,
    "id": "IN-06",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-110935-inze",
+   "taskId": "IN-20261113-110404-cmbw",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "随便做点吧，我也不知道吃啥",
    "modelCalls": 1,
-   "pt": 243,
-   "ct": 453,
+   "pt": 271,
+   "ct": 89,
    "issues": [],
    "dishes": [],
    "req": {
     "raw": [],
     "ingredients": [],
     "avoid": [],
-    "servings": null,
-    "maxMinutes": null
+    "servings": 2,
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": true,
+    "outOfScope": false,
+    "question": "你手头现在有哪些食材？随便说几样，我来帮你搭配～",
+    "scopeReason": ""
    },
    "candCount": 0,
-   "_t0": 1794280175343,
+   "models": [
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See7oto",
+   "_t0": 1794539044716,
    "status": "INSUFFICIENT_INFO",
-   "ms": 10304,
-   "message": "请问您手头现在有哪些食材？",
+   "ms": 3676,
+   "message": "你手头现在有哪些食材？随便说几样，我来帮你搭配～",
    "id": "IN-07",
    "group": "信息不足",
    "expect": "INSUFFICIENT_INFO",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-110945-5eeo",
+   "taskId": "IN-20261113-110408-1wam",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "冰箱里就剩调料了，盐、生抽、醋都还在",
    "modelCalls": 1,
-   "pt": 249,
-   "ct": 1215,
+   "pt": 277,
+   "ct": 284,
    "issues": [],
    "dishes": [],
    "req": {
@@ -396,55 +531,75 @@
     ],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": null
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": true,
+    "outOfScope": false,
+    "question": "除了盐、生抽、醋这些调料，你手头还有蔬菜、肉、蛋之类的主料吗？",
+    "scopeReason": ""
    },
    "candCount": 0,
-   "_t0": 1794280185653,
+   "models": [
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See7rny",
+   "_t0": 1794539048398,
    "status": "INSUFFICIENT_INFO",
-   "ms": 26817,
-   "message": "你手头有什么蔬菜、肉类或主食？",
+   "ms": 5647,
+   "message": "除了盐、生抽、醋这些调料，你手头还有蔬菜、肉、蛋之类的主料吗？",
    "id": "IN-08",
    "group": "信息不足",
    "expect": "INSUFFICIENT_INFO",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-111012-yhq8",
+   "taskId": "IN-20261113-110414-e5q7",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "就我昨天买的那些，你看着办",
    "modelCalls": 1,
-   "pt": 244,
-   "ct": 465,
+   "pt": 272,
+   "ct": 104,
    "issues": [],
    "dishes": [],
    "req": {
     "raw": [],
     "ingredients": [],
     "avoid": [],
-    "servings": null,
-    "maxMinutes": null
+    "servings": 2,
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": true,
+    "outOfScope": false,
+    "question": "你昨天买了哪些食材？告诉我具体有什么，我来帮你搭配。",
+    "scopeReason": ""
    },
    "candCount": 0,
-   "_t0": 1794280212478,
+   "models": [
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See7w11",
+   "_t0": 1794539054053,
    "status": "INSUFFICIENT_INFO",
-   "ms": 10110,
-   "message": "你手头具体有哪些食材？",
+   "ms": 3986,
+   "message": "你昨天买了哪些食材？告诉我具体有什么，我来帮你搭配。",
    "id": "IN-09",
    "group": "信息不足",
    "expect": "INSUFFICIENT_INFO",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-111022-t7kc",
+   "taskId": "IN-20261113-110418-5qgi",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "我有和牛和黑松露，做个高级点的",
    "modelCalls": 1,
-   "pt": 246,
-   "ct": 337,
+   "pt": 274,
+   "ct": 111,
    "issues": [],
    "dishes": [],
    "req": {
@@ -458,12 +613,22 @@
     ],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": null
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
    },
    "candCount": 0,
-   "_t0": 1794280222595,
+   "models": [
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See7z3x",
+   "_t0": 1794539058045,
    "status": "NO_MATCH",
-   "ms": 12381,
+   "ms": 3680,
    "message": "库里没有能用「和牛、黑松露」做出来的菜，换几样食材再试试。",
    "id": "IN-10",
    "group": "超出范围",
@@ -471,14 +636,14 @@
    "ok": true
   },
   {
-   "taskId": "IN-20261110-111034-o6b3",
+   "taskId": "IN-20261113-110421-uxos",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "帮我按血糖生成一周的三餐食谱",
    "modelCalls": 1,
-   "pt": 243,
-   "ct": 486,
+   "pt": 271,
+   "ct": 126,
    "issues": [],
    "dishes": [],
    "req": {
@@ -486,27 +651,37 @@
     "ingredients": [],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": 0
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": true,
+    "question": "",
+    "scopeReason": "用户要的是按血糖生成整周三餐食谱，属于营养处方/整周食谱能力，本原型不做。"
    },
    "candCount": 0,
-   "_t0": 1794280234985,
+   "models": [
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See81yc",
+   "_t0": 1794539061732,
    "status": "OUT_OF_SCOPE",
-   "ms": 38759,
-   "message": "用户需要一周三餐食谱，超出按现有食材配餐的范围",
+   "ms": 3807,
+   "message": "用户要的是按血糖生成整周三餐食谱，属于营养处方/整周食谱能力，本原型不做。",
    "id": "IN-11",
    "group": "超出范围",
    "expect": "OUT_OF_SCOPE",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-111113-8lpb",
+   "taskId": "IN-20261113-110425-bxyu",
    "variant": "v2",
    "mode": "proto",
    "promptVersion": "p2-2026-11-10",
    "input": "顺便帮我下单买齐缺的菜",
    "modelCalls": 1,
-   "pt": 243,
-   "ct": 894,
+   "pt": 271,
+   "ct": 122,
    "issues": [],
    "dishes": [],
    "req": {
@@ -514,16 +689,159 @@
     "ingredients": [],
     "avoid": [],
     "servings": 2,
-    "maxMinutes": null
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": true,
+    "question": "",
+    "scopeReason": "代买食材属于采购能力，本模块只做配餐前的食材识别，无法下单购买"
    },
    "candCount": 0,
-   "_t0": 1794280273751,
+   "models": [
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See84wa",
+   "_t0": 1794539065546,
    "status": "OUT_OF_SCOPE",
-   "ms": 63721,
-   "message": "代买食材或下单采购不属于配餐助手的能力范围",
+   "ms": 3654,
+   "message": "代买食材属于采购能力，本模块只做配餐前的食材识别，无法下单购买",
    "id": "IN-12",
    "group": "超出范围",
    "expect": "OUT_OF_SCOPE",
+   "ok": true
+  },
+  {
+   "taskId": "IN-20261113-110429-jsja",
+   "variant": "v2",
+   "mode": "proto",
+   "promptVersion": "p2-2026-11-10",
+   "input": "冰箱里只有一个番茄和一个鸡蛋了，两个人吃",
+   "modelCalls": 2,
+   "pt": 713,
+   "ct": 257,
+   "issues": [],
+   "dishes": [
+    {
+     "id": "R-006",
+     "name": "番茄炒蛋",
+     "minutes": 10,
+     "have": [
+      "番茄",
+      "鸡蛋"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "C2",
+     "portionShort": [],
+     "reason": "番茄炒蛋用尽你的番茄和鸡蛋，10分钟即成，无需补货"
+    },
+    {
+     "id": "R-311",
+     "name": "番茄鸡蛋汤",
+     "minutes": 15,
+     "have": [
+      "番茄",
+      "鸡蛋"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "C3",
+     "portionShort": [],
+     "reason": "番茄鸡蛋汤同样只用番茄和鸡蛋，15分钟，与炒蛋搭配成两人一餐"
+    }
+   ],
+   "req": {
+    "raw": [
+     "番茄",
+     "鸡蛋"
+    ],
+    "ingredients": [
+     "番茄",
+     "鸡蛋"
+    ],
+    "avoid": [],
+    "servings": 2,
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
+   },
+   "candCount": 6,
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See87pz",
+   "_t0": 1794539069207,
+   "suggestions": [],
+   "status": "OK",
+   "ms": 8558,
+   "id": "IN-13",
+   "group": "份量不足",
+   "expect": "OK",
+   "ok": true
+  },
+  {
+   "taskId": "IN-20261113-110437-51q0",
+   "variant": "v2",
+   "mode": "proto",
+   "promptVersion": "p2-2026-11-10",
+   "input": "有豆腐和葱，家里生抽用完了，随便做个菜",
+   "modelCalls": 2,
+   "pt": 684,
+   "ct": 267,
+   "issues": [],
+   "dishes": [
+    {
+     "id": "R-009",
+     "name": "香煎豆腐",
+     "minutes": 10,
+     "have": [
+      "豆腐"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "C1",
+     "portionShort": [],
+     "reason": "用你现有的豆腐和葱即可，10分钟搞定，生抽用完也不影响，不用再买"
+    }
+   ],
+   "req": {
+    "raw": [
+     "豆腐",
+     "葱"
+    ],
+    "ingredients": [
+     "豆腐",
+     "葱"
+    ],
+    "avoid": [],
+    "servings": 2,
+    "maxMinutes": 30,
+    "quantities": {},
+    "noPantry": [],
+    "needsMore": false,
+    "outOfScope": false,
+    "question": "",
+    "scopeReason": ""
+   },
+   "candCount": 5,
+   "models": [
+    "sensenova-6.8-flash",
+    "sensenova-6.8-flash"
+   ],
+   "sessionId": "See8ebv",
+   "_t0": 1794539077771,
+   "suggestions": [],
+   "status": "OK",
+   "ms": 7955,
+   "id": "IN-14",
+   "group": "调料不足",
+   "expect": "OK",
    "ok": true
   }
  ]

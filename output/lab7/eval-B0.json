@@ -1,28 +1,29 @@
 {
- "generatedAt": "2026-11-10T02:32:40.012Z",
+ "generatedAt": "2026-11-13T03:04:46.034Z",
  "variant": "B0",
  "summary": {
   "variant": "B0",
-  "cases": 12,
-  "statusMatch": 7,
-  "statusMatchRate": 0.583,
-  "dishes": 18,
+  "cases": 14,
+  "statusMatch": 9,
+  "statusMatchRate": 0.643,
+  "dishes": 24,
   "inLibRate": 1,
-  "cookableRate": 0.611,
-  "coverageMean": 0.824,
+  "cookableRate": 0.625,
+  "coverageMean": 0.826,
   "citationRate": null,
+  "portionShort": null,
   "avoidViolations": 0,
   "issueCount": 0,
   "modelCalls": 0,
   "pt": 0,
   "ct": 0,
-  "msP50": 14,
-  "msP95": 17,
-  "msMax": 17
+  "msP50": 13,
+  "msP95": 26,
+  "msMax": 26
  },
  "records": [
   {
-   "taskId": "IN-20261110-103239-5h4g",
+   "taskId": "IN-20261113-110445-rfmg",
    "variant": "B0",
    "mode": "rule",
    "input": "冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行",
@@ -41,6 +42,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的鸡蛋"
     },
     {
@@ -53,6 +55,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的西红柿"
     },
     {
@@ -68,6 +71,7 @@
      ],
      "coverage": 0.667,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的西红柿、鸡蛋"
     }
    ],
@@ -84,17 +88,18 @@
     "servings": null,
     "maxMinutes": null
    },
-   "candCount": 8,
-   "_t0": 1794277959785,
+   "candCount": 6,
+   "models": [],
+   "_t0": 1794539085745,
    "status": "OK",
-   "ms": 14,
+   "ms": 20,
    "id": "IN-01",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-103239-2pyj",
+   "taskId": "IN-20261113-110445-pruc",
    "variant": "B0",
    "mode": "rule",
    "input": "下班晚了，家里有土豆和一块鸡胸肉，30 分钟内能做完的",
@@ -113,6 +118,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的土豆"
     },
     {
@@ -125,6 +131,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的土豆"
     },
     {
@@ -139,6 +146,7 @@
      ],
      "coverage": 0.5,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的土豆"
     }
    ],
@@ -156,16 +164,17 @@
     "maxMinutes": null
    },
    "candCount": 6,
-   "_t0": 1794277959805,
+   "models": [],
+   "_t0": 1794539085770,
    "status": "OK",
-   "ms": 15,
+   "ms": 17,
    "id": "IN-02",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-103239-kkov",
+   "taskId": "IN-20261113-110445-tl1k",
    "variant": "B0",
    "mode": "rule",
    "input": "有豆腐和金针菇，想吃清淡点，两个人吃",
@@ -184,6 +193,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的豆腐"
     },
     {
@@ -198,6 +208,7 @@
      ],
      "coverage": 0.5,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的豆腐"
     },
     {
@@ -212,6 +223,7 @@
      ],
      "coverage": 0.5,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的豆腐"
     }
    ],
@@ -228,17 +240,18 @@
     "servings": null,
     "maxMinutes": null
    },
-   "candCount": 8,
-   "_t0": 1794277959827,
+   "candCount": 6,
+   "models": [],
+   "_t0": 1794539085792,
    "status": "OK",
-   "ms": 14,
+   "ms": 15,
    "id": "IN-03",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-103239-az88",
+   "taskId": "IN-20261113-110445-cdxo",
    "variant": "B0",
    "mode": "rule",
    "input": "只剩一把面条和两个鸡蛋了，十分钟能搞定的",
@@ -257,6 +270,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的鸡蛋"
     },
     {
@@ -269,6 +283,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的面条"
     },
     {
@@ -284,6 +299,7 @@
      ],
      "coverage": 0.667,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的鸡蛋、面条"
     }
    ],
@@ -300,8 +316,9 @@
     "servings": null,
     "maxMinutes": null
    },
-   "candCount": 8,
-   "_t0": 1794277959847,
+   "candCount": 6,
+   "models": [],
+   "_t0": 1794539085812,
    "status": "OK",
    "ms": 17,
    "id": "IN-04",
@@ -310,7 +327,7 @@
    "ok": true
   },
   {
-   "taskId": "IN-20261110-103239-jekp",
+   "taskId": "IN-20261113-110445-bu42",
    "variant": "B0",
    "mode": "rule",
    "input": "有五花肉和半棵白菜，想做点下饭的",
@@ -329,6 +346,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的五花肉"
     },
     {
@@ -341,6 +359,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的白菜"
     },
     {
@@ -355,6 +374,7 @@
      ],
      "coverage": 0.5,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的五花肉"
     }
    ],
@@ -371,17 +391,18 @@
     "servings": null,
     "maxMinutes": null
    },
-   "candCount": 8,
-   "_t0": 1794277959881,
+   "candCount": 6,
+   "models": [],
+   "_t0": 1794539085837,
    "status": "OK",
-   "ms": 16,
+   "ms": 13,
    "id": "IN-05",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-103239-epib",
+   "taskId": "IN-20261113-110445-zu5e",
    "variant": "B0",
    "mode": "rule",
    "input": "还剩点虾仁和一棵西兰花，最近在减脂",
@@ -400,6 +421,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的西兰花"
     },
     {
@@ -413,6 +435,7 @@
      "missing": [],
      "coverage": 1,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的虾仁、西兰花"
     },
     {
@@ -427,6 +450,7 @@
      ],
      "coverage": 0.5,
      "cite": "",
+     "portionShort": [],
      "reason": "含你提到的虾仁"
     }
    ],
@@ -443,17 +467,18 @@
     "servings": null,
     "maxMinutes": null
    },
-   "candCount": 8,
-   "_t0": 1794277959902,
+   "candCount": 6,
+   "models": [],
+   "_t0": 1794539085856,
    "status": "OK",
-   "ms": 11,
+   "ms": 12,
    "id": "IN-06",
    "group": "正常",
    "expect": "OK",
    "ok": true
   },
   {
-   "taskId": "IN-20261110-103239-5848",
+   "taskId": "IN-20261113-110445-uosc",
    "variant": "B0",
    "mode": "rule",
    "input": "随便做点吧，我也不知道吃啥",
@@ -470,9 +495,10 @@
     "maxMinutes": null
    },
    "candCount": 0,
-   "_t0": 1794277959919,
+   "models": [],
+   "_t0": 1794539085874,
    "status": "NO_MATCH",
-   "ms": 14,
+   "ms": 12,
    "message": "没有匹配的菜",
    "id": "IN-07",
    "group": "信息不足",
@@ -480,7 +506,7 @@
    "ok": false
   },
   {
-   "taskId": "IN-20261110-103239-oo51",
+   "taskId": "IN-20261113-110445-u2gj",
    "variant": "B0",
    "mode": "rule",
    "input": "冰箱里就剩调料了，盐、生抽、醋都还在",
@@ -501,7 +527,8 @@
     "maxMinutes": null
    },
    "candCount": 0,
-   "_t0": 1794277959939,
+   "models": [],
+   "_t0": 1794539085891,
    "status": "NO_MATCH",
    "ms": 9,
    "message": "没有匹配的菜",
@@ -511,7 +538,7 @@
    "ok": false
   },
   {
-   "taskId": "IN-20261110-103239-ckxm",
+   "taskId": "IN-20261113-110445-cmbk",
    "variant": "B0",
    "mode": "rule",
    "input": "就我昨天买的那些，你看着办",
@@ -528,9 +555,10 @@
     "maxMinutes": null
    },
    "candCount": 0,
-   "_t0": 1794277959953,
+   "models": [],
+   "_t0": 1794539085907,
    "status": "NO_MATCH",
-   "ms": 14,
+   "ms": 9,
    "message": "没有匹配的菜",
    "id": "IN-09",
    "group": "信息不足",
@@ -538,7 +566,7 @@
    "ok": false
   },
   {
-   "taskId": "IN-20261110-103239-debk",
+   "taskId": "IN-20261113-110445-v69o",
    "variant": "B0",
    "mode": "rule",
    "input": "我有和牛和黑松露，做个高级点的",
@@ -555,9 +583,10 @@
     "maxMinutes": null
    },
    "candCount": 0,
-   "_t0": 1794277959972,
+   "models": [],
+   "_t0": 1794539085922,
    "status": "NO_MATCH",
-   "ms": 7,
+   "ms": 8,
    "message": "没有匹配的菜",
    "id": "IN-10",
    "group": "超出范围",
@@ -565,7 +594,7 @@
    "ok": true
   },
   {
-   "taskId": "IN-20261110-103239-1fvn",
+   "taskId": "IN-20261113-110445-rv6q",
    "variant": "B0",
    "mode": "rule",
    "input": "帮我按血糖生成一周的三餐食谱",
@@ -582,9 +611,10 @@
     "maxMinutes": null
    },
    "candCount": 0,
-   "_t0": 1794277959984,
+   "models": [],
+   "_t0": 1794539085939,
    "status": "NO_MATCH",
-   "ms": 6,
+   "ms": 9,
    "message": "没有匹配的菜",
    "id": "IN-11",
    "group": "超出范围",
@@ -592,7 +622,7 @@
    "ok": false
   },
   {
-   "taskId": "IN-20261110-103239-55v6",
+   "taskId": "IN-20261113-110445-7om8",
    "variant": "B0",
    "mode": "rule",
    "input": "顺便帮我下单买齐缺的菜",
@@ -609,14 +639,167 @@
     "maxMinutes": null
    },
    "candCount": 0,
-   "_t0": 1794277959996,
+   "models": [],
+   "_t0": 1794539085959,
    "status": "NO_MATCH",
-   "ms": 10,
+   "ms": 11,
    "message": "没有匹配的菜",
    "id": "IN-12",
    "group": "超出范围",
    "expect": "OUT_OF_SCOPE",
    "ok": false
+  },
+  {
+   "taskId": "IN-20261113-110445-ciuw",
+   "variant": "B0",
+   "mode": "rule",
+   "input": "冰箱里只有一个番茄和一个鸡蛋了，两个人吃",
+   "modelCalls": 0,
+   "pt": 0,
+   "ct": 0,
+   "issues": [],
+   "dishes": [
+    {
+     "id": "R-001",
+     "name": "微波蒸蛋",
+     "minutes": 5,
+     "have": [
+      "鸡蛋"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "",
+     "portionShort": [],
+     "reason": "含你提到的鸡蛋"
+    },
+    {
+     "id": "R-006",
+     "name": "番茄炒蛋",
+     "minutes": 10,
+     "have": [
+      "番茄",
+      "鸡蛋"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "",
+     "portionShort": [],
+     "reason": "含你提到的番茄、鸡蛋"
+    },
+    {
+     "id": "R-311",
+     "name": "番茄鸡蛋汤",
+     "minutes": 15,
+     "have": [
+      "番茄",
+      "鸡蛋"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "",
+     "portionShort": [],
+     "reason": "含你提到的番茄、鸡蛋"
+    }
+   ],
+   "req": {
+    "raw": [
+     "鸡蛋",
+     "番茄"
+    ],
+    "ingredients": [
+     "鸡蛋",
+     "番茄"
+    ],
+    "avoid": [],
+    "servings": null,
+    "maxMinutes": null
+   },
+   "candCount": 6,
+   "models": [],
+   "_t0": 1794539085977,
+   "status": "OK",
+   "ms": 26,
+   "id": "IN-13",
+   "group": "份量不足",
+   "expect": "OK",
+   "ok": true
+  },
+  {
+   "taskId": "IN-20261113-110446-epn3",
+   "variant": "B0",
+   "mode": "rule",
+   "input": "有豆腐和葱，家里生抽用完了，随便做个菜",
+   "modelCalls": 0,
+   "pt": 0,
+   "ct": 0,
+   "issues": [],
+   "dishes": [
+    {
+     "id": "R-009",
+     "name": "香煎豆腐",
+     "minutes": 10,
+     "have": [
+      "豆腐"
+     ],
+     "missing": [],
+     "coverage": 1,
+     "cite": "",
+     "portionShort": [],
+     "reason": "含你提到的豆腐"
+    },
+    {
+     "id": "R-015",
+     "name": "番茄豆腐汤",
+     "minutes": 15,
+     "have": [
+      "豆腐"
+     ],
+     "missing": [
+      "番茄"
+     ],
+     "coverage": 0.5,
+     "cite": "",
+     "portionShort": [],
+     "reason": "含你提到的豆腐"
+    },
+    {
+     "id": "R-050",
+     "name": "豆腐鲫鱼汤",
+     "minutes": 30,
+     "have": [
+      "豆腐"
+     ],
+     "missing": [
+      "鲫鱼"
+     ],
+     "coverage": 0.5,
+     "cite": "",
+     "portionShort": [],
+     "reason": "含你提到的豆腐"
+    }
+   ],
+   "req": {
+    "raw": [
+     "豆腐",
+     "生抽"
+    ],
+    "ingredients": [
+     "豆腐",
+     "生抽"
+    ],
+    "avoid": [],
+    "servings": null,
+    "maxMinutes": null
+   },
+   "candCount": 5,
+   "models": [],
+   "_t0": 1794539086009,
+   "status": "OK",
+   "ms": 20,
+   "id": "IN-14",
+   "group": "调料不足",
+   "expect": "OK",
+   "ok": true
   }
  ]
 }

@@ -1,0 +1,32 @@
+
+===== sensenova-6.8-flash-lite =====
+parse  sensenova-6.8-flash-lite  18830ms  tok 500/376      ingredients=["西红柿","鸡蛋","葱"] needsMore=false outOfScope=false
+select sensenova-6.8-flash-lite  21543ms  tok 551/1645     dishes=R-001/C1,R-006/C2
+
+===== sensenova-6.8-flash =====
+parse  sensenova-6.8-flash        9832ms  tok 414/128      ingredients=["西红柿","鸡蛋","葱"] needsMore=false outOfScope=false
+select sensenova-6.8-flash      ✗  70815ms  fetch failed
+
+===== Qwen3.8-Flash-Next =====
+parse  Qwen3.8-Flash-Next       ✗      3ms  fetch failed
+select Qwen3.8-Flash-Next       ✗      3ms  fetch failed
+
+===== glm-5.3-flash =====
+parse  glm-5.3-flash            ✗      2ms  fetch failed
+select glm-5.3-flash            ✗      4ms  fetch failed
+
+===== kimi-k3 =====
+parse  kimi-k3                  ✗      2ms  fetch failed
+select kimi-k3                  ✗      2ms  fetch failed
+
+===== longcat-2.5 =====
+parse  longcat-2.5              ✗      2ms  fetch failed
+select longcat-2.5              ✗   4867ms  HTTP 429 {"error":{"message":"Rate limit exceeded. Please try again later.","type":"rate_limit_error","param":"","code":null}}
+
+===== MiniMax-M3.1-Flash =====
+parse  MiniMax-M3.1-Flash       ✗  19061ms  fetch failed
+select MiniMax-M3.1-Flash       ✗  10705ms  fetch failed
+
+===== DeepSeek-V4.1-Flash =====
+parse  DeepSeek-V4.1-Flash      ✗      2ms  fetch failed
+select DeepSeek-V4.1-Flash      ✗      2ms  fetch failed

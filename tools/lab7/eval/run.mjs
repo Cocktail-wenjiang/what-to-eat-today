@@ -17,6 +17,7 @@ import { loadCases, statusMatch, summarize, writeResult } from './metrics.mjs'
 const VARIANTS = {
 	v1: (input) => runProto(input, 'v1'),
 	v2: (input) => runProto(input, 'v2'),
+	v3: (input) => runProto(input, 'v3'),
 	B0: (input) => Promise.resolve(runRule(input)),
 	B1: (input) => runRaw(input)
 }
@@ -63,7 +64,7 @@ const target = process.argv[2] || 'all'
 const onlyArg = process.argv.find((a) => a.startsWith('--only='))
 const only = onlyArg ? onlyArg.slice(7).split(',').map((s) => s.trim()).filter(Boolean) : null
 const merge = process.argv.includes('--merge')
-const list = target === 'all' ? ['v1', 'v2', 'B0', 'B1'] : [target]
+const list = target === 'all' ? ['v1', 'v2', 'v3', 'B0', 'B1'] : [target]
 for (const v of list) {
 	if (!VARIANTS[v]) {
 		console.error(`未知版本 ${v}，可选：${Object.keys(VARIANTS).join(' / ')} / all`)

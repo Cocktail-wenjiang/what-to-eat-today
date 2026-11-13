@@ -27,42 +27,62 @@ export const CASES_FILE = path.join(ROOT, 'tools/lab7/eval/cases.json')
 
 /**
  * 模型选择。
- * 2026-11-10 在同一网关、同一道「口语抽食材」题上实测（见 cli.mjs bench）：
- *   sensenova-6.8-flash-lite  5.9 s，直接给出 JSON，无 reasoning 占位
- *   glm-5.3-flash            23.1 s，300 token 全被 reasoning 吃掉，content 为空
- *   MiniMax-M3.1-Flash       82 s（16 token 上限时仍 finish_reason=length）
- *   DeepSeek-V4.1-Flash      单次调用超过 300 s 未返回
- * 一次评测要跑几十次调用，前两个都不可用。
- * 现按需求改为 step-5-preview。实测该模型是重推理模型：同一条选菜请求输出 1587 token，
- * 单次调用约 154 s；输出预算低于 1600 token 时 content 为空（finish_reason=length）。
- * 因此超时放宽到 240 s、输出预算给到 3000。换模型只改这一行，评测脚本不需要动。
+ *
+ * 2026-11-13 在同一网关、同两道真实任务（口语抽需求 / 候选内取舍）上实测，
+ * 结果见 tools/lab7/bench.mjs 与报告表3-8：
+ *   sensenova-6.8-flash-lite  5.2 s + 4.3 s，JSON 合法，引用编号对得上  ← 采用
+ *   sensenova-6.8-flash       3.9 s + 7.3 s，JSON 合法，作为第一备用
+ *   Qwen3.8-Flash-Next        6.6 s + 17.0 s，可用但慢，作为第二备用
+ *   glm-5.3-flash             两次调用均超 90 s 未返回，不采用
+ *   step-5-preview            单次约 154 s，重推理模型，仅在降级链末端兜底
+ *
+ * 换模型的判断依据是「同一批样例上的状态正确率与耗时」，不是参数量。
+ * 换型号只改 MODEL_CHAIN，评测脚本与业务代码不需要动。
  */
-export const MODEL = process.env.LAB7_MODEL || 'step-5-preview'
+export const MODEL_CHAIN = (process.env.LAB7_MODEL ? [process.env.LAB7_MODEL] : [
+	'sensenova-6.8-flash',
+	'sensenova-6.8-flash-lite',
+	'Qwen3.8-Flash-Next'
+])
+
+/** 对外展示的主模型 */
+export const MODEL = MODEL_CHAIN[0]
+
+/**
+ * 选型实测的候选模型清单（bench.mjs 使用）。
+ * 只列网关 /models 实际返回、且属于文本对话的型号。
+ */
+export const BENCH_MODELS = [
+	'sensenova-6.8-flash-lite',
+	'sensenova-6.8-flash',
+	'Qwen3.8-Flash-Next',
+	'glm-5.3-flash',
+	'kimi-k3',
+	'longcat-2.5',
+	'MiniMax-M3.1-Flash',
+	'DeepSeek-V4.1-Flash'
+]
 
 /** 影响结果的主要参数，集中在此 */
 export const LIMITS = {
 	/**
-	 * 单次模型调用超时。step-5-preview 单次约 154 s，超时必须大于它，
-	 * 否则每一次调用都会被判超时；重试 1 次兜住真正的挂起。
+	 * 单次模型调用超时。flash-lite 正常 3—6 s，长尾会到 15 s 以上；
+	 * 给 20 s，超时不重试同一个型号，直接交给降级链的下一个。
 	 */
-	modelTimeoutMs: 240_000,
-	/** 仅对超时/5xx 重试，且最多重试 1 次 */
-	maxRetries: 1,
+	modelTimeoutMs: 20_000,
+	/** 不重试同一个型号：重试的代价是再等一个完整超时，换型号更快 */
+	maxRetries: 0,
 	/**
-	 * 网关实测有每分钟请求数上限（429 rpm exhausted）。
-	 * 3.5 s 间隔仍会撞限流，因此把主动间隔压到 12 s（约 5 次/分钟），
-	 * 撞上 429 时再按 20 s 递增退避重试，最多 5 次。
+	 * 网关有每分钟请求数上限。单次调用降到 4—6 s 后，
+	 * 主动间隔只需压住瞬时并发，1.5 s 即可；撞上 429 仍按退避重试。
 	 */
-	minCallGapMs: 12_000,
+	minCallGapMs: 1_500,
 	rateRetries: 5,
-	rateBackoffMs: 20_000,
-	/**
-	 * auto 路由偶发 404 model is not found（实测 5 次里出现 1 次），
-	 * 属于网关路由抖动而非请求错误，单独给 3 次重试。
-	 */
+	rateBackoffMs: 8_000,
+	/** auto 路由偶发 404 model is not found，属于路由抖动，单独给 3 次重试 */
 	routeRetries: 3,
-	/** 送入模型的候选菜谱条数上限（控制 prompt 体积） */
-	maxCandidates: 8,
+	/** 送入模型的候选菜谱条数上限。6 条已覆盖最优解，再多只会拉长 prompt */
+	maxCandidates: 6,
 	/** 一餐最多给几道菜 */
 	maxDishes: 3,
 	/** 候选门槛：食材覆盖率下限 */
@@ -70,18 +90,29 @@ export const LIMITS = {
 	/** 候选门槛：允许缺几样主料 */
 	maxMissing: 2,
 	/** 单次运行总时限 */
-	totalDeadlineMs: 90_000,
+	totalDeadlineMs: 60_000,
 	/**
-	 * 输出预算。该模型是 reasoning 模型，content 之前会先花掉一部分 token 思考，
-	 * 预算给小了会出现「finish_reason=length 且 content 为空」，实测 600 必空、2400 可用。
+	 * 输出预算。该网关把推理 token 也计入 max_tokens：预算给小了会出现
+	 * 「finish_reason=length 且 content 为空」，给 1200 又可能被正文写满而截断。
+	 * 实测 4000 时两段都能完整返回（实际用掉 200—900）。
 	 */
-	tokens: { parse: 3_000, select: 3_000, raw: 2_500 }
+	tokens: { parse: 4_000, select: 4_000, raw: 4_000 }
+}
+
+/** 降级链各型号的超时：备用型号给更宽的时间 */
+export const TIMEOUT_BY_MODEL = {
+	'sensenova-6.8-flash': 25_000,
+	'sensenova-6.8-flash-lite': 25_000,
+	'Qwen3.8-Flash-Next': 30_000
 }
 
 /**
- * 常备调味料：不计入「缺料」。
+ * 常备调味料：默认不计入「缺料」。
  * 判断依据是「家里做饭默认有」——盐、油、生抽、醋、糖、水这类。
  * 若把它们算成缺失，几乎每道菜都会判为「做不了」，推荐结果没有意义。
+ *
+ * 这一份是**默认值**，不是硬编码的判断结果：用户说「生抽用完了」时，
+ * 该项会被移出常备集合并计入缺料（见 pipeline.mjs 的 pantryOut）。
  */
 export const SEASONING = [
 	'盐', '油', '橄榄油', '生抽', '老抽', '酱油', '醋', '香醋', '米醋', '糖', '白糖', '冰糖',
@@ -96,6 +127,19 @@ export const SEASONING = [
  */
 export const AROMATIC = ['葱', '小葱', '姜', '蒜', '干辣椒', '花椒', '香菜']
 
+/**
+ * 份量判定参数（v3 启用）。
+ * 菜谱的用量从 steps 文本里解析（见 portions.mjs，510 条中 482 条可解析），
+ * 用户口述的数量从 parse 结果里取。两者单位一致且用户数量低于需求时，
+ * 记为「份量不足」，与「没有这样食材」分开提示。
+ */
+export const PORTION = {
+	/** 用户数量低于需求这个比例才提示，避免「两个小的算一个大的」这类误报 */
+	tolerance: 0.8,
+	/** 可比较的单位：同一食材必须同单位才比较，跨单位一律不判 */
+	units: ['个', '根', '棵', '把', '块', '片', '瓣', '只', '条', '颗', '朵', '张', '罐', '盒', '袋']
+}
+
 /** 读取网关配置；未配置时返回 ok:false，由 CLI 给出可执行的提示 */
 export function modelConfig() {
 	const cfg = readModelConfig()
@@ -103,8 +147,15 @@ export function modelConfig() {
 	return { ...cfg, model: MODEL }
 }
 
-/** 版本化的 Prompt 与检索策略，供 v1/v2 对比 */
+/**
+ * 版本化的 Prompt 与检索策略，供三版对照。
+ *   v1 初版：无归一、无引用、无出口
+ *   v2 修订：同义词、引用、信息不足/超范围出口
+ *   v3 加固：常备调料可配置、份量判定、缺料优先排序（关闭 v2 的遗留项）
+ */
 export const VERSIONS = {
-	v1: { synonym: false, citation: false, guard: false, label: '初版（第 1 周）' },
-	v2: { synonym: true, citation: true, guard: true, label: '修订版（第 2 周）' }
+	v1: { synonym: false, citation: false, guard: false, pantry: false, portion: false, label: '初版（第 1 周）' },
+	v2: { synonym: true, citation: true, guard: true, pantry: false, portion: false, label: '修订版（第 2 周）' },
+	v3: { synonym: true, citation: true, guard: true, pantry: true, portion: true, label: '加固版（第 2 周收尾）' }
 }
+

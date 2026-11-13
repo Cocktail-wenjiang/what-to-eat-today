@@ -2,8 +2,8 @@
  * 结果检查：模型给的菜名、用料、覆盖率一律不采信，全部用库内数据重算。
  *
  * 2.2 要求区分「哪些结果由程序检查、哪些需要人工判断」。这里只做程序能判的：
- * 菜是否真在候选里、忌口是否冲突、覆盖率是否达标、引用编号是否对得上。
- * 「理由写得是否切题」程序判不了，留给人（评测表里的『人工』列）。
+ * 菜是否真在候选里、忌口是否冲突、覆盖率是否达标、引用编号是否对得上、
+ * 份量够不够。 「理由写得是否切题」程序判不了，留给人（评测表里的『人工』列）。
  */
 import { LIMITS } from './config.mjs'
 
@@ -58,10 +58,57 @@ export function verify(selected, cands, haveSet, avoid, version) {
 			missing: hit.missing,
 			coverage: Number(hit.coverage.toFixed(3)),
 			cite: hit.cite,
+			// 份量不足与缺料分开记：前者「有但不够」，后者「完全没有」
+			portionShort: hit.portionShort || [],
 			reason: String(d.reason || '').trim()
 		})
+
+		// 份量不足不判失败：菜仍然能做，只是不够吃，单独提示给用户
+		if (hit.portionShort?.length) {
+			issues.push({
+				code: 'PORTION_SHORT',
+				detail: `${hit.recipe.name} 份量不足：${hit.portionShort.map((p) => `${p.name} 需${p.need}${p.unit}/有${p.have}${p.unit}`).join('，')}`
+			})
+		}
 	}
 
 	// 只要有一道可用就算可用：多给的那道不合格，去掉它而不是整单作废
-	return { ok: dishes.length > 0, issues, dishes }
+	if (!dishes.length) return { ok: false, issues, dishes, suggestions: [] }
+
+	/**
+	 * 可做优先（v3）：用户要的是「现在就能下锅」。
+	 *   dishes      主菜单，只放零缺料的菜；
+	 *   suggestions 备选，需要补料的菜，附缺料清单，单独展示。
+	 * 库里确实没有零缺料菜时（例如用户只有豆腐和葱、生抽又用完了），
+	 * 主菜单退回缺料最少的两道，并在 message 里说清要补什么。
+	 */
+	if (version === 'v3') {
+		const cookable = dishes.filter((d) => d.missing.length === 0)
+		const partial = dishes
+			.filter((d) => d.missing.length > 0)
+			.sort((a, b) => a.missing.length - b.missing.length)
+
+		if (cookable.length) {
+			return {
+				ok: true,
+				issues,
+				dishes: cookable.slice(0, LIMITS.maxDishes),
+				suggestions: partial.slice(0, 2)
+			}
+		}
+
+		const fallback = partial.slice(0, 2)
+		const needList = [...new Set(fallback.flatMap((d) => d.missing))]
+		return {
+			ok: fallback.length > 0,
+			issues,
+			dishes: fallback,
+			suggestions: [],
+			message: needList.length
+				? `库里没有完全够料的菜，下面两道需要补：${needList.join('、')}。`
+				: ''
+		}
+	}
+
+	return { ok: dishes.length > 0, issues, dishes, suggestions: [] }
 }
