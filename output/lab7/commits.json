@@ -10,5 +10,11 @@
     "full": "8b0d4e6b9ccfce4095c1de8d78fc9e85f6f574e5",
     "date": "2026-11-10",
     "message": "feat(lab7): 同义词归一、引用编号与边界出口（实验7 第2周）"
+  },
+  "v3": {
+    "short": "d71dc8d",
+    "full": "d71dc8d08c847fc645bb1846ed0f0fbfba290988",
+    "date": "2026-11-13",
+    "message": "feat(lab7): 模型降级链、常备调料可配置、份量判定与换一道（实验7 交付版）"
   }
 }
