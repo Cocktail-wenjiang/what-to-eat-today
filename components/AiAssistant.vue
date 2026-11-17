@@ -90,10 +90,11 @@
 						<view v-if="item.pending" class="ai-waiting">
 							<view class="ai-typing"><view class="ai-dot" /><view class="ai-dot" /><view class="ai-dot" /></view>
 							<text class="ai-pending-hint">{{ mode === 'meal' ? '正在根据食材选菜，请稍等…' : '正在整理条件…' }}</text>
+							<text v-if="slowWaiting" class="ai-pending-slow">还在处理，模型有时需要半分钟，可以再等一会</text>
 						</view>
 						<text v-else-if="item.text" class="ai-bubble-text">{{ item.text }}</text>
 						<view v-if="item.degraded" class="ai-degraded">
-							<text class="ai-degraded-text">规则匹配结果（选菜服务暂不可用）</text>
+							<text class="ai-degraded-text">规则匹配结果（选菜服务暂不可用，本次暂不支持换一道）</text>
 						</view>
 						<view v-if="item.dishes?.length" class="ai-meal-list">
 							<text class="ai-meal-label">食材种类齐全</text>
@@ -213,6 +214,19 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['open', 'close', 'send', 'reset-chat', 'mode-change', 'recipe'])
+
+/** 等待超过 8 秒后补一句说明：模型调用可能到几十秒，只有三点动画会让人以为卡住 */
+const slowWaiting = ref(false)
+let slowTimer = null
+watch(
+	() => props.parsing,
+	(v) => {
+		clearTimeout(slowTimer)
+		if (v) slowTimer = setTimeout(() => { slowWaiting.value = true }, 8000)
+		else slowWaiting.value = false
+	}
+)
+
 
 /** 输入框草稿（组件内部状态，不写入表单草稿） */
 const draft = ref('')
@@ -515,6 +529,7 @@ function assistantKeys(event) {
 .ai-bubble-text { color: var(--archive-ink); font-size: 16px; line-height: 1.85; overflow-wrap: anywhere; white-space: pre-wrap; }
 .ai-bubble-user .ai-bubble-text { color: #fff; }
 .ai-bubble-error { background: var(--archive-tomato-soft); }
+.ai-pending-slow { display: block; margin-top: 6px; color: var(--archive-soft); font-size: 13px; line-height: 1.6; }
 .ai-degraded { margin-top: 8px; padding: 6px 9px; border-radius: 8px; background: var(--archive-paper-deep, #f2f3f5); }
 .ai-degraded-text { font-size: 12px; color: var(--archive-soft); line-height: 1.6; }
 .ai-bubble-error .ai-bubble-text { color: var(--archive-tomato); }
