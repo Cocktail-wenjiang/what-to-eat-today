@@ -1,0 +1,511 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xmi:XMI xmlns:uml="http://schema.omg.org/spec/UML/2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1" xmi:version="2.1">
+  <xmi:Documentation exporter="Enterprise Architect" exporterVersion="16.1" />
+  <uml:Model xmi:type="uml:Model" name="MealPlan Integration" visibility="public">
+    <packagedElement xmi:type="uml:Package" xmi:id="EAPK_MEALPLAN" name="mealplan" visibility="public">
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_f647d66e23a2564faf45527c73ca2b47" name="MealConversation" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_2165f3da40d05e11b0072d9b4f2d3699" name="messages" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Ref[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_ae4cea3192245f8d91d9899986a1901d" name="parsing" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Ref" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_9041d946928d5119a66bfdafb25e8050" name="canSwap" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Ref" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_4ed9dcfedfe150ba942cf8bf9dee8e99" name="context" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_5a7188359fc4576689b70f060aed6575" name="generation" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#int" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_270eb0bac3605af2816d65d78c20aed2" name="send" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Result" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_ea7e158ed3605a9787bb7a3af3134ac5" name="reset" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#void" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_ed65de00cd1254a09081dd0fed14878f" name="MealPlanClient" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_7e3c87c8b65c5bfdab04e205ef9f83fd" name="TIMEOUT_MS" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#int" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_16d2d35fbf7256419c95716a7d1b32a7" name="requestMealPlan" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Result" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Interface" xmi:id="EAID_0c8dd1026a2b5e97b44e8395ba5bad80" name="MealPlanApi" visibility="public">
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_8c5fcd3f4f4c5fbc85b4d4026e879989" name="main" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Result" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_49ac73c99dd05c02a29eb69cead3165e" name="MealPlanService" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_2fcfcb4c4c80526db533ea8cdfac0294" name="signingKey" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_92841e039c4f5abe8da12c3bf78ccd3a" name="handle" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Result" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_f1be8e18b02d51d09a1c8eea3544cdef" name="encode" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_713e2c6de1f156958a5607d6df8655ed" name="decode" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#State" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_935da7e5e19453bca8487a89fcb0a18d" name="Pipeline" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_11318736a5715eda8e3f78b30afbe241" name="runProto" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Record" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_a0004a019d075da68c9a2c1f2f36dbf4" name="runRule" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Record" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_bd5b628ea739570b934b61f317b86ddf" name="runRaw" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Record" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_989d089a99d35f4b9c42ea5cddc30eee" name="Retriever" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_29dc1b8dcc9951e48cb7613918f91a22" name="candidates" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Candidate[]" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_a95ff9ec1b1d5f00b4f4327a465093f4" name="scoreRecipe" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Score" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_50a2e36917c955c093b13efa9198dca5" name="loadRecipes" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Recipe[]" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_dc3ed4624e7d56c4884a9f65e233a459" name="Verifier" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_3429fa64c65f54a486927a53ee7eb6a0" name="verify" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#CheckResult" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_6d0a37c7b16f5170920b8be658613411" name="ContextCodec" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_1c213e127363527d89ac1182dfe6c68d" name="secret" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_d62fd9db8bf5551bb2e5d568da9b86ec" name="ttlMs" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#int" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_ccf33711b20854209743ec982f281730" name="encode" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_d1444eeea1e25a2b8c00a343a46f0146" name="decode" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#State" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_d6c89f622f275dea88c4593c87f9b320" name="PromptBuilder" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_9dde60c29e955611a40a7c45873801cb" name="PROMPT_VERSION" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Map" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_2e19a27100315b7d947484149a914511" name="buildParse" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Message[]" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_657759fd30cc5f90ad38867530faf610" name="buildSelect" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Message[]" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_ba14b1e8371153dabd99e5bee086aa39" name="ChatClient" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_37f831dc7e5855c0a1f0b938fb362cbb" name="MODEL_CHAIN" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_6ccd57aa0fa05c909e760a88338d4160" name="LIMITS" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#object" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_9184ebd6f4aa5b4d86e995f2c623f175" name="chat" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#ChatResult" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_1cff8cdc17ae5976b9629a3f9a85c0b5" name="chatStrict" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#ChatResult" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_dab29b94fb0254cfac5ea8373e86dee3" name="parseJson" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#object" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_52c047cf4e4f5239b62886a5157db7b6" name="PortionParser" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@service</ownedComment>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_442719efb0e859c08b108807b6e8cba4" name="parsePortions" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Map" />
+          </ownedParameter>
+        </ownedOperation>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_fc52d5b3b5245acc8f2a7bc1dee405e8" name="shortPortions" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#PortionShort[]" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_ec249e0e25e85bd8bfc4bb93c955d567" name="MealPlanResult" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@entity</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_2e09708da29c53c4a125d35ad303b140" name="status" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Status" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_ce01c7dd4d33590d964ed6d356011eb4" name="message" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_19a8ad2ff3d758cbaa34c9987af68502" name="dishes" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Dish[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_41a1ac5eaf985c53a21d210dae0fe2a9" name="suggestions" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Dish[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_1993017cd30a567bb6bed04a006b10b4" name="canSwap" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#boolean" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_8a07919fda1b54ee8b7f81cef23bd447" name="context" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_bbde3f7d61f056f7ab4ff1b8bd8683c7" name="request" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#MealRequest" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_147dd57186ba54918a1e92d429fd3754" name="toJSON" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#object" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_21f67443aed45b3587b7d5c9d5c17342" name="Dish" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@entity</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_bdef9ad678ca5b93b5cb5bb52e311918" name="recipeId" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_89ea262ad01756d3897823ee7bf6cdd9" name="name" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_2277726f6ecb5cc0beba6446efad438f" name="minutes" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#int" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_1e6e87f361105ed99f57df3bef99f9e3" name="have" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_1f089e3e2f7e57f999beffce10cbf7be" name="missing" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_d49d784326db574782bf285957672f0c" name="portionShort" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#PortionShort[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_1a9fae9843765145b50c625d6d7c6887" name="coverage" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#double" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_e0d9f8c48f8d5b0c93f2c920874dc8f5" name="cite" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_7b5987cd99c859b1b0b808709fd2fffd" name="reason" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_eaff42412ac6500d8af741bb6e374c52" name="isCookable" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#boolean" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_f6edde2d6ee15a27b1ee7eee91bd1b9f" name="PortionShort" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@entity</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_47a7b2e6b48c5a649600724625d3b02b" name="name" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_3ac837b4e9e55268955eb2435e98e763" name="have" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#double" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_7e95b0827545577795122c6a05af3ed0" name="need" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#double" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_09fcb76b42065c60ae92715a47b66231" name="unit" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_31c718fe14d45709ad84d8bfecb5b170" name="MealRequest" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@entity</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_606ba5d7827758fc967ac21cb65b6d5e" name="ingredients" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_54cf497f7aba59aea15782a8652dc66b" name="quantities" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Map" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_238141b9605857b18fc2a5db339eef49" name="noPantry" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_058154b88d34562b99099ab0c9402892" name="avoid" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_59ea638a91a5590db4a16f12f5c045e9" name="servings" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Integer" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_1c95275e82c950dcb78ff47bc30e4f09" name="maxMinutes" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Integer" />
+        </ownedAttribute>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_1f6a09a87a7555ee803a2407814f723b" name="Recipe" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@entity</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_b6a35a5c1c0a5368803511fc31b0b89b" name="recipeId" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_7f07921db1ae5e798cfd1614f40aca88" name="name" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_fdfe2c41f8cc51c091d49e43ba1c1d69" name="ingredients" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_6c0c5b6e7a8e540daec8cc24d7fba89f" name="steps" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_e6fda0447b0154908545c0d0b21e00ff" name="minutes" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#int" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_366a6c029054507da43085ce89fa09af" name="tags" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_dccae712575650849bc265d6ba72f07b" name="portions" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#Map" />
+        </ownedAttribute>
+        <ownedOperation xmi:type="uml:Operation" xmi:id="EAID_da580e7f941d51568a511646315c1144" name="getCoverage" visibility="public">
+          <ownedParameter xmi:type="uml:Parameter" name="return" direction="return">
+            <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#double" />
+          </ownedParameter>
+        </ownedOperation>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Enumeration" xmi:id="EAID_cf41e994734e513b97534784df617b4c" name="Status" visibility="public">
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_9b9bbda1ef395c3e9b5080d556fa8bad" name="OK" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_ce63adc555475fc183539a9aa8f0ef92" name="NEEDS_SUPPLIES" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_fb8a7c363ff055909056bb8cfdc12cfe" name="INSUFFICIENT_INFO" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_efcfba44ee135a31a34dae7ffc991885" name="OUT_OF_SCOPE" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_849286a3447857c692b75f8b49b232b5" name="NO_MATCH" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_57ec097b84335152b290e1c7fc48b4ad" name="NO_MORE" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_9cfe8e490af853bab6424495f55f4ef0" name="VERIFY_FAILED" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_931df80d144752c8b8e158428aed20fa" name="SCHEMA_INVALID" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_e9a81fc04fe753eaad2117740b544d99" name="MODEL_FAILED" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_8bd21634e0345b08966094487bd15b9f" name="SESSION_EXPIRED" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_0ff43f1e49c85cd88e579fa38f36d96f" name="INVALID_INPUT" visibility="private" />
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_d5c8776bd89553f5a58bdff9236b2aab" name="BUSY" visibility="private" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Class" xmi:id="EAID_4c3dab1da14e5478a4eec921134f0e0b" name="SessionState" visibility="public">
+        <ownedComment xmi:type="uml:Comment">@entity</ownedComment>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_31d013d65a535512a2ad8342d7fa4b09" name="id" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_81dd9582b0ac5caf889f5abf658b6fdc" name="input" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_542c2f88b62852caa98b657e0a03f13e" name="version" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_1d02739c989f5d15876c432fd31b06d4" name="req" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#MealRequest" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_138624509d4b5a45a62411007c4a5eb2" name="exclude" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String[]" />
+        </ownedAttribute>
+        <ownedAttribute xmi:type="uml:Property" xmi:id="EAID_df36168324d65ef881134add3769a58e" name="updatedAt" visibility="private">
+          <type xmi:type="uml:PrimitiveType" href="http://www.omg.org/spec/UML/20110701/PrimitiveTypes.xmi#String" />
+        </ownedAttribute>
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_945518878292575baa14ebc93353271d" name="calls">
+        <client xmi:idref="EAID_f647d66e23a2564faf45527c73ca2b47" />
+        <supplier xmi:idref="EAID_ed65de00cd1254a09081dd0fed14878f" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_c4861d84dd7b51ee91583213dfafa083" name="HTTP / cloud">
+        <client xmi:idref="EAID_ed65de00cd1254a09081dd0fed14878f" />
+        <supplier xmi:idref="EAID_0c8dd1026a2b5e97b44e8395ba5bad80" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_839ca4766a4c5a7b860a920faccc31c6" name="delegates">
+        <client xmi:idref="EAID_0c8dd1026a2b5e97b44e8395ba5bad80" />
+        <supplier xmi:idref="EAID_49ac73c99dd05c02a29eb69cead3165e" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_00ed5e7a7a8c573382725153fdd9ca73" name="signs">
+        <client xmi:idref="EAID_49ac73c99dd05c02a29eb69cead3165e" />
+        <supplier xmi:idref="EAID_6d0a37c7b16f5170920b8be658613411" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_0655007ef47d50fc8ab94f960c027c52" name="runProto">
+        <client xmi:idref="EAID_49ac73c99dd05c02a29eb69cead3165e" />
+        <supplier xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_299d0781ce875e4789600999266eb890" name="creates">
+        <client xmi:idref="EAID_49ac73c99dd05c02a29eb69cead3165e" />
+        <supplier xmi:idref="EAID_ec249e0e25e85bd8bfc4bb93c955d567" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_8d93771065be59e5a5c103700a97dee2" name="candidates">
+        <client xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" />
+        <supplier xmi:idref="EAID_989d089a99d35f4b9c42ea5cddc30eee" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_4695715288ee5767a0ae053c7c8f6a14" name="messages">
+        <client xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" />
+        <supplier xmi:idref="EAID_d6c89f622f275dea88c4593c87f9b320" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_801963237ec15ee69a5bb3d9d4f5f53f" name="chat">
+        <client xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" />
+        <supplier xmi:idref="EAID_ba14b1e8371153dabd99e5bee086aa39" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_11d49cac1bf45ef5a5946172ada73382" name="verify">
+        <client xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" />
+        <supplier xmi:idref="EAID_dc3ed4624e7d56c4884a9f65e233a459" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_b6996eb568a353f1926b452a080fa602" name="portions">
+        <client xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" />
+        <supplier xmi:idref="EAID_52c047cf4e4f5239b62886a5157db7b6" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_09a38f6ea36b5509b0f5b9e4b7952fbe" name="reads">
+        <client xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" />
+        <supplier xmi:idref="EAID_4c3dab1da14e5478a4eec921134f0e0b" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_af9116dc54e250cabaea5923760f4f07" name="loads">
+        <client xmi:idref="EAID_989d089a99d35f4b9c42ea5cddc30eee" />
+        <supplier xmi:idref="EAID_1f6a09a87a7555ee803a2407814f723b" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_41bece78e25c58a7b942dd34257663e4" name="produces">
+        <client xmi:idref="EAID_dc3ed4624e7d56c4884a9f65e233a459" />
+        <supplier xmi:idref="EAID_21f67443aed45b3587b7d5c9d5c17342" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_8bdd0c2d71a2532bbf3f9cbb2ef93f72" name="checks">
+        <client xmi:idref="EAID_dc3ed4624e7d56c4884a9f65e233a459" />
+        <supplier xmi:idref="EAID_31c718fe14d45709ad84d8bfecb5b170" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Association" xmi:id="EAID_b44f8acd14fa5309968df605d3c7e1a5" name="">
+        <memberEnd xmi:idref="EAID_308ac7f3dc335fb3a5104953f05d569c" />
+        <memberEnd xmi:idref="EAID_1b0230e0c0bd5511a8131fd8265f92eb" />
+        <ownedEnd xmi:type="uml:Property" xmi:id="EAID_308ac7f3dc335fb3a5104953f05d569c" type="EAID_ec249e0e25e85bd8bfc4bb93c955d567" association="EAID_b44f8acd14fa5309968df605d3c7e1a5" aggregation="composite" />
+        <ownedEnd xmi:type="uml:Property" xmi:id="EAID_1b0230e0c0bd5511a8131fd8265f92eb" type="EAID_21f67443aed45b3587b7d5c9d5c17342" association="EAID_b44f8acd14fa5309968df605d3c7e1a5" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Association" xmi:id="EAID_62d109fce20c53a2a763fde1d373a2e3" name="">
+        <memberEnd xmi:idref="EAID_13946a2b7c7f5aa48af534eb5863836a" />
+        <memberEnd xmi:idref="EAID_f2e8fd4320955e928cee1cd20393f164" />
+        <ownedEnd xmi:type="uml:Property" xmi:id="EAID_13946a2b7c7f5aa48af534eb5863836a" type="EAID_21f67443aed45b3587b7d5c9d5c17342" association="EAID_62d109fce20c53a2a763fde1d373a2e3" aggregation="composite" />
+        <ownedEnd xmi:type="uml:Property" xmi:id="EAID_f2e8fd4320955e928cee1cd20393f164" type="EAID_f6edde2d6ee15a27b1ee7eee91bd1b9f" association="EAID_62d109fce20c53a2a763fde1d373a2e3" />
+      </packagedElement>
+      <packagedElement xmi:type="uml:Dependency" xmi:id="EAID_96a991fa926257d1bdbdf327e1a62b5e" name="">
+        <client xmi:idref="EAID_ec249e0e25e85bd8bfc4bb93c955d567" />
+        <supplier xmi:idref="EAID_cf41e994734e513b97534784df617b4c" />
+      </packagedElement>
+    </packagedElement>
+  </uml:Model>
+  <xmi:Extension extender="Enterprise Architect" extenderID="6.5">
+    <diagrams>
+      <diagram xmi:id="EAID_DIAGRAM_MEALPLAN">
+        <model package="EAPK_MEALPLAN" localID="1" owner="EAPK_MEALPLAN" tpos="0" />
+        <properties name="MealPlan Integration Class Diagram" type="Logical" documentation="实验8 集成类图" />
+        <diagramElement xmi:idref="EAID_f647d66e23a2564faf45527c73ca2b47" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="170" width="250" x="80" y="900" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_ed65de00cd1254a09081dd0fed14878f" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="120" width="250" x="80" y="700" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_0c8dd1026a2b5e97b44e8395ba5bad80" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="106" width="250" x="80" y="520" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_49ac73c99dd05c02a29eb69cead3165e" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="150" width="250" x="420" y="900" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_935da7e5e19453bca8487a89fcb0a18d" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="140" width="250" x="420" y="660" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_989d089a99d35f4b9c42ea5cddc30eee" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="140" width="250" x="420" y="470" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_dc3ed4624e7d56c4884a9f65e233a459" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="106" width="250" x="420" y="300" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_6d0a37c7b16f5170920b8be658613411" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="126" width="250" x="760" y="900" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_d6c89f622f275dea88c4593c87f9b320" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="126" width="250" x="760" y="700" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_ba14b1e8371153dabd99e5bee086aa39" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="150" width="250" x="760" y="500" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_52c047cf4e4f5239b62886a5157db7b6" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="120" width="250" x="760" y="300" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_ec249e0e25e85bd8bfc4bb93c955d567" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="206" width="250" x="1100" y="880" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_21f67443aed45b3587b7d5c9d5c17342" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="206" width="250" x="1100" y="650" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_f6edde2d6ee15a27b1ee7eee91bd1b9f" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="126" width="250" x="1100" y="490" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_31c718fe14d45709ad84d8bfecb5b170" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="160" width="250" x="1100" y="320" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_1f6a09a87a7555ee803a2407814f723b" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="190" width="230" x="1440" y="800" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_cf41e994734e513b97534784df617b4c" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="240" width="230" x="1440" y="510" />
+        </diagramElement>
+        <diagramElement xmi:idref="EAID_4c3dab1da14e5478a4eec921134f0e0b" type="element">
+          <properties showType="false" showStereotype="true" />
+          <geometry height="160" width="230" x="1440" y="300" />
+        </diagramElement>
+      </diagram>
+    </diagrams>
+  </xmi:Extension>
+</xmi:XMI>

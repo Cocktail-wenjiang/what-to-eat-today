@@ -19,7 +19,7 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 export const RECIPE_FILE = path.join(ROOT, 'static/data/recipes.json')
 
 /** 产物目录：评测结果、单次运行日志、菜单 */
-export const OUT_DIR = path.join(ROOT, 'output/lab7')
+export const OUT_DIR = process.env.LAB7_OUTPUT_DIR || path.join(ROOT, 'output/lab7')
 export const RUN_DIR = path.join(OUT_DIR, 'runs')
 
 /** 评测集：固定编号，v1 与 v2 用同一批输入重复测试 */
@@ -28,21 +28,21 @@ export const CASES_FILE = path.join(ROOT, 'tools/lab7/eval/cases.json')
 /**
  * 模型选择。
  *
- * 2026-11-13 在同一网关、同两道真实任务（口语抽需求 / 候选内取舍）上实测，
- * 结果见 tools/lab7/bench.mjs 与报告表3-8：
- *   sensenova-6.8-flash-lite  5.2 s + 4.3 s，JSON 合法，引用编号对得上  ← 采用
- *   sensenova-6.8-flash       3.9 s + 7.3 s，JSON 合法，作为第一备用
- *   Qwen3.8-Flash-Next        6.6 s + 17.0 s，可用但慢，作为第二备用
- *   glm-5.3-flash             两次调用均超 90 s 未返回，不采用
- *   step-5-preview            单次约 154 s，重推理模型，仅在降级链末端兜底
+ * 2026-11-17 起改用网关的 auto 路由（按用户要求）。auto 由网关侧挑当前可用的型号，
+ * 好处是单一型号触发 rpm/tpm 限流时不会整条链路失败；代价是同一输入两次可能落到
+ * 不同型号，结果不完全可复现，评测时需要在报告里注明。
  *
- * 换模型的判断依据是「同一批样例上的状态正确率与耗时」，不是参数量。
- * 换型号只改 MODEL_CHAIN，评测脚本与业务代码不需要动。
+ * 保留一个具体型号作为兜底：auto 本身不可用（404/5xx）时仍能落到已知可用的型号。
+ *
+ * 2026-11-13 的选型实测（bench.mjs）仍然有效，用于解释兜底型号的来由：
+ *   sensenova-6.8-flash       3.9 s + 7.3 s，JSON 合法，引用编号对得上  ← 兜底
+ *   sensenova-6.8-flash-lite  5.2 s + 4.3 s，同样可用
+ *   Qwen3.8-Flash-Next        6.6 s + 17.0 s，可用但慢
+ *   glm-5.3-flash             两次调用均超 90 s 未返回，不采用
  */
 export const MODEL_CHAIN = (process.env.LAB7_MODEL ? [process.env.LAB7_MODEL] : [
-	'sensenova-6.8-flash',
-	'sensenova-6.8-flash-lite',
-	'Qwen3.8-Flash-Next'
+	'auto',
+	'sensenova-6.8-flash'
 ])
 
 /** 对外展示的主模型 */
@@ -101,6 +101,8 @@ export const LIMITS = {
 
 /** 降级链各型号的超时：备用型号给更宽的时间 */
 export const TIMEOUT_BY_MODEL = {
+	// auto 由网关挑型号，可能落到较慢的模型上，给足 40 s；超时仍会切到兜底型号
+	auto: 40_000,
 	'sensenova-6.8-flash': 25_000,
 	'sensenova-6.8-flash-lite': 25_000,
 	'Qwen3.8-Flash-Next': 30_000

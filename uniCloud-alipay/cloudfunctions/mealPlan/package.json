@@ -1,0 +1,10 @@
+{
+  "name": "mealPlan",
+  "version": "1.0.0",
+  "main": "index.js",
+  "description": "按现有食材选菜、缺料和份量检查、连续换菜",
+  "cloudfunction-config": {
+    "memorySize": 256,
+    "timeout": 55
+  }
+}

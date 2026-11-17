@@ -1,9 +1,9 @@
 <template>
-	<!-- ===== 悬浮球（面板打开时隐藏，避免从遮罩下透出） ===== -->
+	<!-- ===== 悬浮纸签（面板打开时隐藏，避免从遮罩下透出） ===== -->
 	<view
 		v-if="!visible"
 		class="ai-fab"
-		:class="{ 'ai-fab-dragging': fabDragging, 'ai-fab-snapping': fabSnapping }"
+		:class="{ 'ai-fab-dragging': fabDragging, 'ai-fab-snapping': fabSnapping, 'ai-fab-left': fabEdgeSide === 'left' }"
 		:style="fabStyle"
 		@pointerdown.stop.prevent="startFabDrag"
 		@pointermove.stop="moveFabDrag"
@@ -13,30 +13,34 @@
 		@touchmove.stop="moveFabDrag"
 		@touchend.stop="endFabDrag"
 		@touchcancel.stop="endFabDrag"
-		@tap="handleFabTap"
 	>
-		<text class="ai-fab-mark">AI</text>
+
+		<button role="button" tabindex="0" class="ai-dock-action ai-dock-ask" aria-label="打开选菜助手" @tap.stop="handleFabTap">
+			<image class="ai-dock-icon" src="/static/icons/message-circle-more.svg" mode="aspectFit" />
+		</button>
 	</view>
 
 	<!-- ===== 对话面板 =====
 	     从底部升起的整屏宽面板：输入条贴近拇指，长列表有足够空间。
 	     遮罩不参与点击关闭——对话里点空白处收起会误伤正在读的长回复。 -->
 	<view v-else class="ai-overlay">
-		<view class="ai-panel">
+		<view ref="assistantPanel" class="ai-panel" role="dialog" aria-modal="true" aria-label="选菜助手" tabindex="-1">
 			<!-- 头部：只留标题与两个动作，不堆说明文字 -->
 			<view class="ai-head">
 				<view class="ai-head-main">
-					<text class="ai-kicker">边注 / 问一问</text>
-					<text class="ai-head-title">说说这顿饭</text>
+					<text class="ai-head-title">今天，做点什么？</text><text class="ai-head-sub">说说手头食材，帮你挑一顿好饭。</text>
 				</view>
 				<view class="ai-head-actions">
-					<view v-if="messages.length" class="ai-head-button" @tap="$emit('reset-chat')">
+					<button role="button" tabindex="0" v-if="messages.length" class="ai-head-button" :disabled="parsing" @tap="$emit('reset-chat')">
 						<text>新对话</text>
-					</view>
-					<view class="ai-head-button ai-head-close" @tap="$emit('close')">
-						<text>✕</text>
-					</view>
+					</button>
+					<button role="button" tabindex="0" class="ai-head-button ai-head-close" aria-label="关闭选菜助手" @tap="$emit('close')"><image class="ui-icon" src="/static/icons/x.svg" mode="aspectFit" aria-hidden="true" /></button>
 				</view>
+			</view>
+
+			<view class="ai-modes">
+				<button role="button" tabindex="0" class="ai-mode" :class="{ active: mode === 'meal' }" @tap="$emit('mode-change', 'meal')">按食材选菜</button>
+				<button role="button" tabindex="0" class="ai-mode" :class="{ active: mode === 'conditions' }" @tap="$emit('mode-change', 'conditions')">填写筛选条件</button>
 			</view>
 
 			<!-- 消息流 -->
@@ -44,22 +48,22 @@
 				class="ai-stream"
 				scroll-y
 				:scroll-top="scrollTop"
-				:scroll-with-animation="true"
+				:scroll-with-animation="false"
 				:show-scrollbar="false"
 			>
 				<!-- 空状态：只给引导语与几个可点的例子 -->
 				<view v-if="!messages.length" class="ai-empty">
-					<text class="ai-empty-title">把手边的情况告诉我</text>
-					<text class="ai-empty-hint">可以说人数、时间、口味和现有食材；想换个方向，接着说就好。</text>
+					<view class="ai-welcome-icon"><image src="/static/icons/sparkles-selected.svg" mode="aspectFit" /></view><text class="ai-empty-title">{{ mode === 'meal' ? '打开冰箱，灵感就来了。' : '这顿饭，按你的节奏来。' }}</text>
+					<text class="ai-empty-hint">{{ mode === 'meal' ? '说说冰箱里有什么，直接选菜、查看做法。数量和用完的调料也可以一起说。' : '说人数、用时和口味，帮你填好首页的筛选条件。' }}</text>
 					<view class="ai-phrase-row">
-						<view
-							v-for="phrase in QUICK_PHRASES"
+						<button role="button" tabindex="0"
+							v-for="phrase in quickPhrases"
 							:key="phrase"
 							class="ai-phrase"
 							@tap="usePhrase(phrase)"
 						>
-							<text>{{ phrase }}</text>
-						</view>
+							<text>{{ phrase }}</text><image class="ai-phrase-arrow" src="/static/icons/chevron-right.svg" mode="aspectFit" />
+						</button>
 					</view>
 				</view>
 
@@ -83,18 +87,45 @@
 							:src="item.image"
 							mode="aspectFill"
 						/>
-						<view v-if="item.pending" class="ai-typing">
-							<view class="ai-dot" />
-							<view class="ai-dot" />
-							<view class="ai-dot" />
+						<view v-if="item.pending" class="ai-waiting">
+							<view class="ai-typing"><view class="ai-dot" /><view class="ai-dot" /><view class="ai-dot" /></view>
+							<text class="ai-pending-hint">{{ mode === 'meal' ? '正在根据食材选菜，请稍等…' : '正在整理条件…' }}</text>
 						</view>
 						<text v-else-if="item.text" class="ai-bubble-text">{{ item.text }}</text>
+						<view v-if="item.degraded" class="ai-degraded">
+							<text class="ai-degraded-text">规则匹配结果（选菜服务暂不可用）</text>
+						</view>
+						<view v-if="item.dishes?.length" class="ai-meal-list">
+							<text class="ai-meal-label">食材种类齐全</text>
+							<view v-for="dish in item.dishes" :key="dish.recipeId" class="ai-meal-card">
+								<button role="button" tabindex="0" class="ai-dish-open" @tap="$emit('recipe', dish)">
+									<text>{{ dish.name }}</text><text class="ai-dish-time">{{ dish.minutes }}分钟 · 看做法 ↗</text>
+								</button>
+								<text class="ai-meal-note">已有：{{ dish.have.join('、') }}</text>
+								<text class="ai-meal-note">{{ dish.reason }}</text>
+							</view>
+						</view>
+						<view v-if="item.suggestions?.length" class="ai-meal-list">
+							<text class="ai-meal-label ai-supply-label">需要补充后再做</text>
+							<view v-for="dish in item.suggestions" :key="dish.recipeId" class="ai-meal-card ai-meal-partial">
+								<button role="button" tabindex="0" class="ai-dish-open" @tap="$emit('recipe', dish)">
+									<text>{{ dish.name }}</text><text class="ai-dish-time">{{ dish.minutes }}分钟 · 看做法 ↗</text>
+								</button>
+								<text v-if="dish.missing.length" class="ai-meal-warning">缺少：{{ dish.missing.join('、') }}</text>
+								<text v-for="short in dish.portionShort" :key="short.name" class="ai-meal-warning">{{ short.name }}不足：需{{ short.need }}{{ short.unit }}，现有{{ short.have }}{{ short.unit }}</text>
+							</view>
+						</view>
 					</view>
 				</view>
 
 				<!-- 滚动锚点：仅用于给消息流留出一点底部留白 -->
 				<view class="ai-stream-end" />
 			</scroll-view>
+
+			<view v-if="mode === 'meal' && canSwap" class="ai-meal-actions">
+				<button role="button" tabindex="0" class="ai-swap" :disabled="parsing" @tap="$emit('send', { action: 'swap' })">换一道</button>
+				<text class="ai-swap-hint">沿用这次食材，避开已经推荐的菜</text>
+			</view>
 
 			<!-- 待发送的图片：可以先挂上、再补一句说明 -->
 			<view v-if="photoPath" class="ai-attach">
@@ -105,29 +136,30 @@
 
 			<!-- 输入条 -->
 			<view class="ai-composer">
-				<view class="ai-composer-photo" :class="{ disabled: parsing }" @tap="pickPhoto">
-					<text>图</text>
-				</view>
+				<button role="button" tabindex="0" v-if="mode === 'conditions'" class="ai-composer-photo" :disabled="parsing" aria-label="选择食材图片" @tap="pickPhoto"><image class="ui-icon" src="/static/icons/camera.svg" mode="aspectFit" aria-hidden="true" /></button>
 				<view class="ai-composer-field">
 					<input
 						class="ai-composer-input"
 						type="text"
 						v-model="draft"
 						:disabled="parsing"
-						placeholder="例如：两个人，清淡，30 分钟"
-						placeholder-style="color: rgba(183,192,227,.45)"
+						:placeholder="mode === 'meal' ? '有什么食材？几个人吃？' : '人数、用时和口味'"
+						placeholder-style="color: #666d65"
+						aria-label="输入食材或用餐要求"
 						:maxlength="AI_MAX_LEN"
 						confirm-type="send"
 						@confirm="sendText"
 					/>
 				</view>
-				<view
+				<button role="button" tabindex="0"
 					class="ai-send"
+					:disabled="!canSend"
+					aria-label="发送消息"
 					:class="{ disabled: !canSend }"
 					@tap="sendText"
 				>
-					<text class="ai-send-arrow">↑</text>
-				</view>
+					<image class="ui-icon" src="/static/icons/arrow-up-light.svg" mode="aspectFit" aria-hidden="true" />
+				</button>
 			</view>
 		</view>
 	</view>
@@ -149,7 +181,7 @@
  *  - 对话状态与请求归 useRecommendation（`messages` / `parsing`），组件不碰云端；
  *  - 可见性由页面持有，因为「关闭时展示提示条」需要页面拿到最终条件。
  */
-import { ref, computed, watch, nextTick, onMounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { choosePhoto } from '../utils/image.js'
 
 /** 输入长度上限，与云函数的 maxText 保持一致 */
@@ -162,29 +194,43 @@ const QUICK_PHRASES = [
 	'高蛋白，健身餐，别超过40分钟',
 	'不吃辣，不要花生'
 ]
+const MEAL_PHRASES = [
+	'有两个番茄和三个鸡蛋，两个人吃',
+	'有土豆和鸡胸肉，30分钟内',
+	'有豆腐和葱，生抽用完了'
+]
+const quickPhrases = computed(() => props.mode === 'meal' ? MEAL_PHRASES : QUICK_PHRASES)
 
 const props = defineProps({
 	/** 面板是否可见（悬浮球在面板打开时隐藏） */
 	visible: { type: Boolean, default: false },
+	mode: { type: String, default: 'meal' },
+	canSwap: { type: Boolean, default: false },
 	/** 正在等待 AI 回话 */
 	parsing: { type: Boolean, default: false },
 	/** 对话消息流：[{ id, role, text, image, error, pending }] */
 	messages: { type: Array, default: () => [] }
 })
 
-const emit = defineEmits(['open', 'close', 'send', 'reset-chat'])
+const emit = defineEmits(['open', 'close', 'send', 'reset-chat', 'mode-change', 'recipe'])
 
 /** 输入框草稿（组件内部状态，不写入表单草稿） */
 const draft = ref('')
 /** 待发送图片的本地路径，仅用于预览 */
 const photoPath = ref('')
+watch(() => props.mode, () => {
+	draft.value = ''
+	photoPath.value = ''
+})
 
-/** 悬浮球位置：首次使用沿用 CSS 默认位，拖动后改用 viewport 坐标并持久化。 */
-const FAB_STORAGE_KEY = 'ai-assistant-fab-position'
-const FAB_SIZE = 48
-const FAB_EDGE_GAP = 16
-const FAB_BOTTOM_GAP = 122
+/** 悬浮纸签位置：首次使用沿用 CSS 默认位，拖动后改用 viewport 坐标并持久化。 */
+const FAB_STORAGE_KEY = 'ai-assistant-dock-position'
+const FAB_WIDTH = 56
+const FAB_HEIGHT = 56
+const FAB_EDGE_GAP = 0
+const FAB_BOTTOM_GAP = 100
 const fabPosition = ref({ x: null, y: null })
+const fabEdgeSide = ref('right')
 const fabDragging = ref(false)
 const fabSnapping = ref(false)
 const fabMoved = ref(false)
@@ -213,6 +259,7 @@ onMounted(() => {
 		if (saved && Number.isFinite(Number(saved.x)) && Number.isFinite(Number(saved.y))) {
 			const viewport = getViewport()
 			fabPosition.value = clampFabPosition(Number(saved.x), Number(saved.y), viewport)
+			fabEdgeSide.value = fabPosition.value.x + FAB_WIDTH / 2 < viewport.width / 2 ? 'left' : 'right'
 		}
 	} catch (error) {
 		// 本地存储不可用时回退到 CSS 默认位置，不影响悬浮入口使用。
@@ -229,8 +276,8 @@ function getViewport() {
 
 function clampFabPosition(x, y, viewport = getViewport()) {
 	return {
-		x: Math.min(Math.max(x, FAB_EDGE_GAP), Math.max(FAB_EDGE_GAP, viewport.width - FAB_SIZE - FAB_EDGE_GAP)),
-		y: Math.min(Math.max(y, FAB_EDGE_GAP), Math.max(FAB_EDGE_GAP, viewport.height - FAB_SIZE - FAB_BOTTOM_GAP))
+		x: Math.min(Math.max(x, FAB_EDGE_GAP), Math.max(FAB_EDGE_GAP, viewport.width - FAB_WIDTH - FAB_EDGE_GAP)),
+		y: Math.min(Math.max(y, FAB_EDGE_GAP), Math.max(FAB_EDGE_GAP, viewport.height - FAB_HEIGHT - FAB_BOTTOM_GAP))
 	}
 }
 
@@ -245,8 +292,8 @@ function getTouchPoint(event) {
 function getFabOrigin(viewport) {
 	if (fabPosition.value.x !== null && fabPosition.value.y !== null) return fabPosition.value
 	return {
-		x: viewport.width - FAB_SIZE - FAB_EDGE_GAP,
-		y: viewport.height - FAB_SIZE - FAB_BOTTOM_GAP
+		x: fabEdgeSide.value === 'left' ? FAB_EDGE_GAP : viewport.width - FAB_WIDTH - FAB_EDGE_GAP,
+		y: viewport.height - FAB_HEIGHT - FAB_BOTTOM_GAP
 	}
 }
 
@@ -286,7 +333,7 @@ function moveFabDrag(event) {
 
 function endFabDrag(event) {
 	if (!fabDragging.value) return
-	// pointer capture 让拖动离开圆球后仍能收到移动事件，松手时释放它。
+	// pointer capture 让拖动离开纸签后仍能收到移动事件，松手时释放它。
 	if (Number.isFinite(event?.pointerId) && event.currentTarget?.releasePointerCapture) {
 		event.currentTarget.releasePointerCapture(event.pointerId)
 	}
@@ -295,9 +342,10 @@ function endFabDrag(event) {
 
 	const viewport = getViewport()
 	const current = clampFabPosition(fabPosition.value.x, fabPosition.value.y, viewport)
-	const snappedX = current.x + FAB_SIZE / 2 < viewport.width / 2
+	const snappedX = current.x + FAB_WIDTH / 2 < viewport.width / 2
+	fabEdgeSide.value = snappedX ? 'left' : 'right'
 	fabPosition.value = {
-		x: snappedX ? FAB_EDGE_GAP : viewport.width - FAB_SIZE - FAB_EDGE_GAP,
+		x: snappedX ? FAB_EDGE_GAP : viewport.width - FAB_WIDTH - FAB_EDGE_GAP,
 		y: current.y
 	}
 	fabSnapping.value = true
@@ -316,6 +364,11 @@ function handleFabTap() {
 	emit('open')
 }
 
+function scrollToHome() {
+	if (suppressFabTap.value || fabMoved.value) return
+	uni.pageScrollTo({ scrollTop: 0, duration: 320 })
+}
+
 /**
  * 触发「滚到底」的哨兵值。
  *
@@ -327,13 +380,22 @@ function handleFabTap() {
  */
 const scrollTop = ref(0)
 const SCROLL_SENTINEL = 100000
+let scrollTimer
+onUnmounted(() => clearTimeout(scrollTimer))
 
 /** 消息数量或「等待中」状态一变就滚到底：气泡是随后才长高的，必须等一次 DOM 更新 */
 watch(
-	() => [props.messages.length, props.parsing],
+	() => [props.messages.length, props.parsing, props.mode, props.visible],
 	() => {
+		clearTimeout(scrollTimer)
+		if (!props.visible) return
 		nextTick(() => {
 			scrollTop.value += SCROLL_SENTINEL
+			// uni-scroll-view 会在自己的更新周期重新测量内容高度，
+			// 卡片展开后再滚一次，避免按“等待中”气泡的旧高度停在半截。
+			scrollTimer = setTimeout(() => {
+				if (props.visible) scrollTop.value += SCROLL_SENTINEL
+			}, 120)
 		})
 	}
 )
@@ -379,152 +441,140 @@ async function pickPhoto() {
 function clearPhoto() {
 	photoPath.value = ''
 }
+
+const assistantPanel = ref(null)
+// #ifdef H5
+let assistantPreviousFocus = null
+let assistantPreviousOverflow = ''
+let assistantLocked = false
+function unlockAssistant() {
+ if (!assistantLocked) return
+ document.removeEventListener('keydown', assistantKeys, true)
+ document.body.style.overflow = assistantPreviousOverflow
+ assistantLocked = false
+ assistantPreviousFocus?.focus?.({preventScroll:true})
+}
+watch(() => props.visible, async visible => {
+ if (visible) {
+  assistantPreviousFocus = document.activeElement
+  assistantPreviousOverflow = document.body.style.overflow
+  document.body.style.overflow = 'hidden'; assistantLocked = true
+  document.addEventListener('keydown', assistantKeys, true)
+  await nextTick()
+  const node=assistantPanel.value?.$el || assistantPanel.value
+  node?.focus?.({preventScroll:true})
+ } else unlockAssistant()
+})
+onUnmounted(unlockAssistant)
+// #endif
+function assistantKeys(event) {
+ // #ifdef H5
+ if (document.querySelector('.detail-panel')) return
+ if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); emit('close'); return }
+ if (event.key !== 'Tab') return
+ const node=assistantPanel.value?.$el || assistantPanel.value
+ const items=[...(node?.querySelectorAll('uni-button,button,input') || [])].filter(n => n.getClientRects().length && !n.hasAttribute('disabled'))
+ const first=items[0],last=items[items.length-1]
+ if (event.shiftKey && (document.activeElement===first || document.activeElement===node)) { event.preventDefault(); last?.focus() }
+ else if (!event.shiftKey && (document.activeElement===last || document.activeElement===node)) { event.preventDefault(); first?.focus() }
+ // #endif
+}
+
 </script>
 
 <style scoped>
-/* ===== 悬浮球 =====
-   用墨色而非品牌番茄红：品牌标记已经是番茄红圆形，两者同色会被误认为重复的品牌位。
-   墨色同时呼应 Hero 深色面板，金色文字呼应 Hero 的数据数字。 */
-.ai-fab { position: fixed; right: 34rpx; bottom: calc(122px + env(safe-area-inset-bottom)); z-index: 500; width: 116rpx; height: 116rpx; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #292d25; border: 1px solid rgba(255,249,238,.16); box-shadow: 0 16rpx 38rpx rgba(41,45,37,.28); animation: fab-in .4s ease-out; touch-action: none; user-select: none; transition: box-shadow .2s ease, transform .2s ease; }
-.ai-fab-mark { color: #e8bb70; font-family: Georgia, serif; font-size: 34rpx; font-weight: 700; letter-spacing: .04em; }
-@keyframes fab-in { from { transform: translateY(18rpx) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
-
-/* ===== 遮罩 + 面板 =====
-   z-index 必须高于 uni-app H5 内置导航栏。实测 `div.uni-page-head` 是
-   `position: fixed; z-index: 998`（页面内容被它顶下 44px），
-   若遮罩低于 998，顶栏会从遮罩上方透出来，弹出面板就「没盖住整屏」。 */
-.ai-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: flex-end; justify-content: center; background: rgba(32,34,27,.55); }
-
-/* 面板是纵向 flex：头部固定、消息流吃满剩余高度、输入条固定贴底 */
-.ai-panel { display: flex; flex-direction: column; width: 100%; height: 80vh; max-height: 80vh; box-sizing: border-box; overflow: hidden; border: 1px solid #ded6c8; border-bottom: none; border-radius: 6rpx 6rpx 0 0; background: #fffcf5; box-shadow: 0 -20rpx 60rpx rgba(41,45,37,.24); animation: sheet-in .3s cubic-bezier(.22,.8,.32,1); }
-@keyframes sheet-in { from { transform: translateY(60rpx); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-
-/* ===== 头部 ===== */
-.ai-head { display: flex; align-items: center; justify-content: space-between; padding: 26rpx 28rpx 20rpx; border-bottom: 1px solid #eae4d6; }
+.ui-icon { display: block; width: 22px; height: 22px; flex-shrink: 0; }
+.ai-fab { position: fixed; right: 0; bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 500; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; }
+.ai-dock-action { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 1px solid var(--archive-line); border-radius: 16px; background: #fff; }
+.ai-dock-icon { width: 24px; height: 24px; }
+.ai-fab-snapping { transition: left .2s ease-out, top .2s ease-out; }
+.ai-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; background: var(--archive-paper); }
+.ai-panel { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--archive-paper); }
+.ai-head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 20px; background: #fffefa; }
+/* #ifndef H5 */
+.ai-head { padding-top: calc(var(--status-bar-height) + 10px); }
+/* #endif */
 .ai-head-main { min-width: 0; }
-.ai-kicker { display: block; color: #b8422e; font-family: Georgia, serif; font-size: 18rpx; letter-spacing: .14em; }
-.ai-head-title { display: block; margin-top: 6rpx; color: #292d25; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; font-size: 30rpx; font-weight: 700; }
-.ai-head-actions { display: flex; align-items: center; gap: 8rpx; flex-shrink: 0; }
-.ai-head-button { display: flex; align-items: center; justify-content: center; min-width: 88rpx; min-height: 88rpx; padding: 0 16rpx; box-sizing: border-box; color: #62614e; font-size: 23rpx; }
-.ai-head-close { width: 88rpx; padding: 0; color: #55564c; font-size: 28rpx; }
-
-/* ===== 消息流 ===== */
-.ai-stream { flex: 1; min-height: 0; padding: 22rpx 28rpx 8rpx; box-sizing: border-box; }
-/* 末尾留白：最后一条气泡不要贴死在输入条上沿 */
-.ai-stream-end { height: 12rpx; }
-
-/* 空状态 */
-.ai-empty { padding: 30rpx 0 12rpx; }
-.ai-empty-title { display: block; color: #292d25; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; font-size: 32rpx; font-weight: 700; line-height: 1.4; }
-.ai-empty-hint { display: block; margin-top: 14rpx; color: #767466; font-size: 23rpx; line-height: 1.75; }
-.ai-phrase-row { display: flex; flex-wrap: wrap; margin-top: 26rpx; gap: 12rpx; }
-.ai-phrase { display: flex; align-items: center; min-height: 76rpx; padding: 10rpx 20rpx; box-sizing: border-box; border: 1px solid #d9d3c0; border-radius: 6rpx; background: #fffdf8; color: #62614e; font-size: 22rpx; line-height: 1.45; }
-.ai-phrase:active { background: #f4efe2; }
-
-/* 气泡 */
-.ai-row { display: flex; margin-top: 20rpx; }
-.ai-row:first-child { margin-top: 0; }
+.ai-head-title { display: block; color: var(--archive-ink); font-size: 21px; font-weight: 700; }
+.ai-head-actions { display: flex; align-items: center; flex-shrink: 0; }
+.ai-head-button { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; margin: 0; padding: 0 10px; border-radius: 10px; background: transparent; color: var(--archive-olive); font-size: 14px; }
+.ai-modes { display: flex; flex-shrink: 0; gap: 4px; padding: 4px; margin: 0 16px 12px; border: 1px solid var(--archive-line); border-radius: 12px; background: #fffefa; }
+.ai-mode { display: flex; flex: 1; align-items: center; justify-content: center; min-width: 0; min-height: 48px; margin: 0; padding: 0 6px; border-radius: 9px; color: var(--archive-soft); background: transparent; font-size: 14px; }
+.ai-mode.active { color: #fff; background: var(--archive-olive); font-weight: 600; }
+.ai-stream { flex: 1; height: 0; min-height: 0; padding: 0 16px; }
+.ai-empty { padding: 26px 4px; }
+.ai-empty-title { display: block; color: var(--archive-ink); font-family: 'Songti SC', serif; font-size: 24px; font-weight: 700; line-height: 1.5; }
+.ai-empty-hint { display: block; margin-top: 12px; color: var(--archive-soft); font-size: 15px; line-height: 1.8; }
+.ai-phrase-row { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.ai-phrase { display: flex; align-items: center; min-height: 56px; margin: 0; padding: 14px 16px; border: 1px solid var(--archive-line); border-radius: 12px; background: #fffefa; color: var(--archive-ink); font-size: 15px; text-align: left; line-height: 1.6; }
+.ai-row { display: flex; margin-top: 16px; }
 .ai-row-user { justify-content: flex-end; }
-.ai-row-ai { justify-content: flex-start; }
-.ai-bubble { max-width: 80%; box-sizing: border-box; padding: 18rpx 22rpx; border-radius: 6rpx; }
-.ai-bubble-ai { border: 1px solid #e4dfcf; background: #fffdf8; }
-.ai-bubble-user { border: 1px solid #c9432f; background: #d94b36; }
-/* 失败的回话弱化成纸红，不用整块高饱和红，避免对话里出现「报错墙」 */
-.ai-bubble-error { border-color: #e2c3b4; background: #fff1e9; }
-.ai-bubble-text { color: #292d25; font-size: 25rpx; line-height: 1.72; overflow-wrap: anywhere; }
-.ai-bubble-user .ai-bubble-text { color: #fff9ee; }
-.ai-bubble-error .ai-bubble-text { color: #b8422e; }
-.ai-bubble-image { display: block; width: 260rpx; height: 200rpx; margin-bottom: 12rpx; border-radius: 4rpx; background: #e5e7d3; }
-
-/* 「正在想…」三点 */
-.ai-typing { display: flex; align-items: center; height: 34rpx; gap: 8rpx; }
-.ai-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: #b9b5a4; animation: dot-pulse 1.1s ease-in-out infinite; }
-.ai-dot:nth-child(2) { animation-delay: .16s; }
-.ai-dot:nth-child(3) { animation-delay: .32s; }
-@keyframes dot-pulse { 0%, 70%, 100% { opacity: .32; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-4rpx); } }
-
-/* ===== 待发送图片 ===== */
-.ai-attach { display: flex; align-items: center; margin: 0 28rpx; padding: 12rpx 14rpx; border: 1px solid #e4dfcf; border-radius: 6rpx; background: #fffdf8; }
-.ai-attach-thumb { width: 84rpx; height: 84rpx; margin-right: 16rpx; flex-shrink: 0; border-radius: 4rpx; background: #e5e7d3; }
-.ai-attach-name { flex: 1; min-width: 0; color: #767466; font-size: 23rpx; }
-.ai-attach-clear { display: flex; align-items: center; min-height: 80rpx; padding: 0 16rpx; color: #b8422e; font-size: 23rpx; }
-
-/* ===== 输入条 ===== */
-.ai-composer { display: flex; align-items: center; gap: 14rpx; padding: 18rpx 28rpx calc(20rpx + env(safe-area-inset-bottom)); border-top: 1px solid #eae4d6; background: #fffcf5; }
-/* 下面两个键用 px 兜底触控尺寸：rpx 是按 750 宽换算的，在 320px 宽的机器上
-   88rpx 只剩 37.5px，低于 44px 的可点最小尺寸。宽屏下 88rpx > 44px，兜底不生效。 */
-.ai-composer-photo { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; min-width: 44px; min-height: 44px; flex-shrink: 0; border: 1px solid #cfd3b0; border-radius: 6rpx; background: #fffdf8; color: #626e3e; font-size: 24rpx; }
-.ai-composer-field { flex: 1; min-width: 0; display: flex; align-items: center; border: 1px solid #d9d3c7; border-radius: 6rpx; background: #fffdf8; }
-.ai-composer-input { flex: 1; min-width: 0; height: 88rpx; padding: 0 22rpx; color: #292d25; font-size: 25rpx; }
-/* 圆形发送键：整块面板唯一的实心圆，视线自然落在「发出去」这个动作上 */
-.ai-send { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; min-width: 44px; min-height: 44px; flex-shrink: 0; border-radius: 50%; background: #d94b36; }
-.ai-send-arrow { color: #fff9ee; font-size: 36rpx; font-weight: 700; line-height: 1; }
-
-.disabled { opacity: .45; }
-.ai-phrase:active, .ai-head-button:active, .ai-composer-photo:active, .ai-attach-clear:active { opacity: .7; }
-
-@media (min-width: 700px) {
-	.ai-overlay { align-items: center; padding: 30px; }
-	.ai-panel { max-width: 620px; height: 640px; max-height: 86vh; border: 1px solid #ded6c8; border-radius: 6rpx; }
-}
-@media (prefers-reduced-motion: reduce) {
-	.ai-panel { animation: none; }
-	.ai-fab { animation: none; }
-	.ai-dot { animation: none; opacity: .6; }
-}
-</style>
-
-<style scoped>
-.ai-fab { width: 48px; height: 48px; right: 20px; bottom: calc(122px + env(safe-area-inset-bottom)); padding: 0; border-radius: 50%; background: rgba(255,255,255,.42); border: 1px solid rgba(255,255,255,.76); box-shadow: 0 8px 24px rgba(43,37,36,.14), inset 0 1px 0 rgba(255,255,255,.82); backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%); }
-.ai-fab-snapping { transition: left .26s cubic-bezier(.22,.8,.32,1), top .26s cubic-bezier(.22,.8,.32,1), right .26s cubic-bezier(.22,.8,.32,1), bottom .26s cubic-bezier(.22,.8,.32,1), box-shadow .2s ease, transform .2s ease; }
-.ai-fab::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); pointer-events: none; }
-.ai-fab-mark { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: auto; height: auto; border-radius: 0; color: rgba(43,37,36,.72); background: transparent; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: -.04em; box-shadow: none; }
-.ai-fab-dragging { transition: box-shadow .2s ease, transform .2s ease; transform: scale(1.08); box-shadow: 0 16rpx 36rpx rgba(43,37,36,.22), inset 0 1px 0 rgba(255,255,255,.92); }
-.ai-fab-dragging .ai-fab-mark { text-shadow: 0 1px 4px rgba(255,255,255,.86); }
-.ai-overlay { background: rgba(29,29,31,.34); backdrop-filter: blur(12px); }
-.ai-panel { width: 100%; height: min(78vh, 760px); max-height: 88vh; border: 1px solid rgba(255,255,255,.72); border-bottom: none; border-radius: 30rpx 30rpx 0 0; background: rgba(255,255,255,.96); box-shadow: 0 -20rpx 80rpx rgba(0,0,0,.2); }
-.ai-head { padding: 24rpx 30rpx 20rpx; border-bottom-color: var(--apple-line-soft); }
-.ai-kicker { color: var(--apple-blue); font-size: 17rpx; font-weight: 700; }
-.ai-head-title, .ai-empty-title { color: var(--apple-ink); font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
-.ai-head-title { font-size: 31rpx; letter-spacing: -.03em; }
-.ai-head-button { color: var(--apple-blue); }
-.ai-head-close { color: var(--apple-ink-soft); }
-.ai-empty-hint { color: var(--apple-ink-soft); }
-.ai-phrase { border-color: var(--apple-line); border-radius: 30rpx; background: #fbfbfd; color: var(--apple-ink-soft); }
-.ai-phrase:active { background: var(--apple-blue-soft); }
-.ai-bubble-ai { border-color: var(--apple-line-soft); border-radius: 8rpx 20rpx 20rpx 20rpx; background: #f2f2f7; }
-.ai-bubble-user { border-color: var(--apple-blue); border-radius: 20rpx 8rpx 20rpx 20rpx; background: var(--apple-blue); }
-.ai-bubble-error { border-color: #f3c0c9; background: #fff2f4; }
-.ai-bubble-text { color: var(--apple-ink); }
+.ai-bubble { max-width: 100%; padding: 14px 16px; border-radius: 14px; }
+.ai-bubble-user { max-width: 88%; color: #fff; background: var(--archive-olive); border-bottom-right-radius: 4px; }
+.ai-bubble-ai { width: 100%; background: #fffefa; border-bottom-left-radius: 4px; }
+.ai-bubble-text { color: var(--archive-ink); font-size: 16px; line-height: 1.85; overflow-wrap: anywhere; white-space: pre-wrap; }
 .ai-bubble-user .ai-bubble-text { color: #fff; }
-.ai-bubble-error .ai-bubble-text { color: var(--apple-red); }
-.ai-bubble-image, .ai-attach-thumb { background: #eef0f3; }
-.ai-dot { background: var(--apple-blue); }
-.ai-attach { border-color: var(--apple-line); border-radius: 16rpx; background: #fbfbfd; }
-.ai-attach-name { color: var(--apple-ink-soft); }
-.ai-attach-clear { color: var(--apple-red); }
-.ai-composer { padding: 18rpx 28rpx calc(20rpx + env(safe-area-inset-bottom)); border-top-color: var(--apple-line-soft); background: rgba(255,255,255,.92); }
-.ai-composer-photo { border-color: var(--apple-line); border-radius: 18rpx; background: #fbfbfd; color: var(--apple-blue); }
-.ai-composer-field { border-color: var(--apple-line); border-radius: 22rpx; background: #f2f2f7; }
-.ai-composer-input { color: var(--apple-ink); }
-.ai-send { background: var(--apple-blue); box-shadow: none; }
-.ai-send-arrow { color: #fff; }
-@media (min-width: 700px) { .ai-panel { max-width: 680px; height: 640px; border: 1px solid rgba(255,255,255,.72); border-radius: 30rpx; } .ai-overlay { align-items: center; } }
-@media (max-width: 620px) { .ai-fab { right: 16px; bottom: calc(122px + env(safe-area-inset-bottom)); } }
-</style>
-<style scoped>
-.ai-overlay { background: rgba(52,45,36,.28) !important; backdrop-filter: none !important; }
-.ai-panel { border: 1px solid var(--archive-line-soft) !important; border-radius: 4rpx 4rpx 0 0 !important; background: var(--archive-card) !important; box-shadow: var(--archive-shadow) !important; }
-.ai-kicker { color: var(--archive-tomato) !important; }
-.ai-head-title, .ai-empty-title { color: var(--archive-ink) !important; font-family: 'Songti SC', 'Noto Serif CJK SC', serif !important; }
-.ai-empty-hint, .ai-typing-text { color: var(--archive-soft) !important; }
-.ai-phrase { border-color: var(--archive-line) !important; border-radius: 2rpx !important; background: var(--archive-paper) !important; color: var(--archive-ink) !important; }
-.ai-bubble-ai { border-color: var(--archive-line) !important; border-radius: 2rpx !important; background: var(--archive-paper) !important; }
-.ai-bubble-user { border-color: var(--archive-tomato) !important; border-radius: 2rpx !important; background: var(--archive-tomato) !important; }
-.ai-bubble-text { color: var(--archive-ink) !important; }
-.ai-bubble-user .ai-bubble-text { color: #fffaf0 !important; }
-.ai-composer { border-top-color: var(--archive-line-soft) !important; background: var(--archive-card) !important; }
-.ai-composer-photo, .ai-composer-field { border-color: var(--archive-line) !important; border-radius: 2rpx !important; background: var(--archive-paper) !important; color: var(--archive-olive) !important; }
-.ai-composer-input { color: var(--archive-ink) !important; }
-.ai-send { background: var(--archive-tomato) !important; box-shadow: none !important; }
+.ai-bubble-error { background: var(--archive-tomato-soft); }
+.ai-degraded { margin-top: 8px; padding: 6px 9px; border-radius: 8px; background: var(--archive-paper-deep, #f2f3f5); }
+.ai-degraded-text { font-size: 12px; color: var(--archive-soft); line-height: 1.6; }
+.ai-bubble-error .ai-bubble-text { color: var(--archive-tomato); }
+.ai-bubble-image { display: block; width: 160px; height: 120px; margin-bottom: 10px; border-radius: 10px; }
+.ai-pending-hint { display: block; color: var(--archive-soft); font-size: 14px; line-height: 1.7; }
+.ai-typing { display: flex; align-items: center; gap: 5px; min-height: 24px; }
+.ai-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--archive-olive); }
+.ai-meal-list { margin-top: 20px; }
+.ai-meal-label { display: block; color: var(--archive-olive); font-size: 14px; font-weight: 600; }
+.ai-supply-label { color: var(--archive-tomato); }
+.ai-meal-card { margin-top: 8px; padding: 10px 0 14px; border-bottom: 1px solid var(--archive-line); }
+.ai-dish-open { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; width: 100%; min-height: 56px; margin: 0; padding: 4px 0; color: var(--archive-ink); background: transparent; text-align: left; font-size: 18px; font-weight: 600; line-height: 1.5; }
+.ai-dish-time { color: var(--archive-olive); font-size: 13px; font-weight: 400; }
+.ai-meal-note, .ai-meal-warning { display: block; margin-top: 6px; color: var(--archive-soft); font-size: 14px; line-height: 1.75; overflow-wrap: anywhere; }
+.ai-meal-warning { color: var(--archive-tomato); }
+.ai-stream-end { height: 24px; }
+.ai-meal-actions { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--archive-line); background: #fffefa; }
+.ai-swap { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 48px; margin: 0; padding: 0 20px; border: 1px solid var(--archive-olive); border-radius: 24px; background: transparent; color: var(--archive-olive); font-size: 15px; }
+.ai-swap-hint { color: var(--archive-soft); font-size: 12px; line-height: 1.6; }
+.ai-composer { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--archive-line); background: #fffefa; }
+.ai-composer-field { display: flex; align-items: center; flex: 1; min-width: 0; border: 1px solid #cbd2c7; border-radius: 12px; background: var(--archive-paper); }
+.ai-composer-input { width: 100%; height: 48px; min-width: 0; padding: 0 12px; font-size: 16px; color: var(--archive-ink); }
+.ai-composer-photo, .ai-send { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex: 0 0 48px; margin: 0; padding: 0; border-radius: 12px; }
+.ai-composer-photo { background: var(--archive-olive-soft); }
+.ai-send { background: var(--archive-olive); }
+.ai-attach { display: flex; flex-shrink: 0; align-items: center; gap: 10px; padding: 8px 16px; background: #fffefa; }
+.ai-attach-thumb { width: 48px; height: 48px; border-radius: 8px; }
+.ai-attach-name { flex: 1; color: var(--archive-soft); font-size: 14px; }
+.ai-attach-clear { display: flex; align-items: center; min-height: 48px; padding: 0 12px; color: var(--archive-tomato); font-size: 14px; }
+.disabled { opacity: .48; }
+
+.ai-fab { right: 12px; bottom: calc(94px + env(safe-area-inset-bottom)); width: 50px; height: 50px; }
+.ai-dock-action { width: 45px; height: 45px; border: 0; border-radius: 50%; background: #fffdf8; box-shadow: 0 4px 18px rgba(59,48,29,.13); }
+.ai-dock-icon { width: 22px; height: 22px; }
+.ai-panel { height: 100vh; height: 100dvh; outline: none; }
+.ai-head { padding: calc(var(--status-bar-height, 0px) + 20px) 13px 19px 22px; background: transparent; }
+.ai-head-title { font-size: 19px; }
+.ai-head-sub { display: block; margin-top: 5px; color: var(--archive-soft); font-size: 10px; }
+.ai-head-button { font-size: 12px; }
+.ai-modes { gap: 3px; margin: 0 20px 10px; padding: 4px; border: 0; border-radius: 10px; background: #ece8df; }
+.ai-mode { min-height: 39px; border-radius: 7px; font-size: 12px; }
+.ai-mode.active { color: var(--archive-ink); background: #fffdf8; }
+.ai-stream { padding-right: 20px; padding-left: 20px; }
+.ai-empty { padding: 33px 0 15px; }
+.ai-welcome-icon { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: 19px; border-radius: 14px; background: var(--archive-olive-soft); }
+.ai-welcome-icon image, .ai-welcome-icon uni-image { width: 26px; height: 26px; }
+.ai-empty-title { font-size: 26px; line-height: 1.6; }
+.ai-empty-hint { margin-top: 11px; font-size: 13px; line-height: 1.9; }
+.ai-phrase-row { gap: 0; margin-top: 25px; border-top: 1px solid var(--archive-line); }
+.ai-phrase { justify-content: space-between; gap: 14px; min-height: 65px; padding: 15px 0; border: 0; border-bottom: 1px solid var(--archive-line); border-radius: 0; background: transparent; font-size: 12px; }
+.ai-phrase text, .ai-phrase uni-text { flex: 1; }
+.ai-phrase-arrow { width: 15px; height: 15px; flex-shrink: 0; }
+.ai-bubble-ai { padding: 15px; border-radius: 3px 13px 13px 13px; background: #eeeae1; }
+.ai-bubble-user { border-radius: 13px 3px 13px 13px; }
+.ai-bubble-text { font-size: 14px; }
+.ai-dish-open { font-size: 17px; }
+.ai-meal-note, .ai-meal-warning { font-size: 12px; }
+.ai-composer { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); border-top: 0; background: var(--archive-paper); }
+.ai-composer-field { border-color: #ddd5c6; background: #fffdf8; }
+.ai-composer-input { height: 48px; font-size: 14px; }
+.ai-send { border-radius: 11px; }
+@media (min-width: 700px) { .ai-overlay { align-items: center; justify-content: center; padding: 24px; background: rgba(36,31,23,.5); } .ai-panel { max-width: 620px; height: min(820px,92dvh); border-radius: 16px; } }
 </style>

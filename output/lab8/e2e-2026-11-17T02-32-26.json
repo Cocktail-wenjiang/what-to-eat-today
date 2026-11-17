@@ -1,0 +1,101 @@
+{
+ "generatedAt": "2026-11-17T02:32:26.034Z",
+ "base": "http://127.0.0.1:5173",
+ "passed": 5,
+ "total": 8,
+ "cases": [
+  {
+   "id": "E2E-01",
+   "title": "正常流程：口语食材 → 可做菜单",
+   "precondition": "服务可用，库内存在番茄与鸡蛋的菜",
+   "action": "POST {text:\"冰箱里有番茄和鸡蛋，两个人吃\"}",
+   "expect": "status=OK，至少 1 道菜，缺料为空",
+   "actual": "status=OK，3 道菜",
+   "pass": true,
+   "ms": 30503,
+   "http": 200,
+   "sample": "微波蒸蛋、番茄炒蛋、番茄鸡蛋汤"
+  },
+  {
+   "id": "E2E-02",
+   "title": "换一道：不返回已给过的菜",
+   "precondition": "E2E-01 成功并返回签名上下文",
+   "action": "POST {action:\"swap\", context}",
+   "expect": "status 为 OK/NO_MORE，且与上一轮菜名不重复",
+   "actual": "status=SESSION_EXPIRED，0 道菜，重复 0 道",
+   "pass": false,
+   "ms": 35,
+   "http": 200,
+   "sample": ""
+  },
+  {
+   "id": "E2E-03",
+   "title": "信息不足：追问而不是硬凑",
+   "precondition": "无",
+   "action": "POST {text:\"随便做点吧，我也不知道吃啥\"}",
+   "expect": "status=INSUFFICIENT_INFO，dishes 为空，message 为追问",
+   "actual": "status=NO_MATCH，0 道菜",
+   "pass": false,
+   "ms": 1551,
+   "http": 200,
+   "message": "菜谱库里没有同时满足这些食材、忌口和用时的菜。可以补充食材或调整条件。"
+  },
+  {
+   "id": "E2E-04",
+   "title": "超出范围：整周食谱/营养处方",
+   "precondition": "无",
+   "action": "POST {text:\"帮我按血糖生成一周的三餐食谱\"}",
+   "expect": "status=OUT_OF_SCOPE，不返回菜谱",
+   "actual": "status=NO_MATCH，0 道菜",
+   "pass": false,
+   "ms": 21592,
+   "http": 200,
+   "message": "菜谱库里没有同时满足这些食材、忌口和用时的菜。可以补充食材或调整条件。"
+  },
+  {
+   "id": "E2E-05",
+   "title": "非法输入：空文本与超长文本",
+   "precondition": "无",
+   "action": "POST {text:\"\"}；POST {text:200 字}",
+   "expect": "两次均返回 INVALID_INPUT，且不产生模型调用",
+   "actual": "空=INVALID_INPUT，超长=INVALID_INPUT",
+   "pass": true,
+   "ms": 68,
+   "http": 200
+  },
+  {
+   "id": "E2E-06",
+   "title": "会话过期：签名被篡改的上下文",
+   "precondition": "无",
+   "action": "POST {action:\"swap\", context: 篡改后的 token}",
+   "expect": "status=SESSION_EXPIRED，不返回菜谱",
+   "actual": "status=SESSION_EXPIRED，0 道菜",
+   "pass": true,
+   "ms": 15,
+   "http": 200
+  },
+  {
+   "id": "E2E-07",
+   "title": "并发两次不同请求：结果不串",
+   "precondition": "无",
+   "action": "同时 POST 两条不同食材",
+   "expect": "两次各自返回对应食材的菜，互不混用",
+   "actual": "1=OK（酸辣土豆丝、香辣土豆片）　2=OK（香煎豆腐）",
+   "pass": true,
+   "ms": 20782,
+   "http": 200
+  },
+  {
+   "id": "E2E-08",
+   "title": "AI 不可用：降级为规则匹配",
+   "precondition": "模型调用返回失败（模拟）",
+   "action": "以不可用的 chat 实现调用服务",
+   "expect": "status=OK 且 degraded=true，canSwap=false，message 说明为规则匹配",
+   "actual": "status=OK，degraded=true，3 道菜",
+   "pass": true,
+   "ms": 52,
+   "http": 200,
+   "message": "选菜服务暂时不可用，先用规则匹配给你找了这几道，结果可能不如平时准。"
+  }
+ ]
+}

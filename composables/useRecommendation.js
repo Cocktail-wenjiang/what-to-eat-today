@@ -18,6 +18,7 @@ import {
 } from '../api/client.js'
 import { validateForm, toRequestPayload } from '../utils/validators.js'
 import { toImageDataUrl } from '../utils/image.js'
+import { useMealConversation } from './useMealConversation.js'
 
 const DRAFT_KEY = 'what-to-eat:form-draft'
 
@@ -53,9 +54,9 @@ export function useRecommendation() {
 	const errorMessage = ref('')
 	const usedMode = ref('')
 	const hasSubmitted = ref(false)
-	const aiParsing = ref(false)
-	const aiMessage = ref('')
-	const aiError = ref(false)
+	const conditionAiParsing = ref(false)
+	const conditionAiMessage = ref('')
+	const conditionAiError = ref(false)
 	/**
 	 * AI 对话消息流。
 	 * 每项：{ id, role: 'user'|'assistant', text, image, error, pending }
@@ -63,7 +64,7 @@ export function useRecommendation() {
 	 *  - error   AI 回话失败，界面用弱化样式呈现，且**不进历史**
 	 *  - pending 等待回话中的占位气泡（界面渲染「正在想…」）
 	 */
-	const aiMessages = ref([])
+	const conditionAiMessages = ref([])
 	/** 消息自增 id，用于列表 key（比 index 稳定，插入/清空都不会错位） */
 	let aiMessageSeed = 0
 
@@ -141,16 +142,16 @@ export function useRecommendation() {
 
 	/** 追加一条消息并返回它的**响应式代理**（直接改原始对象不会触发视图更新） */
 	function pushAiMessage(message) {
-		aiMessages.value.push({ id: ++aiMessageSeed, error: false, pending: false, image: '', text: '', ...message })
-		return aiMessages.value[aiMessages.value.length - 1]
+		conditionAiMessages.value.push({ id: ++aiMessageSeed, error: false, pending: false, image: '', text: '', ...message })
+		return conditionAiMessages.value[conditionAiMessages.value.length - 1]
 	}
 
 	/** 清空对话（界面上的「新对话」）：表单与推荐结果不受影响 */
-	function resetAiChat() {
-		aiMessages.value = []
-		aiMessage.value = ''
-		aiError.value = false
-		aiParsing.value = false
+	function resetConditionChat() {
+		conditionAiMessages.value = []
+		conditionAiMessage.value = ''
+		conditionAiError.value = false
+		conditionAiParsing.value = false
 	}
 
 	/**
@@ -166,8 +167,8 @@ export function useRecommendation() {
 	 *        text 文字需求；image 已是 data URL；path 本地图片路径（内部编码成 data URL）
 	 * @returns {Promise<object|null>} 解析成功返回云端结果，失败返回 null（错误写进对话流）
 	 */
-	async function sendAiMessage(payload = {}) {
-		if (aiParsing.value) return null
+	async function sendConditionMessage(payload = {}) {
+		if (conditionAiParsing.value) return null
 
 		const text = String(payload.text || '').trim()
 		let image = typeof payload.image === 'string' ? payload.image : ''
@@ -177,16 +178,16 @@ export function useRecommendation() {
 
 		// 先把历史取出来——必须在本轮用户消息入列**之前**，
 		// 否则会把用户刚说的话既当历史又当本轮输入，模型会看到两遍。
-		const history = aiMessages.value
+		const history = conditionAiMessages.value
 			.filter((m) => !m.error && !m.pending && m.text)
 			.map((m) => ({ role: m.role, content: m.text }))
-		const hasPriorAnswer = aiMessages.value.some((m) => m.role === 'assistant' && !m.error)
+		const hasPriorAnswer = conditionAiMessages.value.some((m) => m.role === 'assistant' && !m.error)
 
 		pushAiMessage({ role: 'user', text: text || '看看这张图片', image: path })
 		const pendingBubble = pushAiMessage({ role: 'assistant', pending: true })
 
-		aiParsing.value = true
-		aiError.value = false
+		conditionAiParsing.value = true
+		conditionAiError.value = false
 		try {
 			// 本地路径先编码成 data URL；编码失败按请求失败处理（图片不可用）
 			if (!image && path) {
@@ -206,23 +207,43 @@ export function useRecommendation() {
 			pendingBubble.pending = false
 			pendingBubble.text = parsed.reply || parsed.summary || '条件更新好啦～'
 			// 提示条用 summary（条件清单），与「真正提交给推荐的条件」同源
-			aiMessage.value = parsed.summary || pendingBubble.text
+			conditionAiMessage.value = parsed.summary || pendingBubble.text
 			return parsed
 		} catch (err) {
 			const message = err?.message || '哎，我这会儿有点没听清，再说一遍？'
 			pendingBubble.pending = false
 			pendingBubble.error = true
 			pendingBubble.text = message
-			aiError.value = true
-			aiMessage.value = message
+			conditionAiError.value = true
+			conditionAiMessage.value = message
 			return null
 		} finally {
-			aiParsing.value = false
+			conditionAiParsing.value = false
 		}
 	}
 
+	const aiMode = ref('meal')
+	const meal = useMealConversation()
+	const aiMessages = computed(() => aiMode.value === 'meal' ? meal.messages.value : conditionAiMessages.value)
+	const aiParsing = computed(() => aiMode.value === 'meal' ? meal.parsing.value : conditionAiParsing.value)
+	const aiMessage = computed(() => aiMode.value === 'meal' ? meal.message.value : conditionAiMessage.value)
+	const aiError = computed(() => aiMode.value === 'meal' ? meal.error.value : conditionAiError.value)
+	const aiCanSwap = computed(() => aiMode.value === 'meal' && meal.canSwap.value)
+
+	function setAiMode(mode) {
+		if (mode === 'meal' || mode === 'conditions') aiMode.value = mode
+	}
+	function resetAiChat() {
+		if (aiMode.value === 'meal') meal.reset()
+		else resetConditionChat()
+	}
+	async function sendAiMessage(payload = {}) {
+		return aiMode.value === 'meal' ? meal.send(payload) : sendConditionMessage(payload)
+	}
+
 	/** 加载历史记录 */
-	async function loadHistory() {		historyLoading.value = true
+	async function loadHistory() {
+		historyLoading.value = true
 		try {
 			const { list } = await requestHistory(10)
 			history.value = list
@@ -249,7 +270,8 @@ export function useRecommendation() {
 		errorMessage.value = ''
 		hasSubmitted.value = false
 		// 表单都回到默认了，对话上下文继续留着只会让模型基于过时条件改，一并清掉
-		resetAiChat()
+		meal.reset()
+		resetConditionChat()
 	}
 
 	function choosePreference(value) {
@@ -274,10 +296,13 @@ export function useRecommendation() {
 		aiMessage,
 		aiError,
 		aiMessages,
+		aiMode,
+		aiCanSwap,
 		// 动作
 		submit,
 		sendAiMessage,
 		resetAiChat,
+		setAiMode,
 		loadHistory,
 		replay,
 		reset,
