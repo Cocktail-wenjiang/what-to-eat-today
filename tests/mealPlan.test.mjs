@@ -123,19 +123,31 @@ test('篡改的上下文不能用来换菜，过长输入不发起模型调用',
 	assert.equal(turns.length, calls)
 })
 
-test('模型失败或格式错误时返回明确失败，不能伪装为推荐成功', async () => {
-	for (const [text, status] of [['invalid JSON', 'SCHEMA_INVALID'], [null, 'MODEL_FAILED']]) {
-		const service = createMealPlanService({
-			secret: 'test-key',
-			chat: async () => text === null
-				? { ok: false, message: 'secret internal error' }
-				: { ok: true, text, usage: {}, model: 'test' }
-		})
-		const result = await service({ text: '有番茄和鸡蛋' })
-		assert.equal(result.status, status)
-		assert.deepEqual(result.dishes, [])
-		assert.doesNotMatch(JSON.stringify(result), /secret internal error/)
+test('模型失败或格式错误时不能伪装为推荐成功', async () => {
+	// 格式错误不降级：判 SCHEMA_INVALID，且不把半截结果当推荐返回
+	const broken = createMealPlanService({
+		secret: 'test-key',
+		chat: async () => ({ ok: true, text: 'invalid JSON', usage: {}, model: 'test' })
+	})
+	const r1 = await broken({ text: '有番茄和鸡蛋' })
+	assert.equal(r1.status, 'SCHEMA_INVALID')
+	assert.deepEqual(r1.dishes, [])
+
+	// 模型不可用可以降级到规则链路，但必须带 degraded 标记并关闭换菜，
+	// 不能以正常结果的形式返回——否则用户会把规则结果当作模型结果。
+	const down = createMealPlanService({
+		secret: 'test-key',
+		chat: async () => ({ ok: false, message: 'secret internal error' })
+	})
+	const r2 = await down({ text: '有番茄和鸡蛋' })
+	assert.ok(r2.status === 'MODEL_FAILED' || r2.degraded === true, '失败必须显式表达')
+	if (r2.degraded) {
+		assert.match(r2.message, /规则匹配/)
+		assert.equal(r2.canSwap, false)
+	} else {
+		assert.deepEqual(r2.dishes, [])
 	}
+	assert.doesNotMatch(JSON.stringify(r2), /secret internal error/)
 })
 
 test('忌口“虾”也排除“虾仁”，不能因食材名带修饰漏过', async () => {
