@@ -90,11 +90,17 @@
 						<view v-if="item.pending" class="ai-waiting">
 							<view class="ai-typing"><view class="ai-dot" /><view class="ai-dot" /><view class="ai-dot" /></view>
 							<text class="ai-pending-hint">{{ mode === 'meal' ? '正在根据食材选菜，请稍等…' : '正在整理条件…' }}</text>
+							<text v-if="item.taskId" class="ai-task-id">任务 {{ item.taskId }}</text>
 							<text v-if="slowWaiting" class="ai-pending-slow">还在处理，模型有时需要半分钟，可以再等一会</text>
+							<button role="button" tabindex="0" class="ai-cancel" @tap="$emit('cancel')">放弃等待</button>
 						</view>
 						<text v-else-if="item.text" class="ai-bubble-text">{{ item.text }}</text>
 						<view v-if="item.degraded" class="ai-degraded">
 							<text class="ai-degraded-text">规则匹配结果（选菜服务暂不可用，本次暂不支持换一道）</text>
+						</view>
+						<view v-if="item.error" class="ai-bubble-actions">
+							<button role="button" tabindex="0" class="ai-bubble-action" :disabled="parsing" @tap="$emit('retry')">重试</button>
+							<button role="button" tabindex="0" class="ai-bubble-action" @tap="$emit('manual')">去菜谱库自己挑</button>
 						</view>
 						<view v-if="item.dishes?.length" class="ai-meal-list">
 							<text class="ai-meal-label">食材种类齐全</text>
@@ -104,6 +110,7 @@
 								</button>
 								<text class="ai-meal-note">已有：{{ dish.have.join('、') }}</text>
 								<text class="ai-meal-note">{{ dish.reason }}</text>
+								<button role="button" tabindex="0" class="ai-dish-save" :class="{ saved: isSaved(dish.recipeId) }" @tap.stop="$emit('save', dish)">{{ isSaved(dish.recipeId) ? '已收藏' : '收藏' }}</button>
 							</view>
 						</view>
 						<view v-if="item.suggestions?.length" class="ai-meal-list">
@@ -114,6 +121,7 @@
 								</button>
 								<text v-if="dish.missing.length" class="ai-meal-warning">缺少：{{ dish.missing.join('、') }}</text>
 								<text v-for="short in dish.portionShort" :key="short.name" class="ai-meal-warning">{{ short.name }}不足：需{{ short.need }}{{ short.unit }}，现有{{ short.have }}{{ short.unit }}</text>
+								<button role="button" tabindex="0" class="ai-dish-save" :class="{ saved: isSaved(dish.recipeId) }" @tap.stop="$emit('save', dish)">{{ isSaved(dish.recipeId) ? '已收藏' : '收藏' }}</button>
 							</view>
 						</view>
 					</view>
@@ -207,13 +215,19 @@ const props = defineProps({
 	visible: { type: Boolean, default: false },
 	mode: { type: String, default: 'meal' },
 	canSwap: { type: Boolean, default: false },
+	/** 已收藏的菜谱编号：结果卡片据此显示「已收藏 / 收藏」 */
+	savedIds: { type: Array, default: () => [] },
 	/** 正在等待 AI 回话 */
 	parsing: { type: Boolean, default: false },
 	/** 对话消息流：[{ id, role, text, image, error, pending }] */
 	messages: { type: Array, default: () => [] }
 })
 
-const emit = defineEmits(['open', 'close', 'send', 'reset-chat', 'mode-change', 'recipe'])
+const emit = defineEmits(['open', 'close', 'send', 'reset-chat', 'mode-change', 'recipe', 'cancel', 'save', 'manual', 'retry'])
+
+function isSaved(recipeId) {
+	return Boolean(recipeId) && props.savedIds.includes(recipeId)
+}
 
 /** 等待超过 8 秒后补一句说明：模型调用可能到几十秒，只有三点动画会让人以为卡住 */
 const slowWaiting = ref(false)
@@ -530,6 +544,12 @@ function assistantKeys(event) {
 .ai-bubble-user .ai-bubble-text { color: #fff; }
 .ai-bubble-error { background: var(--archive-tomato-soft); }
 .ai-pending-slow { display: block; margin-top: 6px; color: var(--archive-soft); font-size: 13px; line-height: 1.6; }
+.ai-task-id { display: block; margin-top: 4px; color: var(--archive-soft); font-size: 11px; letter-spacing: .2px; }
+.ai-cancel { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 40px; margin: 8px 0 0; padding: 0 14px; border: 1px solid var(--archive-line); border-radius: 20px; background: transparent; color: var(--archive-olive); font-size: 13px; }
+.ai-bubble-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ai-bubble-action { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: 0; padding: 0 14px; border: 1px solid var(--archive-olive); border-radius: 20px; background: transparent; color: var(--archive-olive); font-size: 13px; }
+.ai-dish-save { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 36px; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--archive-line); border-radius: 18px; background: transparent; color: var(--archive-olive); font-size: 12px; }
+.ai-dish-save.saved { border-color: var(--archive-olive); background: var(--archive-olive-soft); color: var(--archive-olive); }
 .ai-degraded { margin-top: 8px; padding: 6px 9px; border-radius: 8px; background: var(--archive-paper-deep, #f2f3f5); }
 .ai-degraded-text { font-size: 12px; color: var(--archive-soft); line-height: 1.6; }
 .ai-bubble-error .ai-bubble-text { color: var(--archive-tomato); }

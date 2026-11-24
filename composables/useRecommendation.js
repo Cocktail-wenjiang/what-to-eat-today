@@ -237,6 +237,18 @@ export function useRecommendation() {
 		if (aiMode.value === 'meal') meal.reset()
 		else resetConditionChat()
 	}
+	/** 放弃等待：只停止界面等待，迟到结果按任务编号丢弃 */
+	function cancelAi() {
+		return aiMode.value === 'meal' ? meal.cancel() : false
+	}
+	/** 就地重试上一条：换一道按键发起的仍按换一道重发，其余按原文重发 */
+	function retryAi() {
+		if (aiMode.value !== 'meal') return null
+		const lastUser = [...meal.messages.value].reverse().find((m) => m.role === 'user')
+		if (!lastUser) return null
+		if (lastUser.text === '换一道') return meal.send({ action: 'swap' })
+		return meal.send({ text: lastUser.text })
+	}
 	async function sendAiMessage(payload = {}) {
 		return aiMode.value === 'meal' ? meal.send(payload) : sendConditionMessage(payload)
 	}
@@ -298,10 +310,14 @@ export function useRecommendation() {
 		aiMessages,
 		aiMode,
 		aiCanSwap,
+		/** 刷新后的一次性提示：上次任务没跑完，且不会恢复 */
+		restoreNotice: meal.restoreNotice,
 		// 动作
 		submit,
 		sendAiMessage,
 		resetAiChat,
+		cancelAi,
+		retryAi,
 		setAiMode,
 		loadHistory,
 		replay,

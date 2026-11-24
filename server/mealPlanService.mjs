@@ -104,7 +104,7 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 		}
 	}
 
-	return async (body = {}) => {
+	const handle = async (body = {}) => {
 		if (!body || typeof body !== 'object' || Array.isArray(body)) return empty('INVALID_INPUT')
 		const swap = body.action === 'swap'
 		const text = typeof body.text === 'string' ? body.text.trim() : ''
@@ -145,5 +145,18 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 				maxMinutes: rec.req.maxMinutes, avoid: rec.req.avoid
 			} : null
 		}
+	}
+
+	/**
+	 * 对外入口：在结果上回传任务编号。
+	 * 前端每次提交生成一个 MP-… 编号并随请求带上，服务端原样回传，
+	 * 前端据此判定「这条结果属于哪一次提交」，交错任务时不会串写。
+	 */
+	return async (body = {}) => {
+		const result = await handle(body)
+		const taskId = body && typeof body.taskId === 'string' && /^[A-Za-z0-9-]{1,40}$/.test(body.taskId)
+			? body.taskId
+			: ''
+		return taskId ? { ...result, taskId } : result
 	}
 }

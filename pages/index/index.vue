@@ -1,25 +1,26 @@
 <template>
  <view ref="pageRoot" class="app-shell">
   <view class="topbar" :style="topbarRightReserve ? { paddingRight: topbarRightReserve + 'px' } : null">
-   <view class="brand"><view class="brand-mark"><text>食</text></view><text class="brand-name">今天吃什么</text></view>
-   <button role="button" tabindex="0" class="topbar-library" aria-label="搜索菜谱" @tap="openLibrary"><image class="ui-icon" src="/static/icons/search.svg" mode="aspectFit" /></button>
+   <view class="brand"><view class="brand-mark"><text>食</text></view><view class="brand-copy"><text class="brand-name">今天吃什么</text><text class="brand-note">家常菜，先从今天开始</text></view></view>
+   <button role="button" tabindex="0" class="topbar-library" aria-label="搜索菜谱" @tap="openLibrary"><image class="ui-icon" src="/static/icons/search.svg" mode="aspectFit" /><text>找菜</text></button>
   </view>
   <view class="page-wrap">
    <view class="hero">
-    <view class="hero-intro"><view><text class="hero-title">一餐一饭，<text class="hero-em">好好生活。</text></text><text class="hero-lede">把手边的食材，变成今天的小期待。</text></view><text class="hero-date">{{ heroDate }}</text></view>
+    <view class="hero-intro"><view><text class="hero-title">先看看冰箱，<text class="hero-em">今晚吃什么。</text></text><text class="hero-lede">把手边的食材，变成一顿热饭。</text></view><text class="hero-date">{{ heroDate }}</text></view>
     <view class="hero-visual">
      <image class="hero-food" src="/static/images/app/home-editorial-v1.jpg" mode="aspectFill" alt="暖色餐桌上的家常番茄炒蛋与新鲜食材" />
      <view class="hero-shade" />
-     <view class="hero-caption"><text class="hero-photo-title">今晚的好味道，<text class="hero-caption-second">从冰箱里开始。</text></text><button role="button" tabindex="0" class="hero-photo-action" aria-label="按手边食材选菜" @tap="openMealAi"><image src="/static/icons/chevron-right.svg" mode="aspectFit" /></button></view>
+     <view class="hero-note hero-note-left"><text class="hero-note-kicker">今日食材</text><text class="hero-note-value">番茄 · 鸡蛋 · 葱</text></view>
+     <view class="hero-caption"><view><text class="hero-photo-kicker">一盘家常菜</text><text class="hero-photo-title">番茄炒蛋，<text class="hero-caption-second">先从一件小事开始。</text></text></view><button role="button" tabindex="0" class="hero-photo-action" aria-label="按手边食材选菜" @tap="openMealAi"><image src="/static/icons/chevron-right.svg" mode="aspectFit" /></button></view>
     </view>
     <view class="hero-actions">
-     <button role="button" tabindex="0" class="hero-primary" @tap="openMealAi"><image class="ui-icon" src="/static/icons/sparkles-selected.svg" mode="aspectFit" /><view><text class="action-title">冰箱里有什么？</text><text class="action-sub">告诉我食材，帮你选菜</text></view><image class="action-arrow" src="/static/icons/chevron-right.svg" mode="aspectFit" /></button>
-     <button role="button" tabindex="0" class="hero-secondary" @tap="openShot"><image class="ui-icon" src="/static/icons/camera.svg" mode="aspectFit" /><text>拍图做菜</text></button>
+     <button role="button" tabindex="0" class="hero-primary" @tap="openMealAi"><image class="ui-icon" src="/static/icons/sparkles-selected.svg" mode="aspectFit" /><view><text class="action-title">说说手边有什么</text><text class="action-sub">按食材和时间挑一顿</text></view><image class="action-arrow" src="/static/icons/chevron-right.svg" mode="aspectFit" /></button>
+     <button role="button" tabindex="0" class="hero-secondary" @tap="openShot"><image class="ui-icon" src="/static/icons/camera.svg" mode="aspectFit" /><text>拍照识材</text></button>
     </view>
    </view>
    <view v-if="aiNotice" class="ai-notice"><text>{{ aiNotice }}</text></view>
    <view class="condition-section">
-    <button role="button" tabindex="0" class="condition-toggle" :aria-expanded="plannerExpanded" @tap="togglePlanner"><view class="condition-label"><image src="/static/icons/sliders.svg" mode="aspectFit" /><text>这顿怎么吃</text></view><view class="condition-summary"><text>{{ form.servings }} 人 · {{ form.max_minutes }} 分钟 · {{ form.preference }}</text><image :class="{ expanded: plannerExpanded }" src="/static/icons/chevron-right.svg" mode="aspectFit" /></view></button>
+    <button role="button" tabindex="0" class="condition-toggle" :aria-expanded="plannerExpanded" @tap="togglePlanner"><view class="condition-label"><image src="/static/icons/sliders.svg" mode="aspectFit" /><text>这顿想怎么吃</text></view><view class="condition-summary"><text>{{ form.servings }} 人 · {{ form.max_minutes }} 分钟 · {{ form.preference }}</text><image :class="{ expanded: plannerExpanded }" src="/static/icons/chevron-right.svg" mode="aspectFit" /></view></button>
     <PlannerForm v-show="plannerExpanded" :form="form" :errors="errors" :loading="loading" :status-text="statusText" :status="status" @submit="handleSubmit" @reset="reset" @validate="validateField" @choose-preference="choosePreference" />
    </view>
    <view v-if="hasSubmitted || status === 'loading'" id="planner-results" class="results-section">
@@ -32,7 +33,7 @@
     <view v-else ref="recipeList" class="recipe-list"><DishWaterfall :recipes="displayedResults" @detail="openDetail" /></view>
    </view>
    <view class="discover-section">
-    <view class="section-heading"><view><text class="section-title">今天，想吃这一口</text><text class="section-sub">熟悉的家常味，也可以有新花样。</text></view><button role="button" tabindex="0" class="refresh-button" @tap="refreshDiscover"><image src="/static/icons/refresh.svg" mode="aspectFit" /><text>换一批</text></button></view>
+    <view class="section-heading"><view><text class="section-title">先从一道家常菜开始</text><text class="section-sub">按口味、时间和手边食材慢慢挑。</text></view><button role="button" tabindex="0" class="refresh-button" @tap="refreshDiscover"><image src="/static/icons/refresh.svg" mode="aspectFit" /><text>换一批</text></button></view>
     <scroll-view class="discovery-scroll" scroll-x :show-scrollbar="false"><view class="discovery-tabs"><button role="button" tabindex="0" v-for="tag in discoverTabs" :key="tag" class="discovery-tab" :class="{ active: discoverTag === tag }" :aria-pressed="discoverTag === tag" @tap="changeDiscover(tag)">{{ tag || '为你精选' }}</button></view></scroll-view>
     <DishWaterfall v-if="discoverRecipes.length" :recipes="discoverRecipes" @detail="openDetail" />
     <ResultSkeleton v-else />
@@ -43,7 +44,7 @@
   </view>
   <view class="footer"><text>好好吃饭，就是好好爱自己。</text><text class="footer-fine">菜谱与营养信息供日常参考</text></view>
   <RecipeDetail :recipe="activeRecipe" @close="closeDetail" @delete="deleteCustomRecipe" />
-  <AiAssistant :visible="aiOpen" :parsing="aiParsing" :messages="aiMessages" :mode="aiMode" :can-swap="aiCanSwap" @open="openAi" @close="closeAi" @send="handleAiSend" @reset-chat="resetAiChat" @mode-change="setAiMode" @recipe="openAiRecipe" />
+  <AiAssistant :visible="aiOpen" :parsing="aiParsing" :messages="aiMessages" :mode="aiMode" :can-swap="aiCanSwap" :saved-ids="favoriteIds" @open="openAi" @close="closeAi" @send="handleAiSend" @reset-chat="resetAiChat" @mode-change="setAiMode" @recipe="openAiRecipe" @cancel="cancelAi" @save="saveAiDish" @manual="openManual" @retry="retryAi" />
   <BottomTabbar active="recommend" />
  </view>
 </template>
@@ -93,10 +94,13 @@ const {
 	aiMessages,
 	aiMode,
 	aiCanSwap,
+	restoreNotice,
 	setAiMode,
 	submit,
 	sendAiMessage,
 	resetAiChat,
+	cancelAi,
+	retryAi,
 	loadHistory,
 	replay,
 	reset,
@@ -104,7 +108,7 @@ const {
 	choosePreference
 } = useRecommendation()
 const { remove: removeCustomRecipe } = useCustomRecipes()
-const { has: isFavorite, toggle: toggleFavorite } = useFavorites()
+const { favoriteIds, has: isFavorite, toggle: toggleFavorite } = useFavorites()
 
 /** 当前打开详情的菜谱 */
 const activeRecipe = ref(null)
@@ -414,6 +418,8 @@ function gsapScope() {
 onMounted(() => {
 	loadRecipePool()
 	loadHistory()
+	// 刷新/重进页面时，如果上次任务没有跑到结束，明确提示不会恢复
+	if (restoreNotice?.value) showAiNotice(restoreNotice.value)
 })
 
 onBeforeUnmount(() => {
@@ -449,6 +455,21 @@ function openAiRecipe(recipe) {
 	aiOpen.value = false
 	activeRecipe.value = recipe
 	detailFromAi = true
+}
+
+/** 收藏 AI 结果里的菜：同一份本地收藏，菜谱库与详情页会同步显示 */
+function saveAiDish(dish) {
+	if (!dish?.recipeId) return
+	const saved = toggleFavorite(dish.recipeId)
+	if (typeof uni.showToast === 'function') {
+		uni.showToast({ title: saved ? '已收藏，可在“我的”里找到' : '已取消收藏', icon: 'none' })
+	}
+}
+
+/** AI 不可用或结果不满意时转人工：收起面板，去菜谱库自己挑 */
+function openManual() {
+	aiOpen.value = false
+	openLibrary()
 }
 
 function openDetail(recipe) {
@@ -557,33 +578,40 @@ watch(displayedResults, (items) => {
 .topbar { display: flex; align-items: center; justify-content: space-between; max-width: 1160px; min-height: 64px; margin: 0 auto; padding: calc(var(--status-bar-height, 0px) + 12px) 22px 10px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-mark { display: flex; align-items: center; justify-content: center; width: 31px; height: 34px; border-radius: 9px 9px 9px 2px; color: #fffdf5; background: var(--archive-olive); font-family: 'STKaiti', 'KaiTi', serif; font-size: 23px; }
+.brand-copy { display: flex; flex-direction: column; gap: 1px; }
 .brand-name { color: var(--archive-ink); font-size: 17px; font-weight: 650; letter-spacing: -.03em; }
-.topbar-library { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 -6px 0 0; padding: 11px; border-radius: 50%; background: transparent; }
+.brand-note { color: var(--archive-soft); font-size: 9px; letter-spacing: .02em; }
+.topbar-library { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 48px; height: 44px; margin: 0 -6px 0 0; padding: 8px 4px; border-radius: 10px; color: var(--archive-olive); background: transparent; font-size: 11px; }
 .ui-icon { width: 22px; height: 22px; flex-shrink: 0; }
 .page-wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px 0; }
 .hero-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 5px 0 18px; }
-.hero-title { display: block; font-family: 'Songti SC', 'SimSun', serif; font-size: 27px; font-weight: 700; line-height: 1.55; letter-spacing: -.03em; }
+.hero-title { display: block; max-width: 320px; font-family: 'Songti SC', 'SimSun', serif; font-size: 29px; font-weight: 700; line-height: 1.45; letter-spacing: -.03em; }
 .hero-caption-second { display: block; }
 .hero-em { color: var(--archive-tomato); }
 .hero-lede { display: block; margin-top: 6px; color: var(--archive-soft); font-size: 12px; line-height: 1.7; }
 .hero-date { margin-bottom: 3px; color: var(--archive-soft); font-family: Georgia, serif; font-size: 13px; }
-.hero-visual { position: relative; height: 210px; overflow: hidden; border-radius: 15px; background: #e9dfce; }
+.hero-visual { position: relative; height: 270px; overflow: hidden; border-radius: 15px; background: #e9dfce; box-shadow: var(--archive-shadow); }
 .hero-food { display: block; width: 100%; height: 100%; }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(35,29,17,.55)); }
-.hero-caption { position: absolute; right: 18px; bottom: 19px; left: 21px; display: flex; align-items: flex-end; justify-content: space-between; }
-.hero-photo-title { color: #fffdf5; font-family: 'Songti SC', 'SimSun', serif; font-size: 24px; font-weight: 600; line-height: 1.55; white-space: pre-line; }
-.hero-photo-action { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; margin: 0; padding: 12px; border-radius: 50%; background: #fffdf5; }
+.hero-shade { position: absolute; inset: 0; background: rgba(35, 29, 17, .2); }
+.hero-caption { position: absolute; right: 18px; bottom: 18px; left: 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.hero-photo-kicker { display: block; margin-bottom: 4px; color: rgba(255,253,245,.78); font-size: 10px; letter-spacing: .08em; }
+.hero-photo-title { color: #fffdf5; font-family: 'Songti SC', 'SimSun', serif; font-size: 23px; font-weight: 600; line-height: 1.45; white-space: pre-line; text-shadow: 0 2px 12px rgba(20, 16, 10, .32); }
+.hero-photo-action { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 12px; border-radius: 50%; background: #fffdf5; box-shadow: 0 8px 16px rgba(25, 24, 20, .14); }
 .hero-photo-action image, .hero-photo-action uni-image { width: 20px; height: 20px; }
+.hero-note { position: absolute; top: 16px; display: flex; flex-direction: column; gap: 2px; padding: 9px 11px; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; color: #fffdf5; background: rgba(38, 34, 26, .22); backdrop-filter: blur(8px); }
+.hero-note-left { left: 16px; }
+.hero-note-kicker { font-size: 9px; letter-spacing: .08em; opacity: .8; }
+.hero-note-value { font-size: 11px; font-weight: 600; }
 .hero-actions { display: flex; gap: 11px; margin-top: 13px; }
 .hero-primary, .hero-secondary { display: flex; align-items: center; gap: 11px; min-height: 69px; margin: 0; padding: 12px 15px; border-radius: 12px; text-align: left; }
-.hero-primary { flex: 1; min-width: 0; color: var(--archive-ink); background: #eee8dc; }
+.hero-primary { flex: 1; min-width: 0; color: var(--archive-ink); background: #e8ece0; }
 .hero-primary > .ui-icon { filter: grayscale(1); }
 .hero-secondary { justify-content: center; flex-direction: column; gap: 5px; min-width: 92px; color: var(--archive-ink); background: #f0ece4; font-size: 11px; }
 .action-title, .action-sub { display: block; }
 .action-title { font-size: 14px; font-weight: 600; }
 .action-sub { margin-top: 4px; color: var(--archive-soft); font-size: 10px; }
 .action-arrow { width: 17px; height: 17px; margin-left: auto; flex-shrink: 0; }
-.condition-section { margin-top: 20px; border-top: 1px solid var(--archive-line); border-bottom: 1px solid var(--archive-line); }
+.condition-section { margin-top: 22px; border-top: 1px solid var(--archive-line); border-bottom: 1px solid var(--archive-line); }
 .condition-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 59px; margin: 0; padding: 10px 0; border-radius: 0; background: transparent; }
 .condition-label, .condition-summary { display: flex; align-items: center; gap: 7px; }
 .condition-label { font-size: 12px; font-weight: 600; }
@@ -592,15 +620,15 @@ watch(displayedResults, (items) => {
 .condition-summary image, .condition-summary uni-image { width: 15px; height: 15px; transition: transform .25s; }
 .condition-summary image.expanded, .condition-summary uni-image.expanded { transform: rotate(90deg); }
 .ai-notice { margin-top: 14px; padding: 12px; border-radius: 8px; color: var(--archive-olive); background: var(--archive-olive-soft); font-size: 13px; }
-.results-section, .discover-section { margin-top: 29px; scroll-margin-top: 20px; }
+.results-section, .discover-section { margin-top: 34px; scroll-margin-top: 20px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.section-title { display: block; font-size: 21px; font-weight: 650; letter-spacing: -.03em; }
+.section-title { display: block; font-size: 22px; font-weight: 650; letter-spacing: -.03em; }
 .section-sub { display: block; margin-top: 6px; color: var(--archive-soft); font-size: 11px; }
 .refresh-button { display: flex; align-items: center; gap: 5px; min-width: 60px; min-height: 44px; margin: 0; padding: 0; color: var(--archive-soft); background: transparent; font-size: 11px; }
 .refresh-button image, .refresh-button uni-image { width: 14px; height: 14px; }
 .discovery-scroll { width: 100%; margin: -1px 0 19px; }
 .discovery-tabs { display: flex; gap: 8px; width: max-content; }
-.discovery-tab { display: flex; align-items: center; justify-content: center; min-height: 38px; margin: 0; padding: 0 15px; border-radius: 8px; color: var(--archive-soft); background: #efece4; font-size: 11px; white-space: nowrap; }
+.discovery-tab { display: flex; align-items: center; justify-content: center; min-height: 38px; margin: 0; padding: 0 15px; border: 1px solid transparent; border-radius: 8px; color: var(--archive-soft); background: #efece4; font-size: 11px; white-space: nowrap; }
 .discovery-tab.active { color: #fffdf5; background: var(--archive-olive); }
 .result-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .filter-chip { min-height: 36px; margin: 0; padding: 7px 12px; border-radius: 7px; color: var(--archive-soft); background: #efece4; font-size: 12px; }
@@ -622,6 +650,7 @@ watch(displayedResults, (items) => {
 .footer .footer-fine { margin-top: 8px; font-family: inherit; font-size: 10px; opacity: .8; }
 @keyframes hero-arrive { from { clip-path: inset(0 0 8% 0 round 15px); transform: translateY(8px); } to { clip-path: inset(0 0 0 0 round 15px); transform: translateY(0); } }
 @media (prefers-reduced-motion: no-preference) { .hero-visual { animation: hero-arrive .8s cubic-bezier(.16,1,.3,1) both; } }
-@media (min-width: 700px) { .topbar { padding-top: 20px; } .page-wrap { padding-top: 15px; } .hero { position: relative; display: grid; grid-template-columns: .8fr 1.2fr; column-gap: 40px; align-items: center; } .hero-intro { padding: 20px 0; } .hero-title { max-width: 330px; font-size: 42px; line-height: 1.55; } .hero-em { display: block; } .hero-lede { margin-top: 17px; font-size: 14px; } .hero-date { display: none; } .hero-visual { grid-column: 2; grid-row: 1 / 3; height: 340px; } .hero-actions { align-self: start; margin-top: 0; } .condition-section { margin-top: 30px; } .condition-summary, .condition-label { font-size: 14px; } .section-title { font-size: 27px; } .section-sub { font-size: 13px; } .discovery-tab { min-height: 42px; font-size: 13px; } .browse-all { font-size: 15px; } }
-@media (max-width: 350px) { .page-wrap { padding-right: 16px; padding-left: 16px; } .hero-title { font-size: 23px; } .hero-date { display: none; } .hero-visual { height: 206px; } .hero-primary { padding: 10px; gap: 8px; } .hero-secondary { min-width: 75px; padding: 10px; } .action-sub { font-size: 9px; } .condition-summary { font-size: 9px; } .discovery-tab { padding-right: 12px; padding-left: 12px; } }
+@media (min-width: 700px) { .topbar { padding-top: 20px; } .page-wrap { padding-top: 15px; } .hero { position: relative; display: grid; grid-template-columns: .8fr 1.2fr; column-gap: 40px; align-items: center; } .hero-intro { padding: 20px 0; } .hero-title { max-width: 330px; font-size: 42px; line-height: 1.45; } .hero-em { display: block; } .hero-lede { margin-top: 17px; font-size: 14px; } .hero-date { display: none; } .hero-visual { grid-column: 2; grid-row: 1 / 3; height: 382px; } .hero-actions { align-self: start; margin-top: 0; } .condition-section { margin-top: 30px; } .condition-summary, .condition-label { font-size: 14px; } .section-title { font-size: 27px; } .section-sub { font-size: 13px; } .discovery-tab { min-height: 42px; font-size: 13px; } .browse-all { font-size: 15px; } }
+@media (max-width: 699px) { .hero { display: flex; flex-direction: column; } .hero-visual { order: 1; width: 100%; } .hero-intro { order: 2; width: 100%; padding: 20px 0 15px; } .hero-title { max-width: 100%; font-size: 28px; } .hero-em { display: block; } .hero-actions { order: 3; width: 100%; margin-top: 0; } }
+@media (max-width: 350px) { .page-wrap { padding-right: 16px; padding-left: 16px; } .hero-title { font-size: 23px; } .hero-date { display: none; } .hero-visual { height: 236px; } .hero-primary { padding: 10px; gap: 8px; } .hero-secondary { min-width: 75px; padding: 10px; } .action-sub { font-size: 9px; } .condition-summary { font-size: 9px; } .discovery-tab { padding-right: 12px; padding-left: 12px; } }
 </style>
