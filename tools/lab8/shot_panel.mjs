@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core'
+const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true })
+const page = await browser.newPage({ viewport: { width: 414, height: 896 }, deviceScaleFactor: 2 })
+await page.goto('http://127.0.0.1:5173/', { waitUntil: 'domcontentloaded' })
+await page.locator('.ai-dock-action').waitFor({ state: 'visible', timeout: 30000 })
+await page.locator('.ai-dock-action').click()
+await page.locator('.ai-panel').waitFor({ state: 'visible' })
+await page.waitForTimeout(400)
+await page.screenshot({ path: 'output/lab8/e2e-2026-11-24/01-panel-initial.png' })
+console.log('ok')
+await browser.close()
