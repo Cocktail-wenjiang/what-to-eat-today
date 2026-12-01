@@ -42,6 +42,7 @@ function normQuantities(raw, normalizer) {
  */
 export async function runProto(input, version = 'v3', opts = {}) {
 	const cfgV = VERSIONS[version]
+	const chat = opts.chat || chatStrict
 	const taskId = newTaskId()
 	const log = openLog(taskId)
 	const t0 = Date.now()
@@ -63,7 +64,7 @@ export async function runProto(input, version = 'v3', opts = {}) {
 	// ---- 1. 预处理：口语 -> 结构化需求（换一道时复用上次结果，省一次调用）----
 	let req = opts.reuseReq
 	if (!req) {
-		const parseRes = await chatStrict(buildParseMessages(version, input), { maxTokens: LIMITS.tokens.parse })
+		const parseRes = await chat(buildParseMessages(version, input), { maxTokens: LIMITS.tokens.parse })
 		rec.modelCalls++
 		if (parseRes.ok) {
 			rec.pt += parseRes.usage.prompt_tokens || 0
@@ -162,7 +163,7 @@ export async function runProto(input, version = 'v3', opts = {}) {
 
 	// ---- 4. 模型在候选里做取舍 ----
 	const lines = cands.map((c, i) => candidateLine(c, i))
-	const selRes = await chatStrict(buildSelectMessages(version, input, req, cands, lines), {
+	const selRes = await chat(buildSelectMessages(version, input, req, cands, lines), {
 		maxTokens: LIMITS.tokens.select
 	})
 	rec.modelCalls++
@@ -206,7 +207,7 @@ export async function runProto(input, version = 'v3', opts = {}) {
 	if (!checked.ok) return finish(rec, log, 'VERIFY_FAILED')
 
 	// 记下本次给出的菜（主菜单 + 备选），供「换一道」排除
-	saveSession({
+	if (opts.persistSession !== false) saveSession({
 		id: rec.sessionId,
 		input,
 		version,
