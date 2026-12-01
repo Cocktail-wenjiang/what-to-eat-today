@@ -102,8 +102,9 @@ export function scoreRecipe(recipe, haveSet, opts = {}) {
  * v1 只按覆盖率；v2 加入缺料与用时惩罚；v3 把「不用再买」的菜整体提前。
  */
 export function candidates(haveSet, opts) {
-	const { minCoverage, maxMissing, maxCandidates, version, pantryOut, haveQty, portion } = opts
+	const { minCoverage, maxMissing, maxCandidates, version, pantryOut, haveQty, portion, accept } = opts
 	const rows = loadRecipes()
+		.filter((recipe) => !accept || accept(recipe))
 		.map((r) => scoreRecipe(r, haveSet, { pantryOut, haveQty, portion }))
 		.filter((s) => s.need.length > 0)
 		.filter((s) => s.coverage >= minCoverage && s.missingCount <= maxMissing)

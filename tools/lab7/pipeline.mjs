@@ -127,16 +127,21 @@ export async function runProto(input, version = 'v3', opts = {}) {
 	// ---- 3. 检索候选 ----
 	const haveSet = new Set(req.ingredients)
 	const pantryOut = new Set(req.noPantry || [])
+	const excluded = new Set(opts.session?.exclude || [])
+	const avoid = req.avoid.map(norm).filter(Boolean)
 	const all = candidates(haveSet, {
 		...LIMITS,
 		version,
 		pantryOut,
 		haveQty: req.quantities || {},
-		portion: Boolean(cfgV.portion)
+		portion: Boolean(cfgV.portion),
+		accept: opts.strictConstraints ? (recipe) =>
+			!excluded.has(recipe.id) &&
+			(!req.maxMinutes || recipe.minutes <= req.maxMinutes) &&
+			!recipe.ingredients.some((name) => avoid.some((item) => norm(name).includes(item))) : undefined
 	})
 
 	// 换一道：把上次已经给过的菜排除，再取前 N 条
-	const excluded = new Set(opts.session?.exclude || [])
 	const cands = all.filter((c) => !excluded.has(c.recipe.id))
 	rec.candCount = cands.length
 	log.write('retrieve', {
@@ -192,7 +197,9 @@ export async function runProto(input, version = 'v3', opts = {}) {
 	}
 
 	// ---- 5. 程序检查：菜必须在候选内、忌口不得冲突、覆盖率重算 ----
-	const checked = verify(selected.dishes, cands, haveSet, req.avoid, version)
+	const checked = verify(selected.dishes, cands, haveSet, req.avoid, version, {
+		strictCitation: opts.strictConstraints
+	})
 	rec.issues = checked.issues
 	rec.dishes = checked.dishes
 	rec.suggestions = checked.suggestions || []

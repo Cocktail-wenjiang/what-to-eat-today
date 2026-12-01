@@ -4,6 +4,7 @@ import { loadRecipes } from '../tools/lab7/retrieve.mjs'
 
 /** 规则兜底时用来区分「超出范围」与「没说清」：只在抽不出任何食材时才用 */
 const OUT_OF_SCOPE_RE = /(一周|整周|七天|食谱|营养处方|血糖|糖尿病|减脂餐单|代买|下单|帮我买|采购|外卖)/
+const FALLBACK_CONSTRAINT_RE = /(分钟|钟头|小时|限时|忌口|过敏|不[能可要想吃放加用含]|没有|用[光完]|没[有了吃放加用]|忌食|避免|内做完)/
 
 const MESSAGES = {
 	OK: '按你手头的食材选好了，点菜名可以查看做法。',
@@ -70,6 +71,11 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 	 * 换菜依赖签名上下文，降级时没有可信条件可签，因此 canSwap 一律 false。
 	 */
 	const degrade = (input, reason) => {
+		if (OUT_OF_SCOPE_RE.test(input)) return empty('OUT_OF_SCOPE')
+		if (FALLBACK_CONSTRAINT_RE.test(input)) return {
+			...empty('MODEL_FAILED'),
+			message: '暂时无法核对你说的限制。请稍后再试，或手动按条件筛选。'
+		}
 		let rec
 		try {
 			rec = runRule(input)
@@ -77,12 +83,9 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 			console.warn('[meal-plan] 规则兜底也失败', error?.name || 'Error')
 			return empty('MODEL_FAILED')
 		}
-		// 规则链路没有 guard：抽不出食材时，要区分「没说清」和「超出范围」，
-		// 否则模糊输入与超范围请求都会被报成 NO_MATCH（E2E-03/04 暴露的缺陷）。
 		const extracted = rec.req?.ingredients || []
 		if (!extracted.length) {
-			const status = OUT_OF_SCOPE_RE.test(input) ? 'OUT_OF_SCOPE' : 'INSUFFICIENT_INFO'
-			return { ...empty(status), degraded: true, degradedReason: reason }
+			return { ...empty('INSUFFICIENT_INFO'), degraded: true, degradedReason: reason }
 		}
 		const dishes = (rec.dishes || []).map(enrich).filter(Boolean)
 		if (!dishes.length) return { ...empty('NO_MATCH'), degraded: true, degradedReason: reason }
