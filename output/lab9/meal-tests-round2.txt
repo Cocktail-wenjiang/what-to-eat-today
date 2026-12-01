@@ -1,0 +1,37 @@
+(node:2780) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-repo/composables/useMealConversation.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to E:\软件应用开发\out\lab9-repo\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 对话显示菜单，换菜沿用已签名条件，新对话清空上下文 (3.9564ms)
+✔ 清空对话后，旧请求完成不能回写消息和换菜状态 (0.3936ms)
+✔ 接口失败后可以重试，无候选时禁用换菜，已显示的结果仍保留 (0.4044ms)
+✔ 放弃等待：立即停止等待，迟到的结果不再写回气泡 (0.4491ms)
+✔ 任务编号随请求发出，编号对不上的结果不会写进气泡 (0.3029ms)
+✔ 刷新提示：未完成任务的标记只用来提示重新操作，不缓存结果 (0.376ms)
+(node:16644) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-repo/composables/useRecommendation.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to E:\软件应用开发\out\lab9-repo\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 首页导出选菜模式状态和动作，两种模式的消息独立，重置清空全部对话 (4.6611ms)
+✔ HTTP和云函数收到空值、数组或非对象时不触发模型请求 (6.1733ms)
+✔ 模型失败时切换备用型号，整轮剩余时间限制每次调用 (2.0197ms)
+✔ 缺少配置不发网络请求，错误消息不包含上游响应 (0.3763ms)
+[meal-plan] 模型不可用，降级为规则匹配
+✔ 口语选菜返回可打开的库内菜谱及换菜上下文，不泄露服务端信息 (18.4057ms)
+✔ 换一道复用需求，排除上一轮全部菜品，再无候选时明确结束 (29.2187ms)
+✔ 缺少食材信息时追问，不生成菜单 (2.1292ms)
+✔ 份量不足的菜只作为需补充的备选，不宣称现在就够做 (3.8856ms)
+✔ 明确没有的调料必须显示缺料，不能归入常备调料 (3.1199ms)
+✔ 时间上限和忌口在检索前生效，模型无法选择冲突菜品 (2.8983ms)
+✔ 引用错配和库外菜品不能通过结果检查 (2.956ms)
+✔ 篡改的上下文不能用来换菜，过长输入不发起模型调用 (2.8335ms)
+✔ 模型失败或格式错误时不能伪装为推荐成功 (6.9738ms)
+✔ 忌口“虾”也排除“虾仁”，不能因食材名带修饰漏过 (3.5896ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.5243

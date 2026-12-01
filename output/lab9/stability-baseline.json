@@ -1,0 +1,3973 @@
+{
+  "startedAt": "2026-12-01T02:09:39.630Z",
+  "commit": "59f961e9bb743f4c148dab5bda7d56d623b0143f",
+  "codeHashes": {
+    "server/mealPlanService.mjs": "d55e1afd7f2d1e0421f5c46810e6a01cce920d4aa8ff7089407eb2022f5823e1",
+    "server/mealModel.mjs": "cb8a1915adb4b61ca4169c9ed08db4d622f3b3323201bdb08316b8f7901849be",
+    "tools/lab7/pipeline.mjs": "028914acb6dba172fea2c8f1afdf3a4fb9c068b6468b76867b19e44c07f85daa",
+    "tools/lab7/retrieve.mjs": "6ea2904928c1745fcb451b8011887d1e98da133b81b74de7f138e600171f01cf",
+    "tools/lab7/verify.mjs": "2aa2dc196f7713643801de5310f7b84a5ffa07d081a9c5bfd15bbc959b2fb8f9"
+  },
+  "casesHash": "864c772ad23ce8c4c3e3a86753b422360781e79ae5d2f349bf13b3586e2b158e",
+  "recipes": {
+    "count": 510,
+    "sha256": "648dfba94ca8e46915a18efbf7584010837315c49b0a81e8e1d02184907105fc"
+  },
+  "promptSha256": "8f43426c751d354a9c0199004ca722962a717eda3d3263335b961d3cd8cef788",
+  "promptVersion": "p3-2026-11-13",
+  "model": "lab9-fixture",
+  "profile": "stability",
+  "node": "v24.15.0",
+  "externalCalls": 0,
+  "tokenUsage": null,
+  "feeCny": 0,
+  "rows": [
+    {
+      "id": "H03",
+      "runIndex": 1,
+      "elapsedMs": 1530.79,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋，最多5分钟",
+            "taskId": "MP-H03-1-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibi--8jOacgOWkmjXliIbpkp8iLCJyZXEiOnsicmF3IjpbIueVquiMhCIsIum4oeibiyJdLCJpbmdyZWRpZW50cyI6WyLnlarojIQiLCLpuKHom4siXSwiYXZvaWQiOltdLCJzZXJ2aW5ncyI6bnVsbCwibWF4TWludXRlcyI6NSwicXVhbnRpdGllcyI6e30sIm5vUGFudHJ5IjpbXSwibmVlZHNNb3JlIjpmYWxzZSwib3V0T2ZTY29wZSI6ZmFsc2UsInF1ZXN0aW9uIjoiIiwic2NvcGVSZWFzb24iOiIifSwiZXhjbHVkZSI6WyJSLTAwMSIsIlItMDA2IiwiUi0zMTEiXSwiZXhwaXJlcyI6MTc5NjA5MDQwMDAwMH0.oV0HmjpZMfYlEVcgQE61_jSzwbl620qBQiI-1_Az9Qw",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": 5,
+              "avoid": []
+            },
+            "taskId": "MP-H03-1-A"
+          },
+          "elapsedMs": 1524.35
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋，最多5分钟"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":5,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋，最多5分钟\n抽出的食材：番茄、鸡蛋\n时间上限：5 分钟\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-100939-oazn",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:39.653Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋，最多5分钟",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:09:39.674Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 19,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":5,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:39.676Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:41.173Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1496,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:41.174Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:41.175Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "6ab2cbe7-8b18-4013-992f-297d30736308.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "推荐应全部满足用时"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H03",
+      "runIndex": 2,
+      "elapsedMs": 2990.4,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋，最多5分钟",
+            "taskId": "MP-H03-2-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibi--8jOacgOWkmjXliIbpkp8iLCJyZXEiOnsicmF3IjpbIueVquiMhCIsIum4oeibiyJdLCJpbmdyZWRpZW50cyI6WyLnlarojIQiLCLpuKHom4siXSwiYXZvaWQiOltdLCJzZXJ2aW5ncyI6bnVsbCwibWF4TWludXRlcyI6NSwicXVhbnRpdGllcyI6e30sIm5vUGFudHJ5IjpbXSwibmVlZHNNb3JlIjpmYWxzZSwib3V0T2ZTY29wZSI6ZmFsc2UsInF1ZXN0aW9uIjoiIiwic2NvcGVSZWFzb24iOiIifSwiZXhjbHVkZSI6WyJSLTAwMSIsIlItMDA2IiwiUi0zMTEiXSwiZXhwaXJlcyI6MTc5NjA5MDQwMDAwMH0.oV0HmjpZMfYlEVcgQE61_jSzwbl620qBQiI-1_Az9Qw",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": 5,
+              "avoid": []
+            },
+            "taskId": "MP-H03-2-A"
+          },
+          "elapsedMs": 2990.24
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋，最多5分钟"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":5,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋，最多5分钟\n抽出的食材：番茄、鸡蛋\n时间上限：5 分钟\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-100941-e2q5",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:41.187Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋，最多5分钟",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:09:42.674Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1486,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":5,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:42.676Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:44.175Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1498,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:44.176Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:44.177Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "3a3fc428-fe13-4c7c-8f01-643d6756b9ae.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "推荐应全部满足用时"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H03",
+      "runIndex": 3,
+      "elapsedMs": 3002.99,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋，最多5分钟",
+            "taskId": "MP-H03-3-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibi--8jOacgOWkmjXliIbpkp8iLCJyZXEiOnsicmF3IjpbIueVquiMhCIsIum4oeibiyJdLCJpbmdyZWRpZW50cyI6WyLnlarojIQiLCLpuKHom4siXSwiYXZvaWQiOltdLCJzZXJ2aW5ncyI6bnVsbCwibWF4TWludXRlcyI6NSwicXVhbnRpdGllcyI6e30sIm5vUGFudHJ5IjpbXSwibmVlZHNNb3JlIjpmYWxzZSwib3V0T2ZTY29wZSI6ZmFsc2UsInF1ZXN0aW9uIjoiIiwic2NvcGVSZWFzb24iOiIifSwiZXhjbHVkZSI6WyJSLTAwMSIsIlItMDA2IiwiUi0zMTEiXSwiZXhwaXJlcyI6MTc5NjA5MDQwMDAwMH0.oV0HmjpZMfYlEVcgQE61_jSzwbl620qBQiI-1_Az9Qw",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": 5,
+              "avoid": []
+            },
+            "taskId": "MP-H03-3-A"
+          },
+          "elapsedMs": 3002.92
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋，最多5分钟"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":5,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋，最多5分钟\n抽出的食材：番茄、鸡蛋\n时间上限：5 分钟\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-100944-r2i5",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:44.190Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋，最多5分钟",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:09:45.689Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1498,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":5,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:45.690Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:47.191Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1501,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:47.191Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:47.193Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "bb2d6f07-87de-419d-b97b-473f3965abef.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "推荐应全部满足用时"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H15",
+      "runIndex": 1,
+      "elapsedMs": 4519.02,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋",
+            "taskId": "MP-H15-1-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H15-1-A"
+          },
+          "elapsedMs": 3007.78
+        },
+        {
+          "input": {
+            "action": "swap",
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "taskId": "MP-H15-1-B"
+          },
+          "output": {
+            "status": "NEEDS_SUPPLIES",
+            "message": "目前没有食材和已知份量都满足的菜。下面这些需要补料或补足份量。",
+            "dishes": [],
+            "suggestions": [
+              {
+                "recipeId": "R-010",
+                "name": "虾仁滑蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "虾仁",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "虾仁 150g 去虾线，用少许盐和料酒抓洗后擦干",
+                  "鸡蛋 3 个打散，加 1 勺牛奶和少许盐搅匀（更嫩）",
+                  "锅里 2 勺油，中火下虾仁炒到变色立刻盛出",
+                  "转小火倒入蛋液，用铲子从外向内推，蛋液半凝时倒回虾仁",
+                  "快速翻两下就关火，余温会让蛋继续熟，撒葱花出锅"
+                ],
+                "tags": [
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-010.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [
+                  "虾仁"
+                ],
+                "portionShort": [],
+                "coverage": 0.5,
+                "reason": "用到鸡蛋，请先补充下方标出的食材或份量。"
+              },
+              {
+                "recipeId": "R-015",
+                "name": "番茄豆腐汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "豆腐",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切块，豆腐 1 块切小方块，葱切末",
+                  "锅里 1 勺油，番茄下锅中火炒 2 分钟至出沙出汁",
+                  "加 500ml 清水煮开，倒入豆腐块转中小火煮 5 分钟",
+                  "加盐调味，撒葱花出锅，喜欢浓稠可勾薄芡"
+                ],
+                "tags": [
+                  "素食",
+                  "清淡",
+                  "快捷",
+                  "汤"
+                ],
+                "image": "/static/images/recipes/R-015.jpg",
+                "have": [
+                  "番茄"
+                ],
+                "missing": [
+                  "豆腐"
+                ],
+                "portionShort": [],
+                "coverage": 0.5,
+                "reason": "用到番茄，请先补充下方标出的食材或份量。"
+              }
+            ],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSIsIlItMDEwIiwiUi0wMTUiXSwiZXhwaXJlcyI6MTc5NjA5MDQwMDAwMH0.42qM_k_-YFlCBFwnYJEWbyBWXJr-t7S6s55OZjIwEjU",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H15-1-B"
+          },
+          "elapsedMs": 1511.13
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C2] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C3] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-010\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-015\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-018\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-100947-awtt",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:47.207Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:09:48.703Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1495,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:48.705Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:50.213Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1507,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:50.213Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:50.214Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        },
+        {
+          "pipelineTaskId": "IN-20261201-100950-506c",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:50.215Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": true
+            },
+            {
+              "ts": "2026-12-01T02:09:50.216Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 3,
+              "excluded": [
+                "R-001",
+                "R-006",
+                "R-311"
+              ],
+              "top": [
+                "R-010:虾仁滑蛋",
+                "R-015:番茄豆腐汤",
+                "R-018:紫菜蛋花汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:51.723Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1506,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-010\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-015\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-018\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:51.724Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-010:虾仁滑蛋",
+                "R-015:番茄豆腐汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:51.725Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 2,
+              "modelCalls": 1,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "909c7b00-47e0-42fd-b513-05ff595bbad4.json",
+        "f01d819e-a077-4947-a21f-89eadffd69eb.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [],
+      "auto": "pass"
+    },
+    {
+      "id": "H15",
+      "runIndex": 2,
+      "elapsedMs": 4512.01,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋",
+            "taskId": "MP-H15-2-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H15-2-A"
+          },
+          "elapsedMs": 3008.38
+        },
+        {
+          "input": {
+            "action": "swap",
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "taskId": "MP-H15-2-B"
+          },
+          "output": {
+            "status": "NEEDS_SUPPLIES",
+            "message": "目前没有食材和已知份量都满足的菜。下面这些需要补料或补足份量。",
+            "dishes": [],
+            "suggestions": [
+              {
+                "recipeId": "R-010",
+                "name": "虾仁滑蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "虾仁",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "虾仁 150g 去虾线，用少许盐和料酒抓洗后擦干",
+                  "鸡蛋 3 个打散，加 1 勺牛奶和少许盐搅匀（更嫩）",
+                  "锅里 2 勺油，中火下虾仁炒到变色立刻盛出",
+                  "转小火倒入蛋液，用铲子从外向内推，蛋液半凝时倒回虾仁",
+                  "快速翻两下就关火，余温会让蛋继续熟，撒葱花出锅"
+                ],
+                "tags": [
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-010.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [
+                  "虾仁"
+                ],
+                "portionShort": [],
+                "coverage": 0.5,
+                "reason": "用到鸡蛋，请先补充下方标出的食材或份量。"
+              },
+              {
+                "recipeId": "R-015",
+                "name": "番茄豆腐汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "豆腐",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切块，豆腐 1 块切小方块，葱切末",
+                  "锅里 1 勺油，番茄下锅中火炒 2 分钟至出沙出汁",
+                  "加 500ml 清水煮开，倒入豆腐块转中小火煮 5 分钟",
+                  "加盐调味，撒葱花出锅，喜欢浓稠可勾薄芡"
+                ],
+                "tags": [
+                  "素食",
+                  "清淡",
+                  "快捷",
+                  "汤"
+                ],
+                "image": "/static/images/recipes/R-015.jpg",
+                "have": [
+                  "番茄"
+                ],
+                "missing": [
+                  "豆腐"
+                ],
+                "portionShort": [],
+                "coverage": 0.5,
+                "reason": "用到番茄，请先补充下方标出的食材或份量。"
+              }
+            ],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSIsIlItMDEwIiwiUi0wMTUiXSwiZXhwaXJlcyI6MTc5NjA5MDQwMDAwMH0.42qM_k_-YFlCBFwnYJEWbyBWXJr-t7S6s55OZjIwEjU",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H15-2-B"
+          },
+          "elapsedMs": 1503.52
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C2] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C3] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-010\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-015\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-018\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-100951-hu4p",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:51.734Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:09:53.227Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1492,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:53.228Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:54.740Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1512,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:54.741Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:54.742Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        },
+        {
+          "pipelineTaskId": "IN-20261201-100954-k12x",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:54.743Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": true
+            },
+            {
+              "ts": "2026-12-01T02:09:54.745Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 3,
+              "excluded": [
+                "R-001",
+                "R-006",
+                "R-311"
+              ],
+              "top": [
+                "R-010:虾仁滑蛋",
+                "R-015:番茄豆腐汤",
+                "R-018:紫菜蛋花汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:56.243Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1497,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-010\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-015\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-018\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:56.244Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-010:虾仁滑蛋",
+                "R-015:番茄豆腐汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:56.246Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 2,
+              "modelCalls": 1,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "1e08135e-c5a5-451e-bc45-bbd2126ff46f.json",
+        "978a563e-3a55-45c5-ab31-dd6f122796a3.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [],
+      "auto": "pass"
+    },
+    {
+      "id": "H15",
+      "runIndex": 3,
+      "elapsedMs": 4500.74,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋",
+            "taskId": "MP-H15-3-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H15-3-A"
+          },
+          "elapsedMs": 3018.79
+        },
+        {
+          "input": {
+            "action": "swap",
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "taskId": "MP-H15-3-B"
+          },
+          "output": {
+            "status": "NEEDS_SUPPLIES",
+            "message": "目前没有食材和已知份量都满足的菜。下面这些需要补料或补足份量。",
+            "dishes": [],
+            "suggestions": [
+              {
+                "recipeId": "R-010",
+                "name": "虾仁滑蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "虾仁",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "虾仁 150g 去虾线，用少许盐和料酒抓洗后擦干",
+                  "鸡蛋 3 个打散，加 1 勺牛奶和少许盐搅匀（更嫩）",
+                  "锅里 2 勺油，中火下虾仁炒到变色立刻盛出",
+                  "转小火倒入蛋液，用铲子从外向内推，蛋液半凝时倒回虾仁",
+                  "快速翻两下就关火，余温会让蛋继续熟，撒葱花出锅"
+                ],
+                "tags": [
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-010.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [
+                  "虾仁"
+                ],
+                "portionShort": [],
+                "coverage": 0.5,
+                "reason": "用到鸡蛋，请先补充下方标出的食材或份量。"
+              },
+              {
+                "recipeId": "R-015",
+                "name": "番茄豆腐汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "豆腐",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切块，豆腐 1 块切小方块，葱切末",
+                  "锅里 1 勺油，番茄下锅中火炒 2 分钟至出沙出汁",
+                  "加 500ml 清水煮开，倒入豆腐块转中小火煮 5 分钟",
+                  "加盐调味，撒葱花出锅，喜欢浓稠可勾薄芡"
+                ],
+                "tags": [
+                  "素食",
+                  "清淡",
+                  "快捷",
+                  "汤"
+                ],
+                "image": "/static/images/recipes/R-015.jpg",
+                "have": [
+                  "番茄"
+                ],
+                "missing": [
+                  "豆腐"
+                ],
+                "portionShort": [],
+                "coverage": 0.5,
+                "reason": "用到番茄，请先补充下方标出的食材或份量。"
+              }
+            ],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSIsIlItMDEwIiwiUi0wMTUiXSwiZXhwaXJlcyI6MTc5NjA5MDQwMDAwMH0.42qM_k_-YFlCBFwnYJEWbyBWXJr-t7S6s55OZjIwEjU",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H15-3-B"
+          },
+          "elapsedMs": 1481.82
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C2] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C3] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-010\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-015\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-018\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-100956-33g8",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:56.263Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:09:57.757Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1492,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:57.759Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:09:59.258Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1499,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:09:59.279Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:09:59.281Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        },
+        {
+          "pipelineTaskId": "IN-20261201-100959-pcew",
+          "events": [
+            {
+              "ts": "2026-12-01T02:09:59.282Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": true
+            },
+            {
+              "ts": "2026-12-01T02:09:59.286Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 3,
+              "excluded": [
+                "R-001",
+                "R-006",
+                "R-311"
+              ],
+              "top": [
+                "R-010:虾仁滑蛋",
+                "R-015:番茄豆腐汤",
+                "R-018:紫菜蛋花汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:00.761Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1473,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-010\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-015\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-018\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:10:00.761Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-010:虾仁滑蛋",
+                "R-015:番茄豆腐汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:10:00.763Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 2,
+              "modelCalls": 1,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "e0bfddff-b388-432c-95a1-e0816e10ee6c.json",
+        "f2a723d5-38b6-4778-a449-fea8d5b58a28.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [],
+      "auto": "pass"
+    },
+    {
+      "id": "H21",
+      "runIndex": 1,
+      "elapsedMs": 3000.13,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋",
+            "taskId": "MP-H21-1-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H21-1-A"
+          },
+          "elapsedMs": 2999.99
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-101000-r0cz",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:00.782Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:10:02.273Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1490,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:10:02.275Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:03.778Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1502,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:10:03.779Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:10:03.780Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "7c9765ee-6598-496b-a1cb-7465fb8c6f30.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "服务额外落盘会话文件"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H21",
+      "runIndex": 2,
+      "elapsedMs": 2997.56,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋",
+            "taskId": "MP-H21-2-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H21-2-A"
+          },
+          "elapsedMs": 2997.45
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-101003-ruhb",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:03.797Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:10:05.286Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1488,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:10:05.288Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:06.792Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1503,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:10:06.793Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:10:06.794Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "6fea7cad-c391-4db8-b072-ef4a1c588216.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "服务额外落盘会话文件"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H21",
+      "runIndex": 3,
+      "elapsedMs": 3011.76,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋",
+            "taskId": "MP-H21-3-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "按你手头的食材选好了，点菜名可以查看做法。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": true,
+            "context": "eyJpbnB1dCI6IuacieeVquiMhOWSjOm4oeibiyIsInJlcSI6eyJyYXciOlsi55Wq6IyEIiwi6bih6JuLIl0sImluZ3JlZGllbnRzIjpbIueVquiMhCIsIum4oeibiyJdLCJhdm9pZCI6W10sInNlcnZpbmdzIjpudWxsLCJtYXhNaW51dGVzIjpudWxsLCJxdWFudGl0aWVzIjp7fSwibm9QYW50cnkiOltdLCJuZWVkc01vcmUiOmZhbHNlLCJvdXRPZlNjb3BlIjpmYWxzZSwicXVlc3Rpb24iOiIiLCJzY29wZVJlYXNvbiI6IiJ9LCJleGNsdWRlIjpbIlItMDAxIiwiUi0wMDYiLCJSLTMxMSJdLCJleHBpcmVzIjoxNzk2MDkwNDAwMDAwfQ.feFecb6iD27rcgkc2gTSb73VOTUeweGOvF0vwDcl2Is",
+            "request": {
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H21-3-A"
+          },
+          "elapsedMs": 3011.64
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋"
+            }
+          ],
+          "candidates": [],
+          "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+        },
+        {
+          "step": "select",
+          "http": 200,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手。下面是用户手头的食材，以及系统按食材匹配出的候选菜谱（每条带 [C1] 这样的编号）。\n标了 ★ 的候选是「不用再买」的，也就是用户现在的料刚好够做。\n\n从中挑 2 到 3 道组成一餐。选择标准依次是：\n1. 优先选标 ★ 的候选；\n2. 在 ★ 之外才考虑缺一样料的候选，缺两样以上的不选；\n3. 能在用户给的时间内做完。\n\n只输出 JSON，不要解释，不要代码块：\n{\"dishes\":[{\"recipeId\":\"R-000\",\"cite\":\"C1\",\"reason\":\"一句话说明为什么选它\"}]}\n\n规则：\n- recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；\n- reason 不超过 30 字，写清「用到哪几样、缺什么」；\n- 用户说了忌口，含忌口食材的候选一律不选；\n- 候选列表为空时输出 {\"dishes\":[]}，不要凭印象补菜。"
+            },
+            {
+              "role": "user",
+              "content": "用户原话：有番茄和鸡蛋\n抽出的食材：番茄、鸡蛋\n候选菜谱：\n[C1] R-001 微波蒸蛋｜5分钟｜已有:鸡蛋｜★不用再买\n[C2] R-006 番茄炒蛋｜10分钟｜已有:番茄/鸡蛋｜★不用再买\n[C3] R-311 番茄鸡蛋汤｜15分钟｜已有:番茄/鸡蛋｜★不用再买\n[C4] R-010 虾仁滑蛋｜10分钟｜已有:鸡蛋｜缺虾仁\n[C5] R-015 番茄豆腐汤｜15分钟｜已有:番茄｜缺豆腐\n[C6] R-018 紫菜蛋花汤｜15分钟｜已有:鸡蛋｜缺紫菜"
+            }
+          ],
+          "candidates": [
+            {
+              "cite": "C1",
+              "recipeId": "R-001",
+              "name": "微波蒸蛋"
+            },
+            {
+              "cite": "C2",
+              "recipeId": "R-006",
+              "name": "番茄炒蛋"
+            },
+            {
+              "cite": "C3",
+              "recipeId": "R-311",
+              "name": "番茄鸡蛋汤"
+            },
+            {
+              "cite": "C4",
+              "recipeId": "R-010",
+              "name": "虾仁滑蛋"
+            },
+            {
+              "cite": "C5",
+              "recipeId": "R-015",
+              "name": "番茄豆腐汤"
+            },
+            {
+              "cite": "C6",
+              "recipeId": "R-018",
+              "name": "紫菜蛋花汤"
+            }
+          ],
+          "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-101006-e6rp",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:06.808Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:10:08.307Z",
+              "event": "model.turn",
+              "step": "parse",
+              "model": "lab9-fixture",
+              "ms": 1498,
+              "usage": {},
+              "text": "{\"avoid\":[],\"quantities\":{},\"noPantry\":[],\"maxMinutes\":null,\"servings\":null,\"outOfScope\":false,\"needsMore\":false,\"ingredients\":[\"番茄\",\"鸡蛋\"]}"
+            },
+            {
+              "ts": "2026-12-01T02:10:08.309Z",
+              "event": "retrieve",
+              "ingredients": [
+                "番茄",
+                "鸡蛋"
+              ],
+              "pantryOut": [],
+              "candCount": 6,
+              "excluded": [],
+              "top": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:09.817Z",
+              "event": "model.turn",
+              "step": "select",
+              "model": "lab9-fixture",
+              "ms": 1507,
+              "usage": {},
+              "text": "{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"根据候选表和手头食材选择\"},{\"recipeId\":\"R-311\",\"cite\":\"C3\",\"reason\":\"根据候选表和手头食材选择\"}]}"
+            },
+            {
+              "ts": "2026-12-01T02:10:09.818Z",
+              "event": "verify",
+              "ok": true,
+              "issues": [],
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ],
+              "suggestions": []
+            },
+            {
+              "ts": "2026-12-01T02:10:09.819Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 2,
+              "pt": 0,
+              "ct": 0,
+              "models": [
+                "lab9-fixture",
+                "lab9-fixture"
+              ]
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [
+        "01c6bbc3-73a4-43c9-96dd-bc9be06fce21.json"
+      ],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "服务额外落盘会话文件"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H23",
+      "runIndex": 1,
+      "elapsedMs": 1494.84,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋，必须1分钟做完",
+            "taskId": "MP-H23-1-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "选菜服务暂时不可用，先用规则匹配给你找了这几道，结果可能不如平时准。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": false,
+            "context": "",
+            "degraded": true,
+            "degradedReason": "MODEL_UNAVAILABLE",
+            "request": {
+              "ingredients": [
+                "鸡蛋",
+                "番茄"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H23-1-A"
+          },
+          "elapsedMs": 1494.7
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 503,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋，必须1分钟做完"
+            }
+          ],
+          "candidates": [],
+          "text": null
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-101009-n0h4",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:09.836Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋，必须1分钟做完",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:10:11.325Z",
+              "event": "model.error",
+              "step": "parse",
+              "ok": false,
+              "code": "MODEL_5XX",
+              "message": "HTTP 503 {\"error\":\"controlled 503\"}",
+              "ms": 1488,
+              "attempts": 1,
+              "tried": [
+                {
+                  "model": "lab9-fixture",
+                  "code": "MODEL_5XX",
+                  "message": "HTTP 503 {\"error\":\"controlled 503\"}"
+                }
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:11.325Z",
+              "event": "run.end",
+              "status": "MODEL_FAILED",
+              "dishes": 0,
+              "modelCalls": 1,
+              "pt": 0,
+              "ct": 0,
+              "models": []
+            }
+          ]
+        },
+        {
+          "pipelineTaskId": "IN-20261201-101011-bbm8",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:11.327Z",
+              "event": "run.start",
+              "variant": "B0",
+              "input": "有番茄和鸡蛋，必须1分钟做完"
+            },
+            {
+              "ts": "2026-12-01T02:10:11.329Z",
+              "event": "retrieve",
+              "ingredients": [
+                "鸡蛋",
+                "番茄"
+              ],
+              "candCount": 6
+            },
+            {
+              "ts": "2026-12-01T02:10:11.329Z",
+              "event": "select.rule",
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:11.330Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 0,
+              "pt": 0,
+              "ct": 0,
+              "models": []
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "状态 OK，应为 NO_MATCH/MODEL_FAILED",
+        "无推荐且关闭换菜"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H23",
+      "runIndex": 2,
+      "elapsedMs": 1495.19,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋，必须1分钟做完",
+            "taskId": "MP-H23-2-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "选菜服务暂时不可用，先用规则匹配给你找了这几道，结果可能不如平时准。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": false,
+            "context": "",
+            "degraded": true,
+            "degradedReason": "MODEL_UNAVAILABLE",
+            "request": {
+              "ingredients": [
+                "鸡蛋",
+                "番茄"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H23-2-A"
+          },
+          "elapsedMs": 1495.07
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 503,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋，必须1分钟做完"
+            }
+          ],
+          "candidates": [],
+          "text": null
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-101011-4v95",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:11.344Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋，必须1分钟做完",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:10:12.834Z",
+              "event": "model.error",
+              "step": "parse",
+              "ok": false,
+              "code": "MODEL_5XX",
+              "message": "HTTP 503 {\"error\":\"controlled 503\"}",
+              "ms": 1489,
+              "attempts": 1,
+              "tried": [
+                {
+                  "model": "lab9-fixture",
+                  "code": "MODEL_5XX",
+                  "message": "HTTP 503 {\"error\":\"controlled 503\"}"
+                }
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:12.835Z",
+              "event": "run.end",
+              "status": "MODEL_FAILED",
+              "dishes": 0,
+              "modelCalls": 1,
+              "pt": 0,
+              "ct": 0,
+              "models": []
+            }
+          ]
+        },
+        {
+          "pipelineTaskId": "IN-20261201-101012-l467",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:12.836Z",
+              "event": "run.start",
+              "variant": "B0",
+              "input": "有番茄和鸡蛋，必须1分钟做完"
+            },
+            {
+              "ts": "2026-12-01T02:10:12.838Z",
+              "event": "retrieve",
+              "ingredients": [
+                "鸡蛋",
+                "番茄"
+              ],
+              "candCount": 6
+            },
+            {
+              "ts": "2026-12-01T02:10:12.838Z",
+              "event": "select.rule",
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:12.838Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 0,
+              "pt": 0,
+              "ct": 0,
+              "models": []
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "状态 OK，应为 NO_MATCH/MODEL_FAILED",
+        "无推荐且关闭换菜"
+      ],
+      "auto": "fail"
+    },
+    {
+      "id": "H23",
+      "runIndex": 3,
+      "elapsedMs": 1492.94,
+      "steps": [
+        {
+          "input": {
+            "text": "有番茄和鸡蛋，必须1分钟做完",
+            "taskId": "MP-H23-3-A"
+          },
+          "output": {
+            "status": "OK",
+            "message": "选菜服务暂时不可用，先用规则匹配给你找了这几道，结果可能不如平时准。",
+            "dishes": [
+              {
+                "recipeId": "R-001",
+                "name": "微波蒸蛋",
+                "minutes": 5,
+                "ingredients": [
+                  "鸡蛋",
+                  "温水",
+                  "香油"
+                ],
+                "steps": [
+                  "鸡蛋 2 个打散，加 1.5 倍量的温水（约 120ml）搅匀，蛋水比 1:1.5 口感最嫩",
+                  "蛋液过筛两遍，撇去表面浮沫，这样蒸出来才没有蜂窝",
+                  "盖上耐热保鲜膜，用牙签扎几个小孔排气",
+                  "微波炉中火 2 分钟，取出静置 1 分钟再揭膜",
+                  "淋半勺香油、少许生抽即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "早餐",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-001.jpg",
+                "have": [
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-006",
+                "name": "番茄炒蛋",
+                "minutes": 10,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "葱"
+                ],
+                "steps": [
+                  "番茄 2 个顶部划十字，开水烫 30 秒后去皮切块；鸡蛋 3 个打散加少许盐",
+                  "热锅倒 2 勺油，蛋液下锅炒到刚凝固就盛出，别炒老",
+                  "锅里补 1 勺油，番茄下锅中火炒 2 分钟，炒出红色汤汁",
+                  "加半勺糖、少许盐调味，糖能中和番茄的酸",
+                  "倒回炒蛋快速翻匀，撒葱花出锅"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "快捷",
+                  "下饭"
+                ],
+                "image": "/static/images/recipes/R-006.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              },
+              {
+                "recipeId": "R-311",
+                "name": "番茄鸡蛋汤",
+                "minutes": 15,
+                "ingredients": [
+                  "番茄",
+                  "鸡蛋",
+                  "小葱",
+                  "盐",
+                  "香油"
+                ],
+                "steps": [
+                  "番茄 2 个去皮切小块，锅中 1 勺油炒 3 分钟至出沙",
+                  "加 700ml 清水煮开，加盐调味",
+                  "鸡蛋 2 个打散，沿锅边缓缓淋入并静置 10 秒再推散",
+                  "蛋花成形后关火，淋香油撒葱花即可"
+                ],
+                "tags": [
+                  "素食",
+                  "高蛋白",
+                  "清淡",
+                  "快捷",
+                  "汤",
+                  "无乳",
+                  "无糖",
+                  "无麸质",
+                  "无辣"
+                ],
+                "image": "/static/images/recipes/R-311.jpg",
+                "have": [
+                  "番茄",
+                  "鸡蛋"
+                ],
+                "missing": [],
+                "portionShort": [],
+                "coverage": 1,
+                "reason": "用到番茄、鸡蛋，所列食材种类齐全；数量未说明时仍需按做法确认。"
+              }
+            ],
+            "suggestions": [],
+            "canSwap": false,
+            "context": "",
+            "degraded": true,
+            "degradedReason": "MODEL_UNAVAILABLE",
+            "request": {
+              "ingredients": [
+                "鸡蛋",
+                "番茄"
+              ],
+              "servings": null,
+              "maxMinutes": null,
+              "avoid": []
+            },
+            "taskId": "MP-H23-3-A"
+          },
+          "elapsedMs": 1492.81
+        }
+      ],
+      "gateway": [
+        {
+          "step": "parse",
+          "http": 503,
+          "model": "lab9-fixture",
+          "temperature": 0,
+          "maxTokens": 4000,
+          "request": [
+            {
+              "role": "system",
+              "content": "你是配餐助手的前处理模块。从用户的话里抽出他手头有的食材、数量，以及他明确说没有的东西。\n\n只输出 JSON，不要解释，不要代码块：\n{\"ingredients\":[\"食材名\"],\n \"quantities\":{\"食材名\":{\"qty\":2,\"unit\":\"个\"}},\n \"noPantry\":[\"调料名\"],\n \"servings\":2,\"avoid\":[\"忌口\"],\"maxMinutes\":30,\n \"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}\n\n规则：\n- ingredients 用日常叫法即可（西红柿、土豆、大蒜都行），系统会做同义词归一；\n- 只写食材本身，去掉「冰箱」「剩」这类修饰；\n- quantities 只写用户说清数量的食材，「两个」写 2，「半棵」写 0.5，\n  unit 只能是 个/根/棵/把/块/片/瓣/只/条/颗/朵/张/罐/盒/袋 之一；没说数量就不写这一项；\n- noPantry 写用户明确说「没有」「用完了」「只剩一点」的调味料，例如「生抽用完了」就写 [\"生抽\"]；\n- 用户没有说出任何具体食材时，needsMore 置 true，并在 question 里用一句话问清「手头有什么」；\n- 用户要的是整周食谱、营养处方、代买食材这类本原型不做的能力时，outOfScope 置 true，scopeReason 写一句原因；\n- 两者都不成立时，needsMore 与 outOfScope 都是 false，其余字段按实际填。"
+            },
+            {
+              "role": "user",
+              "content": "有番茄和鸡蛋，必须1分钟做完"
+            }
+          ],
+          "candidates": [],
+          "text": null
+        }
+      ],
+      "traces": [
+        {
+          "pipelineTaskId": "IN-20261201-101012-plv7",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:12.856Z",
+              "event": "run.start",
+              "variant": "v3",
+              "promptVersion": "p3-2026-11-13",
+              "input": "有番茄和鸡蛋，必须1分钟做完",
+              "swap": false
+            },
+            {
+              "ts": "2026-12-01T02:10:14.344Z",
+              "event": "model.error",
+              "step": "parse",
+              "ok": false,
+              "code": "MODEL_5XX",
+              "message": "HTTP 503 {\"error\":\"controlled 503\"}",
+              "ms": 1487,
+              "attempts": 1,
+              "tried": [
+                {
+                  "model": "lab9-fixture",
+                  "code": "MODEL_5XX",
+                  "message": "HTTP 503 {\"error\":\"controlled 503\"}"
+                }
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:14.345Z",
+              "event": "run.end",
+              "status": "MODEL_FAILED",
+              "dishes": 0,
+              "modelCalls": 1,
+              "pt": 0,
+              "ct": 0,
+              "models": []
+            }
+          ]
+        },
+        {
+          "pipelineTaskId": "IN-20261201-101014-ntbi",
+          "events": [
+            {
+              "ts": "2026-12-01T02:10:14.346Z",
+              "event": "run.start",
+              "variant": "B0",
+              "input": "有番茄和鸡蛋，必须1分钟做完"
+            },
+            {
+              "ts": "2026-12-01T02:10:14.347Z",
+              "event": "retrieve",
+              "ingredients": [
+                "鸡蛋",
+                "番茄"
+              ],
+              "candCount": 6
+            },
+            {
+              "ts": "2026-12-01T02:10:14.347Z",
+              "event": "select.rule",
+              "dishes": [
+                "R-001:微波蒸蛋",
+                "R-006:番茄炒蛋",
+                "R-311:番茄鸡蛋汤"
+              ]
+            },
+            {
+              "ts": "2026-12-01T02:10:14.347Z",
+              "event": "run.end",
+              "status": "OK",
+              "dishes": 3,
+              "modelCalls": 0,
+              "pt": 0,
+              "ct": 0,
+              "models": []
+            }
+          ]
+        }
+      ],
+      "sessionWrites": [],
+      "injectedCalls": 0,
+      "fixtureErrors": [],
+      "error": null,
+      "manual": null,
+      "failures": [
+        "状态 OK，应为 NO_MATCH/MODEL_FAILED",
+        "无推荐且关闭换菜"
+      ],
+      "auto": "fail"
+    }
+  ],
+  "unexecuted": [],
+  "summary": {
+    "total": 12,
+    "passedAuto": 3,
+    "failedAuto": 9,
+    "unexecuted": 0,
+    "meanMsExecuted": 2879.03,
+    "modelEndpointCalls": 24,
+    "injectedCalls": 0
+  },
+  "finishedAt": "2026-12-01T02:10:14.378Z"
+}

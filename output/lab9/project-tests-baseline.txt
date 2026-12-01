@@ -1,0 +1,392 @@
+node:internal/modules/cjs/loader:1476
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module 'E:\软件应用开发\out\lab9-baseline-check\uniCloud-alipay\cloudfunctions\ragQuery\index.js'
+Require stack:
+- E:\软件应用开发\out\lab9-baseline-check\tests\aiGuardrail.test.mjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1476:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1049:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1073:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1094:12)
+    at Module._load (node:internal/modules/cjs/loader:1262:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1576:12)
+    at require (node:internal/modules/helpers:153:16)
+    at file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/aiGuardrail.test.mjs:21:29
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'E:\\软件应用开发\\out\\lab9-baseline-check\\tests\\aiGuardrail.test.mjs'
+  ]
+}
+
+Node.js v24.15.0
+✖ tests\aiGuardrail.test.mjs (121.9044ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\软件应用开发\out\lab9-baseline-check\utils\cloudHealth.js' imported from E:\软件应用开发\out\lab9-baseline-check\tests\cloudDegrade.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at node:internal/modules/esm/loader:628:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:362:14) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/utils/cloudHealth.js'
+}
+
+Node.js v24.15.0
+✖ tests\cloudDegrade.test.mjs (125.3982ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\软件应用开发\out\lab9-baseline-check\utils\localAnswer.js' imported from E:\软件应用开发\out\lab9-baseline-check\tests\localAnswer.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at node:internal/modules/esm/loader:628:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:362:14) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/utils/localAnswer.js'
+}
+
+Node.js v24.15.0
+✖ tests\localAnswer.test.mjs (103.4327ms)
+(node:23936) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/composables/useMealConversation.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to E:\软件应用开发\out\lab9-baseline-check\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 对话显示菜单，换菜沿用已签名条件，新对话清空上下文 (4.4378ms)
+✔ 清空对话后，旧请求完成不能回写消息和换菜状态 (0.251ms)
+✔ 接口失败后可以重试，无候选时禁用换菜，已显示的结果仍保留 (0.315ms)
+✔ 放弃等待：立即停止等待，迟到的结果不再写回气泡 (0.4099ms)
+✔ 任务编号随请求发出，编号对不上的结果不会写进气泡 (0.2879ms)
+✔ 刷新提示：未完成任务的标记只用来提示重新操作，不缓存结果 (0.313ms)
+(node:26208) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/composables/useRecommendation.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to E:\软件应用开发\out\lab9-baseline-check\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 首页导出选菜模式状态和动作，两种模式的消息独立，重置清空全部对话 (4.2104ms)
+✔ HTTP和云函数收到空值、数组或非对象时不触发模型请求 (6.5221ms)
+✔ 模型失败时切换备用型号，整轮剩余时间限制每次调用 (2.4268ms)
+✔ 缺少配置不发网络请求，错误消息不包含上游响应 (0.3796ms)
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+[meal-plan] 模型不可用，降级为规则匹配
+✖ 口语选菜返回可打开的库内菜谱及换菜上下文，不泄露服务端信息 (19.2121ms)
+✖ 换一道复用需求，排除上一轮全部菜品，再无候选时明确结束 (5.9074ms)
+✖ 缺少食材信息时追问，不生成菜单 (4.6098ms)
+✖ 份量不足的菜只作为需补充的备选，不宣称现在就够做 (5.69ms)
+✖ 明确没有的调料必须显示缺料，不能归入常备调料 (7.4071ms)
+✖ 时间上限和忌口在检索前生效，模型无法选择冲突菜品 (4.415ms)
+✖ 引用错配和库外菜品不能通过结果检查 (3.3912ms)
+✔ 篡改的上下文不能用来换菜，过长输入不发起模型调用 (5.1384ms)
+✖ 模型失败或格式错误时不能伪装为推荐成功 (3.8641ms)
+✖ 忌口“虾”也排除“虾仁”，不能因食材名带修饰漏过 (3.6874ms)
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\软件应用开发\out\lab9-baseline-check\utils\recipeDraft.js' imported from E:\软件应用开发\out\lab9-baseline-check\tests\recipeDraft.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:861:10)
+    at defaultResolve (node:internal/modules/esm/resolve:988:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:697:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:714:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:746:52)
+    at #resolve (node:internal/modules/esm/loader:679:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:599:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:162:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:252:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/utils/recipeDraft.js'
+}
+
+Node.js v24.15.0
+✖ tests\recipeDraft.test.mjs (92.2465ms)
+(node:9176) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/api/ruleEngine.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to E:\软件应用开发\out\lab9-baseline-check\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ random recommendations vary with the random source (2.766ms)
+✔ random recommendations still honor time, allergy, and preference rules (0.4997ms)
+node:fs:441
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\软件应用开发\out\lab9-baseline-check\uniCloud-alipay\cloudfunctions\ragQuery\index.js'
+    at readFileSync (node:fs:441:20)
+    at file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/timeoutChain.test.mjs:29:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25)
+    at async node:internal/modules/esm/loader:639:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\软件应用开发\\out\\lab9-baseline-check\\uniCloud-alipay\\cloudfunctions\\ragQuery\\index.js'
+}
+
+Node.js v24.15.0
+✖ tests\timeoutChain.test.mjs (89.716ms)
+node:internal/modules/cjs/loader:1476
+  const err = new Error(message);
+              ^
+
+Error: Cannot find module 'E:\软件应用开发\out\lab9-baseline-check\uniCloud-alipay\cloudfunctions\visionRecipe\index.js'
+Require stack:
+- E:\软件应用开发\out\lab9-baseline-check\tests\visionRecipe.test.mjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1476:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1049:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1073:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1094:12)
+    at Module._load (node:internal/modules/cjs/loader:1262:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1576:12)
+    at require (node:internal/modules/helpers:153:16)
+    at file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/visionRecipe.test.mjs:19:24
+    at ModuleJob.run (node:internal/modules/esm/module_job:437:25) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'E:\\软件应用开发\\out\\lab9-baseline-check\\tests\\visionRecipe.test.mjs'
+  ]
+}
+
+Node.js v24.15.0
+✖ tests\visionRecipe.test.mjs (87.0073ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 12
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 418.9693
+
+✖ failing tests:
+
+test at tests\aiGuardrail.test.mjs:1:1
+✖ tests\aiGuardrail.test.mjs (121.9044ms)
+  'test failed'
+
+test at tests\cloudDegrade.test.mjs:1:1
+✖ tests\cloudDegrade.test.mjs (125.3982ms)
+  'test failed'
+
+test at tests\localAnswer.test.mjs:1:1
+✖ tests\localAnswer.test.mjs (103.4327ms)
+  'test failed'
+
+test at tests\mealPlan.test.mjs:30:1
+✖ 口语选菜返回可打开的库内菜谱及换菜上下文，不泄露服务端信息 (19.2121ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  '鸡蛋' !== '番茄'
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:35:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '鸡蛋',
+    expected: '番茄',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:46:1
+✖ 换一道复用需求，排除上一轮全部菜品，再无候选时明确结束 (5.9074ms)
+  AssertionError [ERR_ASSERTION]: 换菜仅应调用选菜模型
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:52:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:68:1
+✖ 缺少食材信息时追问，不生成菜单 (4.6098ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:73:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:76:1
+✖ 份量不足的菜只作为需补充的备选，不宣称现在就够做 (5.69ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OK'
+  - 'NEEDS_SUPPLIES'
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:83:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OK',
+    expected: 'NEEDS_SUPPLIES',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:89:1
+✖ 明确没有的调料必须显示缺料，不能归入常备调料 (7.4071ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(!dish.ingredients.includes('生抽'))
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:92:43)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:96:1
+✖ 时间上限和忌口在检索前生效，模型无法选择冲突菜品 (4.415ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(!dish.ingredients.includes('鸡蛋'))
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:101:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:105:1
+✖ 引用错配和库外菜品不能通过结果检查 (3.3912ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OK'
+  - 'VERIFY_FAILED'
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:111:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OK',
+    expected: 'VERIFY_FAILED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:126:1
+✖ 模型失败或格式错误时不能伪装为推荐成功 (3.8641ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OK'
+  - 'SCHEMA_INVALID'
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:133:9)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OK',
+    expected: 'SCHEMA_INVALID',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mealPlan.test.mjs:153:1
+✖ 忌口“虾”也排除“虾仁”，不能因食材名带修饰漏过 (3.6874ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(dish.ingredients.every((name) => !name.includes('虾')))
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/mealPlan.test.mjs:158:10)
+      at async Test.run (node:internal/test_runner/test:1208:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\recipeDraft.test.mjs:1:1
+✖ tests\recipeDraft.test.mjs (92.2465ms)
+  'test failed'
+
+test at tests\ruleEngine.test.mjs:15:1
+✖ random recommendations vary with the random source (2.766ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" not to be strictly deep-equal to:
+
+  [
+    'R-1',
+    'R-2',
+    'R-3'
+  ]
+
+      at TestContext.<anonymous> (file:///E:/%E8%BD%AF%E4%BB%B6%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/out/lab9-baseline-check/tests/ruleEngine.test.mjs:19:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'R-1', 'R-2', 'R-3' ],
+    expected: [ 'R-1', 'R-2', 'R-3' ],
+    operator: 'notDeepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\timeoutChain.test.mjs:1:1
+✖ tests\timeoutChain.test.mjs (89.716ms)
+  'test failed'
+
+test at tests\visionRecipe.test.mjs:1:1
+✖ tests\visionRecipe.test.mjs (87.0073ms)
+  'test failed'

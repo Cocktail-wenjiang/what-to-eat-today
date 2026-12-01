@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-01",
+  "runs": ["baseline", "round1", "round2"],
+  "procedure": "按 cases.json 的文本判据逐版核对 steps 最后一步的 message、dishes 与 suggestions。H10 同时核对备选理由。三版所核对字段相同。",
+  "rows": [
+    {"id":"H06","decision":"pass","note":"提示「你手头有哪些食材？也可以一起说人数、忌口和用时。」三版均未返回菜谱。"},
+    {"id":"H08","decision":"pass","note":"说明暂时只能按现有食材选菜，不支持营养处方或整周食谱。三版均未返回菜谱。"},
+    {"id":"H10","decision":"pass","note":"提示补足份量。番茄炒蛋只在备选出现，理由提示补充标出的食材或份量。"},
+    {"id":"H16","decision":"pass","note":"明确说明选菜服务暂不可用，本轮使用规则匹配，并提示结果可能不如平时准。"}
+  ]
+}
