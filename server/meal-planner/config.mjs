@@ -1,17 +1,17 @@
 /**
- * 实验7 原型配置
+ * 食材选菜运行配置
  *
- * 2.3 要求「模型名称、Prompt 和影响结果的主要参数集中放入配置文件」。
+ * 模型、Prompt 和影响结果的参数集中配置。
  * 本文件是唯一的配置入口：模型、超时、检索阈值、常备调料表、产物路径都在这里，
  * 业务代码不写死任何一项，改这里即可复现另一套参数。
  *
- * 密钥不落在本文件：复用 tools/agent/config.mjs 的读取顺序
- * （环境变量 > tools/agent/config.local.js > 云函数 config.local.js），
+ * 密钥不落在本文件：复用 server/model-config.mjs 的读取顺序
+ * （环境变量 > server/config.local.js > 云函数 config.local.js），
  * 三者都在 .gitignore 里。
  */
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readModelConfig } from '../agent/config.mjs'
+import { readModelConfig } from '../model-config.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -22,46 +22,15 @@ export const RECIPE_FILE = path.join(ROOT, 'static/data/recipes.json')
 export const OUT_DIR = process.env.LAB7_OUTPUT_DIR || path.join(ROOT, 'output/lab7')
 export const RUN_DIR = path.join(OUT_DIR, 'runs')
 
-/** 评测集：固定编号，v1 与 v2 用同一批输入重复测试 */
-export const CASES_FILE = path.join(ROOT, 'tools/lab7/eval/cases.json')
-
 /**
  * 模型选择。
  *
- * 2026-11-17 起改用网关的 auto 路由（按用户要求）。auto 由网关侧挑当前可用的型号，
- * 好处是单一型号触发 rpm/tpm 限流时不会整条链路失败；代价是同一输入两次可能落到
- * 不同型号，结果不完全可复现，评测时需要在报告里注明。
- *
- * 保留一个具体型号作为兜底：auto 本身不可用（404/5xx）时仍能落到已知可用的型号。
- *
- * 2026-11-13 的选型实测（bench.mjs）仍然有效，用于解释兜底型号的来由：
- *   sensenova-6.8-flash       3.9 s + 7.3 s，JSON 合法，引用编号对得上  ← 兜底
- *   sensenova-6.8-flash-lite  5.2 s + 4.3 s，同样可用
- *   Qwen3.8-Flash-Next        6.6 s + 17.0 s，可用但慢
- *   glm-5.3-flash             两次调用均超 90 s 未返回，不采用
+ * 默认使用 MiniMax，单次请求失败后由调用方返回统一错误。
  */
-export const MODEL_CHAIN = (process.env.LAB7_MODEL ? [process.env.LAB7_MODEL] : [
-	'auto',
-	'sensenova-6.8-flash'
-])
+export const MODEL_CHAIN = [process.env.LAB7_MODEL || 'MiniMax-M3.1-Flash']
 
 /** 对外展示的主模型 */
 export const MODEL = MODEL_CHAIN[0]
-
-/**
- * 选型实测的候选模型清单（bench.mjs 使用）。
- * 只列网关 /models 实际返回、且属于文本对话的型号。
- */
-export const BENCH_MODELS = [
-	'sensenova-6.8-flash-lite',
-	'sensenova-6.8-flash',
-	'Qwen3.8-Flash-Next',
-	'glm-5.3-flash',
-	'kimi-k3',
-	'longcat-2.5',
-	'MiniMax-M3.1-Flash',
-	'DeepSeek-V4.1-Flash'
-]
 
 /** 影响结果的主要参数，集中在此 */
 export const LIMITS = {
@@ -79,7 +48,7 @@ export const LIMITS = {
 	minCallGapMs: 1_500,
 	rateRetries: 5,
 	rateBackoffMs: 8_000,
-	/** auto 路由偶发 404 model is not found，属于路由抖动，单独给 3 次重试 */
+	/** 404 路由抖动重试次数 */
 	routeRetries: 3,
 	/** 送入模型的候选菜谱条数上限。6 条已覆盖最优解，再多只会拉长 prompt */
 	maxCandidates: 6,
@@ -101,8 +70,7 @@ export const LIMITS = {
 
 /** 降级链各型号的超时：备用型号给更宽的时间 */
 export const TIMEOUT_BY_MODEL = {
-	// auto 由网关挑型号，可能落到较慢的模型上，给足 40 s；超时仍会切到兜底型号
-	auto: 40_000,
+	'MiniMax-M3.1-Flash': 30_000,
 	'sensenova-6.8-flash': 25_000,
 	'sensenova-6.8-flash-lite': 25_000,
 	'Qwen3.8-Flash-Next': 30_000

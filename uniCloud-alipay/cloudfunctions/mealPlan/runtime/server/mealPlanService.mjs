@@ -1,6 +1,6 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
-import { runProto, runRule } from '../tools/lab7/pipeline.mjs'
-import { loadRecipes } from '../tools/lab7/retrieve.mjs'
+import { runProto, runRule } from './meal-planner/pipeline.mjs'
+import { loadRecipes } from './meal-planner/retrieve.mjs'
 
 const OUT_OF_SCOPE_RE = /(一周|整周|七天|营养处方|血糖|糖尿病|减脂餐单|代买|下单|帮我买|采购|外卖)/
 const FALLBACK_CONSTRAINT_RE = /(分钟|钟头|小时|限时|忌口|过敏|不[能可要想吃放加用含]|没有|用[光完]|没[了吃放加用]|忌食|避免|内做完)/

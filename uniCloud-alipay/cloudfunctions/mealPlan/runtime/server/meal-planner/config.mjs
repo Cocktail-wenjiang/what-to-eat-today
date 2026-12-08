@@ -1,17 +1,17 @@
 /**
- * 实验7 原型配置
+ * 食材选菜运行配置
  *
- * 2.3 要求「模型名称、Prompt 和影响结果的主要参数集中放入配置文件」。
+ * 模型、Prompt 和影响结果的参数集中配置。
  * 本文件是唯一的配置入口：模型、超时、检索阈值、常备调料表、产物路径都在这里，
  * 业务代码不写死任何一项，改这里即可复现另一套参数。
  *
- * 密钥不落在本文件：复用 tools/agent/config.mjs 的读取顺序
- * （环境变量 > tools/agent/config.local.js > 云函数 config.local.js），
+ * 密钥不落在本文件：复用 server/model-config.mjs 的读取顺序
+ * （环境变量 > server/config.local.js > 云函数 config.local.js），
  * 三者都在 .gitignore 里。
  */
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readModelConfig } from '../agent/config.mjs'
+import { readModelConfig } from '../model-config.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -22,9 +22,6 @@ export const RECIPE_FILE = path.join(ROOT, 'static/data/recipes.json')
 export const OUT_DIR = process.env.LAB7_OUTPUT_DIR || path.join(ROOT, 'output/lab7')
 export const RUN_DIR = path.join(OUT_DIR, 'runs')
 
-/** 评测集：固定编号，v1 与 v2 用同一批输入重复测试 */
-export const CASES_FILE = path.join(ROOT, 'tools/lab7/eval/cases.json')
-
 /**
  * 模型选择。
  *
@@ -34,21 +31,6 @@ export const MODEL_CHAIN = [process.env.LAB7_MODEL || 'MiniMax-M3.1-Flash']
 
 /** 对外展示的主模型 */
 export const MODEL = MODEL_CHAIN[0]
-
-/**
- * 选型实测的候选模型清单（bench.mjs 使用）。
- * 只列网关 /models 实际返回、且属于文本对话的型号。
- */
-export const BENCH_MODELS = [
-	'sensenova-6.8-flash-lite',
-	'sensenova-6.8-flash',
-	'Qwen3.8-Flash-Next',
-	'glm-5.3-flash',
-	'kimi-k3',
-	'longcat-2.5',
-	'MiniMax-M3.1-Flash',
-	'DeepSeek-V4.1-Flash'
-]
 
 /** 影响结果的主要参数，集中在此 */
 export const LIMITS = {
@@ -146,4 +128,3 @@ export const VERSIONS = {
 	v2: { synonym: true, citation: true, guard: true, pantry: false, portion: false, label: '修订版（第 2 周）' },
 	v3: { synonym: true, citation: true, guard: true, pantry: true, portion: true, label: '加固版（第 2 周收尾）' }
 }
-

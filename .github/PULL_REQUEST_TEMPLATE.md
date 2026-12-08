@@ -6,7 +6,7 @@ Closes #
 
 **Change type:** <!-- feat / fix / refactor / docs / test / chore -->
 
-**Priority:** <!-- P0 / P1 / P2 / P3 — see docs/pm/02-项目管理手册.md §3 -->
+**Priority:** <!-- P0 / P1 / P2 / P3 -->
 
 ## Acceptance criteria
 
@@ -21,8 +21,8 @@ Closes #
 
 ## Verification
 
-- [ ] `node tools/validate_project.mjs`
-- [ ] `npm test` (once the suite is moved into this repository — see docs/pm/03 M1)
+- [ ] `npm run validate`
+- [ ] `npm test`
 - [ ] Tested the affected flow in HBuilderX or a target runtime
 - [ ] Degradation chain still works (cloud function available / unavailable / offline)
 - [ ] No implementation details leak into the user interface (channel names, quota, collection names, raw errors)

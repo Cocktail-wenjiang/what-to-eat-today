@@ -4,7 +4,7 @@
  * 设计原则：**限制值全部是代码里的常量，不交给模型决定**。
  * 提示词只能"请求"，真正的边界由本文件 + harness 里的检查函数执行。
  *
- * 密钥读取优先级：环境变量 > tools/agent/config.local.js > 云函数的 config.local.js
+ * 密钥读取优先级：环境变量 > server/config.local.js > 云函数的 config.local.js
  * 后两者都在 .gitignore 里（通配 config.local.js），不会入库；本文件不含任何密钥。
  */
 import fs from 'node:fs'
@@ -14,45 +14,8 @@ import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 
-/** 项目根目录（tools/agent/ 往上两级） */
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-
-/** 只读数据源：允许 Agent 访问的全部菜谱数据 */
-export const RECIPE_FILE = path.join(ROOT, 'static/data/recipes.json')
-
-/**
- * 唯一允许写盘的位置。
- * 路径校验以「解析后的绝对路径是否以该目录为前缀」为准，
- * 单靠字符串黑名单（过滤 `..`）挡不住符号链接与大小写差异。
- */
-export const WRITE_DIR = path.join(ROOT, 'output/agent/menus')
-
-/** 运行日志目录（JSONL，一次运行一个文件） */
-export const LOG_DIR = path.join(ROOT, 'output/agent/runs')
-
-/**
- * 硬限制。每一项都会被 harness 在循环里检查，而不是只写在提示词里。
- */
-export const LIMITS = {
-	/** 最大步数：一次模型调用记一步（同一响应里的多个工具调用仍算一步） */
-	maxSteps: 8,
-	/** 单次模型调用超时 */
-	modelTimeoutMs: 45_000,
-	/** 单次工具执行超时 */
-	toolTimeoutMs: 3_000,
-	/** 整轮任务总时限（从接收目标开始计） */
-	totalDeadlineMs: 150_000,
-	/** 模型调用重试上限（仅对超时/5xx 这类可重试错误） */
-	maxRetries: 2,
-	/** 单条工具结果进入上下文的字符上限，超出截断 */
-	maxToolResultChars: 1_800,
-	/** 上下文中保留的历史消息条数上限（system 与首条 user 始终保留） */
-	maxHistoryMessages: 12,
-	/** 人工确认等待上限，超时视为拒绝 */
-	confirmTimeoutMs: 20_000,
-	/** 允许模型一次响应内提出的工具调用个数上限 */
-	maxToolCallsPerStep: 3
-}
+/** 项目根目录（server/ 往上一级） */
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 /**
  * 读取模型网关配置。
@@ -65,7 +28,7 @@ export function readModelConfig() {
 		baseUrl: process.env.AI_API_URL || process.env.AI_BASE_URL || '',
 		model: process.env.AI_MODEL || ''
 	}
-	const fromLocal = readLocalConfig(path.join(ROOT, 'tools/agent/config.local.js'))
+	const fromLocal = readLocalConfig(path.join(ROOT, 'server/config.local.js'))
 	const fromCloud = readCloudFunctionConfig()
 
 	const apiKey = fromEnv.apiKey || fromLocal.apiKey || fromCloud.apiKey || ''
@@ -77,7 +40,7 @@ export function readModelConfig() {
 			ok: false,
 			reason:
 				'未找到模型网关配置。请设置环境变量 AI_API_KEY / AI_API_URL / AI_MODEL，' +
-				'或在 tools/agent/config.local.js 中写入 { apiKey, baseUrl, model }。'
+				'或在 server/config.local.js 中写入 { apiKey, baseUrl, model }。'
 		}
 	}
 	return { ok: true, apiKey, baseUrl: baseUrl.replace(/\/+$/, ''), model }

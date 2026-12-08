@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dest = path.join(root, 'uniCloud-alipay/cloudfunctions/mealPlan')
 const files = [
-	'server/mealPlanService.mjs', 'server/mealModel.mjs', 'tools/agent/config.mjs',
-	...['config', 'pipeline', 'retrieve', 'portions', 'verify', 'prompt', 'llm', 'logger', 'session'].map((name) => `tools/lab7/${name}.mjs`),
-	'tools/lab7/synonyms.json', 'static/data/recipes.json'
+	'server/mealPlanService.mjs', 'server/mealModel.mjs', 'server/model-config.mjs',
+	...['config', 'pipeline', 'retrieve', 'portions', 'verify', 'prompt', 'llm', 'logger', 'session'].map((name) => `server/meal-planner/${name}.mjs`),
+	'server/meal-planner/synonyms.json', 'static/data/recipes.json'
 ]
 for (const file of files) {
 	const target = path.join(dest, 'runtime', file)

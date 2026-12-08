@@ -4,7 +4,7 @@
 
 基于 uni-app 和 Vue 3 的饮食推荐应用。根据人数、烹饪时间、口味、忌口和现有食材推荐家常菜，帮助用户快速决定今天吃什么。
 
-![应用首页预览](docs/lab10/figures/h5-home.png)
+![应用首页预览](docs/screenshots/home.png)
 
 ## 主要功能
 
@@ -55,7 +55,7 @@ npm run dev
 
 ```bash
 npm test
-node tools/validate_project.mjs
+npm run validate
 npm run build
 npm start
 ```
@@ -83,7 +83,7 @@ what-to-eat-today/
 ├── server/               食材选菜服务和模型接口
 ├── static/               菜谱数据与图片
 ├── uniCloud-alipay/      可选云函数和数据库配置
-├── tools/                构建、评测及验证工具
+├── scripts/              启动、构建及项目检查
 ├── tests/                自动化测试
 └── docs/                 部署说明及项目文档
 ```

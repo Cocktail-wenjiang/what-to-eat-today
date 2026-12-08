@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { readModelConfig } from '../tools/agent/config.mjs'
-import { MODEL_CHAIN } from '../tools/lab7/config.mjs'
+import { readModelConfig } from './model-config.mjs'
+import { MODEL_CHAIN } from './meal-planner/config.mjs'
 import { createMealPlanService } from './mealPlanService.mjs'
 import { createBudgetedChat } from './mealModel.mjs'
 

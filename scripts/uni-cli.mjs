@@ -16,9 +16,9 @@
  *     届时同步调整 overrides 即可。
  *
  * 用法：
- *   node tools/uni-cli.mjs            # 等价于 uni（开发服务器，H5）
- *   node tools/uni-cli.mjs build      # 等价于 uni build（生产构建）
- *   node tools/uni-cli.mjs -p mp-weixin   # 其他平台照常透传
+ *   node scripts/uni-cli.mjs            # 等价于 uni（开发服务器，H5）
+ *   node scripts/uni-cli.mjs build      # 等价于 uni build（生产构建）
+ *   node scripts/uni-cli.mjs -p mp-weixin   # 其他平台照常透传
  *
  * 任何参数都会原样转交给 uni CLI，本脚本只负责补齐环境变量。
  */

@@ -2,19 +2,13 @@
 
 ## Workflow
 
-1. Pick up a work item from the backlog. Do not start work that has no agreed acceptance criteria — see `docs/pm/02-项目管理手册.md` §3 (Definition of Ready).
+1. Describe the issue or feature and its acceptance criteria before implementation.
 2. Create a short-lived branch from `main`, named `<type>/<issue>-<slug>`.
 3. Keep changes focused and describe user-visible behavior in the pull request. One pull request addresses one work item; keep it under 400 changed lines.
-4. Run `npm ci`, `npm test`, `node tools/validate_project.mjs` and `npm run build` before opening a pull request.
+4. Run `npm ci`, `npm test`, `npm run validate` and `npm run build` before opening a pull request.
 5. Open a pull request against `main` and wait for the required checks.
 
 ## Planning and delivery
-
-Scope, priority, cadence, definition of done, risk and release process live in `docs/pm/`:
-
-- `docs/pm/02-项目管理手册.md` — how we work (roles, DoR/DoD, cadence, release)
-- `docs/pm/03-路线图与里程碑.md` — what we are building this quarter
-- `docs/pm/05-模板与检查单.md` — templates and the release checklist
 
 Every release gets a `vX.Y.Z` tag and a row in the release ledger. Code in git is not a release; a deployed, verified cloud environment is.
 

@@ -8,7 +8,7 @@ process.env.LAB7_REDACT_LOGS = 'true'
 const runtime = Promise.all([
 	import('./runtime/server/mealPlanService.mjs'),
 	import('./runtime/server/mealModel.mjs'),
-	import('./runtime/tools/lab7/config.mjs')
+	import('./runtime/server/meal-planner/config.mjs')
 ])
 
 exports.main = async (event) => {

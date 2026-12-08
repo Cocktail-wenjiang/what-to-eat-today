@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { readFileSync, rmSync } from 'node:fs'
 import { createMealPlanService } from '../server/mealPlanService.mjs'
-import { openLog } from '../tools/lab7/logger.mjs'
+import { openLog } from '../server/meal-planner/logger.mjs'
 
 const require = createRequire(import.meta.url)
 const ROOT = path.resolve(import.meta.dirname, '..')

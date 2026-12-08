@@ -25,3 +25,10 @@ credentials*.json
 uniCloud-*/cloudfunctions/*/config.local.js
 # 兜底：任何位置的本地私有配置都不入库
 **/config.local.js
+
+# Coursework and private study artifacts
+/tools/*
+!/tools/validate_project.mjs
+/docs/lab10/
+/docs/pm/
+/docs/superpowers/
