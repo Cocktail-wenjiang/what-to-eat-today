@@ -28,7 +28,6 @@
  */
 
 const COLLECTION_RECIPES = 'recipes';
-const COLLECTION_HISTORY = 'recommendation_history';
 const MAX_RESULTS = 3;
 
 // ---------- 校验 ----------
@@ -234,25 +233,8 @@ exports.main = async (event) => {
         }
     }
 
-    // 写入历史（失败不影响推荐结果）
-    let historyId = null;
-    try {
-        const historyRes = await db.collection(COLLECTION_HISTORY).add({
-            servings: value.servings,
-            max_minutes: value.maxMinutes,
-            preference: value.preference,
-            allergy: value.allergy || '',
-            recommendations: results,
-            mode,
-            created_at: Date.now()
-        });
-        historyId = historyRes.id || null;
-    } catch (e) {
-        console.error('写入推荐历史失败：', e && e.message);
-    }
-
     return {
-        id: historyId,
+        id: null,
         recommendations: results,
         mode,
         database: 'uniCloud-aliyun'

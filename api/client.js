@@ -1,16 +1,16 @@
 /**
  * 统一接口客户端（uniCloud 双通道降级）
  *
- * ┌── 主通道 ── uniCloud 云函数 recommend     （云端计算 + 落库历史）
- * ├── 降级一层 ─ 本地规则 + 云库写历史         （云函数不可用，但云库还能写）
+ * ┌── 主通道 ── uniCloud 云函数 recommend     （云端计算）
+ * ├── 降级一层 ─ 本地规则 + 菜谱云库          （云函数不可用，云库仍可读）
  * └── 降级二层 ─ 本地内置菜谱 JSON + 本地规则   （完全断网也能演示）
  *
  * 注：降级一层的菜谱来源已改为**本地打包数据**（见 PREFER_LOCAL_RECIPES），
  * 不再从云库拉取——那份数据与本地完全一致，拉取只是白烧 7 次云函数调用。
- * 它保留云端交互的唯一理由是「把这次推荐落进历史」。
+ * 推荐历史单独保存在当前设备，不进入云数据库。
  *
  * 这样设计的原因：
- *  - 云函数是「控制层-业务层-数据层」的标准链路，且能记录历史，优先使用；
+ *  - 云函数是「控制层-业务层-数据层」的标准链路，优先使用；
  *  - 直连数据库在云函数未部署时仍能读写云库；
  *  - 本地 JSON 保证断网时不出现白屏。
  *
@@ -40,7 +40,8 @@ const CLOUD_FUNCTION = 'recommend'
 const AI_PARSE_FUNCTION = 'aiParseRequest'
 /** 云数据库集合名 */
 const COLLECTION_RECIPES = 'recipes'
-const COLLECTION_HISTORY = 'recommendation_history'
+const LOCAL_HISTORY_KEY = 'eat-well-recommendation-history-v1'
+const LOCAL_HISTORY_LIMIT = 50
 /** 云函数调用超时（毫秒）—— 避免云空间不可达时页面无限等待 */
 const TIMEOUT_MS = 8000
 /**
@@ -77,23 +78,6 @@ const ENABLE_DB_DIRECT = true
  * 把这里改成 false 即可切回，调用方无需改动。
  */
 const PREFER_LOCAL_RECIPES = true
-/**
- * 历史读取超时（毫秒）。
- *
- * 不沿用 TIMEOUT_MS（8 s）：历史面板是次要信息，页面首屏就会拉一次。
- * 集合未建或 schema 未上传时，8 s 的等待只会让「最近推荐」长时间空白，
- * 且期间用户没有任何可感知的进度。3 s 足够覆盖正常网络抖动。
- */
-const HISTORY_TIMEOUT_MS = 3000
-/**
- * 历史通道失败后的冷却时长（毫秒）。
- *
- * 失败原因是**结构性**的（集合不存在 / schema 未上传 / 权限拒绝），
- * 重试不会自愈，只会把同一条错误刷满控制台并反复阻塞首屏。
- * 冷却期内直接返回空列表，不发起请求。
- */
-const HISTORY_COOLDOWN_MS = 60 * 1000
-
 /** 自定义错误类型，便于上层区分「网络不可用」与「业务校验失败」 */
 export class ApiError extends Error {
 	constructor(message, { type = 'unknown', channel = '', detail = '' } = {}) {
@@ -415,35 +399,7 @@ async function recommendViaCloudDirect(request) {
 	}
 	const { recommendations, mode } = recommendByRules(recipes, request)
 	const enriched = enrichRecommendations(recommendations, request)
-
-	// 尝试写回历史：失败不影响推荐结果展示
-	// 注意：这里是客户端 API，id 在 res.result.id（服务端才是 res.id）
-	let id = null
-	// 云端已知不可用时跳过写库——推荐结果已经由本地规则算出来了，
-	// 再发一次注定失败的写请求只会白烧一次 invoke
-	if (!isCloudHealthy()) return { id, recommendations: enriched, mode, channel: 'uniCloud-direct' }
-	try {
-		const addRes = await uniCloud
-			.database()
-			.collection(COLLECTION_HISTORY)
-			.add({
-				servings: request.servings,
-				max_minutes: request.max_minutes,
-				preference: request.preference,
-				allergy: request.allergy || '',
-				recommendations: enriched,
-				mode,
-				created_at: Date.now()
-			})
-		id = addRes?.result?.id ?? null
-	} catch (err) {
-		// 写入失败同样说明历史通道不可用，一并进入冷却期：
-		// 否则紧接着的 loadHistory() 会再失败一次，同一条错误在控制台出现两遍。
-		markHistoryUnavailable('[history] 直连写入失败，已忽略', err)
-		noteFailure(err, '[history-write]')
-	}
-
-	return { id, recommendations: enriched, mode, channel: 'uniCloud-direct' }
+	return { id: null, recommendations: enriched, mode, channel: 'uniCloud-direct' }
 }
 
 // ============ 通道 3：本地 JSON + 本地规则 ============
@@ -470,7 +426,7 @@ async function recommendViaLocal(request) {
  * 获取推荐结果 —— 逐级降级，任一通道成功即返回。
  * 返回值携带 `degraded` / `channel` / `attempts`，仅供内部诊断，不向用户展示。
  */
-export async function requestRecommendation(request) {
+async function getRecommendation(request) {
 	const attempts = []
 	if (!cloudReady()) return { ...await recommendViaLocal(request), degraded: false, attempts }
 
@@ -509,60 +465,45 @@ export async function requestRecommendation(request) {
 	})
 }
 
-// ---- 历史通道健康状态（模块级，跨调用共享） ----
-/** 冷却截止时间戳；为 0 表示通道正常 */
-let historyUnavailableUntil = 0
-/** 本轮故障是否已告警过（避免刷屏） */
-let historyWarned = false
+export async function requestRecommendation(request) {
+	const result = await getRecommendation(request)
+	saveLocalHistory(request, result)
+	return result
+}
 
-/**
- * 读取历史记录 —— 云函数已落库，这里直接读云库；失败返回空数组而非抛错。
- *
- * 失败分两类，处理方式不同：
- *  - **结构性失败**（集合不存在 / schema 未上传 / 权限拒绝）：重试无用，进冷却期；
- *  - **瞬时失败**（超时 / 网络抖动）：同样进冷却期，但时长一致，避免频繁打扰。
- * 冷却期内返回空列表，调用方无需感知差异——历史面板本来就允许为空。
- */
-export async function requestHistory(limit = 10) {
-	if (!cloudReady()) return { list: [], channel: 'local' }
-	if (Date.now() < historyUnavailableUntil) return { list: [], channel: 'local' }
-	// 云端已知不可用（配额耗尽 / 连续失败）时直接返回空列表，不发请求
-	if (!isCloudHealthy()) return { list: [], channel: 'local' }
+/** 推荐历史仅保存在当前设备，并限制为最近50条。 */
+function saveLocalHistory(request, response) {
 	try {
-		const res = await withTimeout(
-			uniCloud
-				.database()
-				.collection(COLLECTION_HISTORY)
-				.orderBy('created_at', 'desc')
-				.limit(limit)
-				.get(),
-			HISTORY_TIMEOUT_MS,
-			'历史读取'
-		)
-		const list = (res?.result?.data || []).map(normalizeHistoryRow)
-		// 恢复正常后清掉标记，下次故障仍会留下一条可查的告警
-		historyWarned = false
-		historyUnavailableUntil = 0
-		noteSuccess()
-		return { list, channel: 'uniCloud' }
-	} catch (err) {
-		markHistoryUnavailable('[history] 云库历史不可用', err)
-		noteFailure(err, '[history]')
-		return { list: [], channel: 'local' }
+		const current = uni.getStorageSync(LOCAL_HISTORY_KEY)
+		const history = Array.isArray(current) ? current : []
+		const record = {
+			id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+			servings: request.servings,
+			maxMinutes: request.max_minutes,
+			preference: request.preference,
+			allergy: request.allergy || '',
+			recommendations: (response.recommendations || []).slice(0, 3).map((recipe) => ({ name: recipe.name })),
+			mode: response.mode || 'rule-fallback',
+			createdAt: Date.now()
+		}
+		uni.setStorageSync(LOCAL_HISTORY_KEY, [record, ...history].slice(0, LOCAL_HISTORY_LIMIT))
+	} catch {
+		// 本机存储不可用时不影响推荐结果。
 	}
 }
 
-/**
- * 历史通道失败：进入冷却期，且**同一轮故障只告警一次**。
- * 重复刷同一条 warn 对排查没有增益，反而会盖掉真正有用的日志。
- */
-function markHistoryUnavailable(label, err) {
-	historyUnavailableUntil = Date.now() + HISTORY_COOLDOWN_MS
-	if (historyWarned) return
-	historyWarned = true
-	console.warn(`${label}（${HISTORY_COOLDOWN_MS / 1000} 秒内不再重试）：`, err?.detail || err?.message)
+/** 历史读取不调用云端。 */
+export async function requestHistory(limit = 10) {
+	try {
+		const history = uni.getStorageSync(LOCAL_HISTORY_KEY)
+		return {
+			list: Array.isArray(history) ? history.slice(0, Math.max(0, limit)) : [],
+			channel: 'local'
+		}
+	} catch {
+		return { list: [], channel: 'local' }
+	}
 }
-
 /** 历史记录字段归一化 */
 export function normalizeHistoryRow(row) {
 	return {

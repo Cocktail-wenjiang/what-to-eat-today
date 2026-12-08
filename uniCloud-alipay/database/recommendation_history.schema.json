@@ -2,8 +2,8 @@
     "bsonType": "object",
     "required": ["servings", "max_minutes", "preference"],
     "permission": {
-        "read": true,
-        "create": true,
+        "read": false,
+        "create": false,
         "update": false,
         "delete": false
     },
