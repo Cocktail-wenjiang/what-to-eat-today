@@ -1,7 +1,10 @@
 unpackage/
+dist/
 .DS_Store
 .hbuilderx/
 node_modules/
+output/
+.playwright-cli/
 
 # Local environment and credentials
 .env
@@ -12,3 +15,13 @@ node_modules/
 *.p12
 *.pfx
 credentials*.json
+
+# 云函数本地私有配置（含模型密钥，绝不入库）
+#
+# ⚠️ 必须用 `uniCloud-*` 通配，不能写死服务商前缀。
+# 2026-10-24 服务商由阿里云换成支付宝云、目录从 uniCloud-aliyun/ 改成
+# uniCloud-alipay/ 之后，写死的这条规则当场失效——两个 config.local.js
+# 变成「未跟踪且未被忽略」，下一次 git add . 就会把真实密钥提交进仓库。
+uniCloud-*/cloudfunctions/*/config.local.js
+# 兜底：任何位置的本地私有配置都不入库
+**/config.local.js

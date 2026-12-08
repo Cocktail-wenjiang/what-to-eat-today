@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T02:41:14.949Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"还剩点虾仁和一棵西兰花，最近在减脂"}
-{"ts":"2026-11-10T02:41:44.960Z","event":"model.turn","step":"parse","ms":30000,"usage":{"prompt_tokens":247,"completion_tokens":78,"total_tokens":325,"completion_tokens_details":{"reasoning_tokens":50},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"ingredients\":[\"虾仁\",\"西兰花\"],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
-{"ts":"2026-11-10T02:41:44.963Z","event":"retrieve","ingredients":["虾仁","西兰花"],"candCount":8,"top":["R-007:蒜蓉西兰花","R-281:虾仁西兰花","R-010:虾仁滑蛋"]}
-{"ts":"2026-11-10T02:42:24.489Z","event":"model.turn","step":"select","ms":39521,"usage":{"prompt_tokens":454,"completion_tokens":2552,"total_tokens":3006,"completion_tokens_details":{"reasoning_tokens":2493},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"dishes\":[{\"recipeId\":\"R-281\",\"reason\":\"虾仁西兰花，完全匹配现有食材，低脂高蛋白\"},{\"recipeId\":\"R-007\",\"reason\":\"蒜蓉西兰花，补充膳食纤维，与虾仁西兰花搭配\"}]}"}
-{"ts":"2026-11-10T02:42:24.491Z","event":"verify","ok":true,"issues":[],"dishes":["R-281:虾仁西兰花","R-007:蒜蓉西兰花"]}
-{"ts":"2026-11-10T02:42:24.496Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":701,"ct":2630}

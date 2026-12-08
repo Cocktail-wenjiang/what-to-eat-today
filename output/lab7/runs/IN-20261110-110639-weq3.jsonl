@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T03:06:39.604Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"有五花肉和半棵白菜，想做点下饭的"}
-{"ts":"2026-11-10T03:07:16.797Z","event":"model.turn","step":"parse","ms":37186,"usage":{"prompt_tokens":248,"completion_tokens":553,"total_tokens":801,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[\"五花肉\",\"白菜\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
-{"ts":"2026-11-10T03:07:16.801Z","event":"retrieve","ingredients":["五花肉","白菜"],"candCount":8,"top":["R-167:醋溜白菜","R-055:家常红烧肉","R-101:干锅花菜"]}
-{"ts":"2026-11-10T03:07:54.739Z","event":"model.turn","step":"select","ms":37932,"usage":{"prompt_tokens":435,"completion_tokens":883,"total_tokens":1318},"text":"{\"dishes\":[{\"recipeId\":\"R-167\",\"cite\":\"C1\",\"reason\":\"用到你的白菜，不缺食材，酸辣下饭\"},{\"recipeId\":\"R-055\",\"cite\":\"C2\",\"reason\":\"用到你的五花肉，不缺食材，酱香下饭\"}]}"}
-{"ts":"2026-11-10T03:07:54.740Z","event":"verify","ok":true,"issues":[],"dishes":["R-167:醋溜白菜","R-055:家常红烧肉"]}
-{"ts":"2026-11-10T03:07:54.746Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":683,"ct":1436}

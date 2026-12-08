@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T03:05:19.123Z","event":"run.start","variant":"B1","input":"就我昨天买的那些，你看着办"}
-{"ts":"2026-11-10T03:06:12.424Z","event":"model.turn","step":"raw","ms":53297,"usage":{"prompt_tokens":108,"completion_tokens":716,"total_tokens":824},"text":"{\"dishes\":[{\"name\":\"西红柿炒鸡蛋\",\"ingredients\":[\"西红柿\",\"鸡蛋\"],\"minutes\":10,\"reason\":\"最基础的家常菜，食材常见，做法简单，酸甜可口很下饭\"},{\"name\":\"酸辣土豆丝\",\"ingredients\":[\"土豆\",\"青椒\"],\"minutes\":15,\"reason\":\"土豆是家常常备菜，酸辣开胃，制作快速，适合2人份\"},{\"name\":\"青椒炒肉丝\",\"ingredients\":[\"青椒\",\"猪肉\"],\"minutes\":20,\"reason\":\"荤素搭配，青椒和猪肉是日常采购频率最高的食材，咸香下饭\"}]}"}
-{"ts":"2026-11-10T03:06:12.425Z","event":"verify","inLib":1,"total":3}
-{"ts":"2026-11-10T03:06:12.431Z","event":"run.end","status":"OK","dishes":3,"modelCalls":1,"pt":108,"ct":716}

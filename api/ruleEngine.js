@@ -14,7 +14,7 @@ const MAX_RESULTS = 3
  * @param {Object} request { servings, max_minutes, preference, allergy }
  * @returns {Object} { recommendations, mode }
  */
-export function recommendByRules(recipes, request) {
+export function recommendByRules(recipes, request, random = Math.random) {
 	const allergy = (request.allergy || '').trim()
 	const preference = (request.preference || '').trim()
 	const maxMinutes = Number(request.max_minutes)
@@ -30,12 +30,23 @@ export function recommendByRules(recipes, request) {
 	// 严格匹配
 	const strict = recipes.filter((r) => timeOk(r) && allergyOk(r) && preferenceOk(r))
 	if (strict.length) {
-		return { recommendations: strict.slice(0, MAX_RESULTS), mode: 'rule-match' }
+		return { recommendations: shuffle(strict, random).slice(0, MAX_RESULTS), mode: 'rule-match' }
 	}
 
 	// 降级：放开口味限制，仅保留用时与忌口两个硬性条件
 	const fallback = recipes.filter((r) => timeOk(r) && allergyOk(r))
-	return { recommendations: fallback.slice(0, MAX_RESULTS), mode: 'rule-fallback' }
+	return { recommendations: shuffle(fallback, random).slice(0, MAX_RESULTS), mode: 'rule-fallback' }
+}
+
+function shuffle(items, random) {
+	const shuffled = [...items]
+	for (let index = shuffled.length - 1; index > 0; index -= 1) {
+		const swapIndex = Math.floor(random() * (index + 1))
+		const current = shuffled[index]
+		shuffled[index] = shuffled[swapIndex]
+		shuffled[swapIndex] = current
+	}
+	return shuffled
 }
 
 /** 结果去重（同一 recipeId 只保留第一次出现） */

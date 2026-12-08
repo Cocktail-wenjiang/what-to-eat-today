@@ -1,7 +1,0 @@
-{"ts":"2026-11-10T03:17:52.768Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"就我昨天买的那些，你看着办"}
-{"ts":"2026-11-10T03:18:02.135Z","event":"model.turn","step":"parse","ms":9364,"usage":{"prompt_tokens":132,"completion_tokens":215,"total_tokens":347},"text":"{\"ingredients\":[],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
-{"ts":"2026-11-10T03:18:02.137Z","event":"retrieve","ingredients":[],"candCount":0,"top":[]}
-{"ts":"2026-11-10T03:18:02.142Z","event":"retrieve.empty","note":"v1 无空候选出口，继续调用模型"}
-{"ts":"2026-11-10T03:18:20.917Z","event":"model.turn","step":"select","ms":18769,"usage":{"prompt_tokens":140,"completion_tokens":192,"total_tokens":332},"text":"{\"dishes\":[]}"}
-{"ts":"2026-11-10T03:18:20.919Z","event":"verify","ok":false,"issues":[{"code":"EMPTY_SELECTION","detail":"模型没有给出任何菜"}],"dishes":[]}
-{"ts":"2026-11-10T03:18:20.926Z","event":"run.end","status":"VERIFY_FAILED","dishes":0,"modelCalls":2,"pt":272,"ct":407}

@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T03:04:18.820Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"只剩一把面条和两个鸡蛋了，十分钟能搞定的"}
-{"ts":"2026-11-10T03:04:25.034Z","event":"model.turn","step":"parse","ms":6208,"usage":{"prompt_tokens":247,"completion_tokens":381,"total_tokens":628},"text":"{\"ingredients\":[\"面条\",\"鸡蛋\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":10,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
-{"ts":"2026-11-10T03:04:25.038Z","event":"retrieve","ingredients":["面条","鸡蛋"],"candCount":8,"top":["R-001:微波蒸蛋","R-088:葱油拌面","R-090:西红柿鸡蛋面"]}
-{"ts":"2026-11-10T03:06:39.590Z","event":"model.turn","step":"select","ms":134547,"usage":{"prompt_tokens":431,"completion_tokens":2386,"total_tokens":2817},"text":"{\"dishes\":[{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"用到你的鸡蛋，5分钟即可完成，不缺食材\"}]}"}
-{"ts":"2026-11-10T03:06:39.591Z","event":"verify","ok":true,"issues":[],"dishes":["R-001:微波蒸蛋"]}
-{"ts":"2026-11-10T03:06:39.597Z","event":"run.end","status":"OK","dishes":1,"modelCalls":2,"pt":678,"ct":2767}

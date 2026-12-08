@@ -1,7 +1,0 @@
-{"ts":"2026-11-10T02:43:08.153Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"冰箱里就剩调料了，盐、生抽、醋都还在"}
-{"ts":"2026-11-10T02:43:14.351Z","event":"model.turn","step":"parse","ms":6193,"usage":{"prompt_tokens":137,"completion_tokens":211,"total_tokens":348},"text":"{\"ingredients\":[\"盐\",\"生抽\",\"醋\"],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
-{"ts":"2026-11-10T02:43:14.353Z","event":"retrieve","ingredients":["盐","生抽","醋"],"candCount":0,"top":[]}
-{"ts":"2026-11-10T02:43:14.358Z","event":"retrieve.empty","note":"v1 无空候选出口，继续调用模型"}
-{"ts":"2026-11-10T02:44:31.569Z","event":"model.turn","step":"select","ms":77203,"usage":{"prompt_tokens":149,"completion_tokens":356,"total_tokens":505},"text":"{\"dishes\":[]}"}
-{"ts":"2026-11-10T02:44:31.574Z","event":"verify","ok":false,"issues":[{"code":"EMPTY_SELECTION","detail":"模型没有给出任何菜"}],"dishes":[]}
-{"ts":"2026-11-10T02:44:31.583Z","event":"run.end","status":"VERIFY_FAILED","dishes":0,"modelCalls":2,"pt":286,"ct":567}

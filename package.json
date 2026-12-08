@@ -6,18 +6,17 @@
   "scripts": {
     "dev:h5": "node tools/uni-cli.mjs",
     "build:h5": "node tools/uni-cli.mjs build",
+    "preview:h5": "node tools/preview-h5.mjs",
+    "build:meal-cloud": "node tools/build-meal-cloud.mjs",
+    "test": "node --test tests/*.test.mjs",
     "dev:mp-weixin": "node tools/uni-cli.mjs -p mp-weixin",
-    "build:mp-weixin": "node tools/uni-cli.mjs build -p mp-weixin",
-    "probe:ai": "node tools/probe-ai.cjs",
-    "agent": "node tools/agent/cli.mjs",
-    "agent:tools": "node tools/agent/cli.mjs tools",
-    "agent:check": "node tools/agent/cli.mjs check",
-    "agent:test": "node tools/agent/suite.mjs"
+    "build:mp-weixin": "node tools/uni-cli.mjs build -p mp-weixin"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5020620260917001",
     "@dcloudio/uni-components": "3.0.0-5020620260917001",
     "@dcloudio/uni-h5": "3.0.0-5020620260917001",
+    "@dcloudio/uni-mp-weixin": "3.0.0-5020620260917001",
     "gsap": "^3.13.0",
     "vue": "3.4.21"
   },

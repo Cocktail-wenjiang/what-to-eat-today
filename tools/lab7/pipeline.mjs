@@ -42,6 +42,7 @@ function normQuantities(raw, normalizer) {
  */
 export async function runProto(input, version = 'v3', opts = {}) {
 	const cfgV = VERSIONS[version]
+	const callModel = opts.chat || chatStrict
 	const taskId = newTaskId()
 	const log = openLog(taskId)
 	const t0 = Date.now()
@@ -63,7 +64,11 @@ export async function runProto(input, version = 'v3', opts = {}) {
 	// ---- 1. 预处理：口语 -> 结构化需求（换一道时复用上次结果，省一次调用）----
 	let req = opts.reuseReq
 	if (!req) {
-		const parseRes = await chatStrict(buildParseMessages(version, input), { maxTokens: LIMITS.tokens.parse })
+		const messages = buildParseMessages(version, input)
+		if (opts.previousReq) {
+			messages[1].content = `上轮条件：${JSON.stringify(opts.previousReq)}\n本轮输入：${input}\n沿用未修改的条件，明确更换的食材以本轮为准，返回完整条件。`
+		}
+		const parseRes = await callModel(messages, { maxTokens: LIMITS.tokens.parse })
 		rec.modelCalls++
 		if (parseRes.ok) {
 			rec.pt += parseRes.usage.prompt_tokens || 0
@@ -91,7 +96,10 @@ export async function runProto(input, version = 'v3', opts = {}) {
 
 		const rawIngredients = parsed.ingredients.map((s) => String(s).trim()).filter(Boolean)
 		const ingredients = [...new Set(rawIngredients.map(norm))]
-		const avoid = (parsed.avoid || []).map((s) => String(s).trim()).filter(Boolean)
+		const avoid = [...new Set((parsed.avoid || []).flatMap((s) => {
+			const name = String(s).trim()
+			return [name, norm(name)]
+		}).filter(Boolean))]
 		req = {
 			raw: rawIngredients,
 			ingredients,
@@ -131,7 +139,11 @@ export async function runProto(input, version = 'v3', opts = {}) {
 		version,
 		pantryOut,
 		haveQty: req.quantities || {},
-		portion: Boolean(cfgV.portion)
+		portion: Boolean(cfgV.portion),
+		...(opts.strictConstraints ? {
+			avoid: req.avoid, maxMinutes: req.maxMinutes,
+			exclude: opts.session?.exclude || []
+		} : {})
 	})
 
 	// 换一道：把上次已经给过的菜排除，再取前 N 条
@@ -162,7 +174,7 @@ export async function runProto(input, version = 'v3', opts = {}) {
 
 	// ---- 4. 模型在候选里做取舍 ----
 	const lines = cands.map((c, i) => candidateLine(c, i))
-	const selRes = await chatStrict(buildSelectMessages(version, input, req, cands, lines), {
+	const selRes = await callModel(buildSelectMessages(version, input, req, cands, lines), {
 		maxTokens: LIMITS.tokens.select
 	})
 	rec.modelCalls++
@@ -206,7 +218,7 @@ export async function runProto(input, version = 'v3', opts = {}) {
 	if (!checked.ok) return finish(rec, log, 'VERIFY_FAILED')
 
 	// 记下本次给出的菜（主菜单 + 备选），供「换一道」排除
-	saveSession({
+	if (opts.persistSession !== false) saveSession({
 		id: rec.sessionId,
 		input,
 		version,

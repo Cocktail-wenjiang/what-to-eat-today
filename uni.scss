@@ -6,19 +6,19 @@
  */
 
 /* ===== 家常食谱档案令牌 ===== */
-$archive-paper: #f1ead9;
-$archive-paper-deep: #e7ddc9;
-$archive-card: #fffaf0;
-$archive-ink: #342d24;
-$archive-soft: #766d60;
-$archive-muted: #9b917f;
-$archive-olive: #81905e;
-$archive-olive-soft: #e6ead7;
-$archive-tomato: #a54532;
-$archive-tomato-soft: #f4e0d9;
-$archive-line: #c9bda8;
-$archive-line-soft: rgba(111, 94, 70, .18);
-$archive-shadow: 0 16rpx 36rpx rgba(77, 56, 31, .09);
+$archive-paper: #faf8f2;
+$archive-paper-deep: #efebe2;
+$archive-card: #ffffff;
+$archive-ink: #302f29;
+$archive-soft: #716c61;
+$archive-muted: #858c83;
+$archive-olive: #52634b;
+$archive-olive-soft: #e9ede3;
+$archive-tomato: #a3523d;
+$archive-tomato-soft: #f9ede6;
+$archive-line: #e6e0d5;
+$archive-line-soft: rgba(39, 43, 38, .1);
+$archive-shadow: 0 12rpx 34rpx rgba(39, 43, 38, .07);
 
 $ink: $archive-ink;
 $ink-soft: $archive-soft;
@@ -44,4 +44,4 @@ $fs-base: 32rpx;
 $fs-lg: 44rpx;
 $fs-xl: 50rpx;
 
-$radius: 8rpx;
+$radius: 16rpx;

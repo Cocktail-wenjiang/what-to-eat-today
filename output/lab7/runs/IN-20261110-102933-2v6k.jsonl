@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T02:29:33.578Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行"}
-{"ts":"2026-11-10T02:29:38.802Z","event":"model.turn","step":"parse","ms":5217,"usage":{"prompt_tokens":145,"completion_tokens":219,"total_tokens":364,"prompt_tokens_details":{"cached_tokens":128}},"text":"{\"ingredients\":[\"西红柿\",\"鸡蛋\",\"葱\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null}"}
-{"ts":"2026-11-10T02:29:38.811Z","event":"retrieve","ingredients":["西红柿","鸡蛋","葱"],"candCount":8,"top":["R-001:微波蒸蛋","R-078:冰镇糖拌西红柿","R-090:西红柿鸡蛋面"]}
-{"ts":"2026-11-10T02:30:53.375Z","event":"model.turn","step":"select","ms":74561,"usage":{"prompt_tokens":343,"completion_tokens":2364,"total_tokens":2707,"prompt_tokens_details":{"cached_tokens":320}},"text":"{\"dishes\":[{\"recipeId\":\"R-006\",\"reason\":\"西红柿鸡蛋都齐，经典热炒主菜\"},{\"recipeId\":\"R-001\",\"reason\":\"只用鸡蛋，5分钟快手副菜\"}]}"}
-{"ts":"2026-11-10T02:30:53.377Z","event":"verify","ok":true,"issues":[],"dishes":["R-006:番茄炒蛋","R-001:微波蒸蛋"]}
-{"ts":"2026-11-10T02:30:53.383Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":488,"ct":2583}

@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T03:09:45.653Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"冰箱里就剩调料了，盐、生抽、醋都还在"}
-{"ts":"2026-11-10T03:10:12.462Z","event":"model.turn","step":"parse","ms":26803,"usage":{"prompt_tokens":249,"completion_tokens":1215,"total_tokens":1464,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[\"盐\",\"生抽\",\"醋\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":true,\"question\":\"你手头有什么蔬菜、肉类或主食？\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
-{"ts":"2026-11-10T03:10:12.464Z","event":"guard.needsMore","question":"你手头有什么蔬菜、肉类或主食？"}
-{"ts":"2026-11-10T03:10:12.470Z","event":"run.end","status":"INSUFFICIENT_INFO","dishes":0,"modelCalls":1,"pt":249,"ct":1215}

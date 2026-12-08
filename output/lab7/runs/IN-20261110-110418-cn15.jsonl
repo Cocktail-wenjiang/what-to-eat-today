@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T03:04:18.739Z","event":"run.start","variant":"B1","input":"冰箱里就剩调料了，盐、生抽、醋都还在"}
-{"ts":"2026-11-10T03:05:19.110Z","event":"model.turn","step":"raw","ms":60368,"usage":{"prompt_tokens":113,"completion_tokens":2468,"total_tokens":2581},"text":"{\"dishes\":[{\"name\":\"酱油蒸蛋\",\"ingredients\":[\"鸡蛋\",\"生抽\",\"盐\",\"醋\",\"温水\"],\"minutes\":15,\"reason\":\"只需鸡蛋和基础调料，蒸出来滑嫩鲜香，冰箱空了也能快速补充蛋白质。\"},{\"name\":\"酸辣蛋花汤\",\"ingredients\":[\"鸡蛋\",\"生抽\",\"醋\",\"盐\",\"葱花\"],\"minutes\":10,\"reason\":\"一把调料冲个汤底，淋入蛋液就是酸辣开胃的快手汤，暖胃又顶饱。\"},{\"name\":\"酱油拌饭\",\"ingredients\":[\"米饭\",\"生抽\",\"醋\",\"盐\",\"芝麻油\"],\"minutes\":5,\"reason\":\"剩米饭加生抽、醋、盐一拌就是经典懒人饭，酸香开胃，五分钟上桌。\"}]}"}
-{"ts":"2026-11-10T03:05:19.111Z","event":"verify","inLib":0,"total":3}
-{"ts":"2026-11-10T03:05:19.117Z","event":"run.end","status":"HALLUCINATED","dishes":3,"modelCalls":1,"pt":113,"ct":2468}

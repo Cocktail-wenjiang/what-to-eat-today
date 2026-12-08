@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T04:12:33.089Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"冰箱里还有两个西红柿、三个鸡蛋和半根葱，晚上两个人吃，随便炒两个菜就行"}
-{"ts":"2026-11-10T04:12:40.047Z","event":"model.turn","step":"parse","ms":6956,"usage":{"prompt_tokens":257,"completion_tokens":206,"total_tokens":463},"text":"{\"ingredients\":[\"西红柿\",\"鸡蛋\",\"葱\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
-{"ts":"2026-11-10T04:12:40.055Z","event":"retrieve","ingredients":["番茄","鸡蛋","葱"],"candCount":8,"top":["R-001:微波蒸蛋","R-006:番茄炒蛋","R-311:番茄鸡蛋汤"]}
-{"ts":"2026-11-10T04:13:29.075Z","event":"model.turn","step":"select","ms":49019,"usage":{"prompt_tokens":437,"completion_tokens":1409,"total_tokens":1846},"text":"{\"dishes\":[{\"recipeId\":\"R-006\",\"cite\":\"C2\",\"reason\":\"用到番茄、鸡蛋，无缺，10分钟出餐\"},{\"recipeId\":\"R-001\",\"cite\":\"C1\",\"reason\":\"用到鸡蛋，无缺，5分钟快手菜\"}]}"}
-{"ts":"2026-11-10T04:13:29.076Z","event":"verify","ok":true,"issues":[],"dishes":["R-006:番茄炒蛋","R-001:微波蒸蛋"]}
-{"ts":"2026-11-10T04:13:29.083Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":694,"ct":1615}

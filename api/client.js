@@ -2,19 +2,37 @@
  * 统一接口客户端（uniCloud 双通道降级）
  *
  * ┌── 主通道 ── uniCloud 云函数 recommend     （云端计算 + 落库历史）
- * ├── 降级一层 ─ uniCloud 数据库直连 + 本地规则 （云函数不可用，但仍能读云库）
+ * ├── 降级一层 ─ 本地规则 + 云库写历史         （云函数不可用，但云库还能写）
  * └── 降级二层 ─ 本地内置菜谱 JSON + 本地规则   （完全断网也能演示）
+ *
+ * 注：降级一层的菜谱来源已改为**本地打包数据**（见 PREFER_LOCAL_RECIPES），
+ * 不再从云库拉取——那份数据与本地完全一致，拉取只是白烧 7 次云函数调用。
+ * 它保留云端交互的唯一理由是「把这次推荐落进历史」。
  *
  * 这样设计的原因：
  *  - 云函数是「控制层-业务层-数据层」的标准链路，且能记录历史，优先使用；
- *  - 直连数据库保证云函数未部署/额度用尽时页面依然可用；
+ *  - 直连数据库在云函数未部署时仍能读写云库；
  *  - 本地 JSON 保证断网时不出现白屏。
+ *
+ * ⚠️ 一个曾经写错、2026-10-24 被线上事故纠正的认知：
+ * 「云库直连能在额度用尽时兜底」是**不成立的**。阿里云版 `uniCloud.database()`
+ * 底层就是 `DCloud-clientDB` 这个云函数，额度耗尽时它同样返回
+ * `FC invoke failed, resource exhausted`——两者会一起挂。
+ * 所以真正的兜底只有本地种子那一层，云函数与云库直连必须视为**同一个故障域**。
+ * 也正因如此，下面所有云端入口统一接入了 `utils/cloudHealth.js` 的熔断。
  *
  * 另有独立支线：parseNaturalLanguage() 调用 aiParseRequest 云函数，
  * 把「一句话需求」或「一张照片」解析成表单字段。它只负责回填，不参与推荐降级链路，
  * 解析失败时原表单推荐仍然可用（详见 useRecommendation.parseWithAI / parseWithImage）。
  */
 import { recommendByRules, dedupeRecipes } from './ruleEngine.js'
+import { getCustomRecipes } from '../composables/useCustomRecipes.js'
+import {
+	isCloudHealthy,
+	noteSuccess,
+	noteFailure,
+	describeCloudState
+} from '../utils/cloudHealth.js'
 
 /** 云函数名 */
 const CLOUD_FUNCTION = 'recommend'
@@ -27,13 +45,53 @@ const TIMEOUT_MS = 8000
 /**
  * AI 解析超时（毫秒）。
  *
- * 不能用 TIMEOUT_MS：模型推理比普通云函数慢一个量级。2026-10-12 真机联调实测
- * 文本 3.5 ~ 7.1 s、识图 3.7 ~ 4.7 s——原来复用 8000 ms，首次调用（含冷启动）
- * 已逼近上限，会被误判为超时。这里放宽到 25 s，留足冷启动与网络抖动余量。
+ * 不能用 TIMEOUT_MS：模型推理比普通云函数慢一个量级。2026-10-24 换用
+ * MiniMax-M3.1-Flash 后实测：文本 2.7 ~ 5.2 s，识图 3.9 ~ 22 s（该模型强制输出
+ * 推理内容，延迟随推理长度与网关负载波动）。云端识图单次上限已提到 22 s，
+ * 这里给到 32 s，留足冷启动与网关长尾的余量。
+ *
+ * ⚠️ 这个值必须**大于**云函数 aiParseRequest 自身的超时（package.json 的
+ * cloudfunction-config.timeout = 28 s）。云函数按「内存 × 执行时长」计费，
+ * 若客户端先超时，用户那边已经看到失败，云端还在继续跑、继续计费——
+ * 那是纯浪费。改这里时务必同步检查云函数配置。
  */
-const AI_PARSE_TIMEOUT_MS = 25000
+const AI_PARSE_TIMEOUT_MS = 32000
 /** 是否启用「数据库直连」这层降级（云空间不可用时会被自动跳过） */
 const ENABLE_DB_DIRECT = true
+/**
+ * 菜谱池是否优先使用本地打包数据。
+ *
+ * **默认开启，这是本文件里省额度最直接的一处改动。**
+ *
+ * 菜谱是静态数据、随版本发布，云端那份只是同一批 510 条记录的副本。
+ * 走云库要付出 **1 次 count + 6 次分页 = 7 次 clientDB 调用**，
+ * 而每次 clientDB 调用都是一次独立的云函数 invoke（按 GBs 计费）；
+ * 本地 `static/data/recipes.json` 已有全量数据，读一次只要几毫秒。
+ * 换句话说：这 7 次调用换回来的数据与本地完全一致，属于纯浪费。
+ *
+ * 首页、菜谱库、我的页三处都会在冷启动时调 `ensureRecipePool()`，
+ * 所以这项浪费是**每个用户每次冷启动都付一遍**的。
+ *
+ * 保留云端路径的理由：将来若菜谱改为「云端热更新、不随版本发布」，
+ * 把这里改成 false 即可切回，调用方无需改动。
+ */
+const PREFER_LOCAL_RECIPES = true
+/**
+ * 历史读取超时（毫秒）。
+ *
+ * 不沿用 TIMEOUT_MS（8 s）：历史面板是次要信息，页面首屏就会拉一次。
+ * 集合未建或 schema 未上传时，8 s 的等待只会让「最近推荐」长时间空白，
+ * 且期间用户没有任何可感知的进度。3 s 足够覆盖正常网络抖动。
+ */
+const HISTORY_TIMEOUT_MS = 3000
+/**
+ * 历史通道失败后的冷却时长（毫秒）。
+ *
+ * 失败原因是**结构性**的（集合不存在 / schema 未上传 / 权限拒绝），
+ * 重试不会自愈，只会把同一条错误刷满控制台并反复阻塞首屏。
+ * 冷却期内直接返回空列表，不发起请求。
+ */
+const HISTORY_COOLDOWN_MS = 60 * 1000
 
 /** 自定义错误类型，便于上层区分「网络不可用」与「业务校验失败」 */
 export class ApiError extends Error {
@@ -68,6 +126,15 @@ export async function parseNaturalLanguage(text, options = {}) {
 	if (!cloudReady()) {
 		throw new ApiError('这会儿没解析出来，你可以直接在下面填条件', { type: 'network' })
 	}
+	// 云端已知不可用（额度耗尽 / 连续失败）时**不再发起请求**：
+	// AI 路径单次就要 3~5 GBs，是普通查询的一个量级之上，
+	// 明知会失败还去撞一次，等于白烧一次额度、白等一个超时。
+	if (!isCloudHealthy()) {
+		throw new ApiError('这会儿没解析出来，你可以直接在下面填条件', {
+			type: 'network',
+			detail: describeCloudState()
+		})
+	}
 	const data = { text: value }
 	// 仅在带图时才附加字段，避免纯文本请求白白撑大请求体
 	if (image) data.image = image
@@ -79,16 +146,43 @@ export async function parseNaturalLanguage(text, options = {}) {
 	if (options.current && typeof options.current === 'object') {
 		data.current = options.current
 	}
-	const res = await withTimeout(
-		uniCloud.callFunction({ name: AI_PARSE_FUNCTION, data }),
-		AI_PARSE_TIMEOUT_MS,
-		image ? '图片识别' : 'AI 解析'
-	)
+	let res
+	try {
+		res = await withTimeout(
+			uniCloud.callFunction({ name: AI_PARSE_FUNCTION, data }),
+			AI_PARSE_TIMEOUT_MS,
+			image ? '图片识别' : 'AI 解析'
+		)
+		noteSuccess()
+	} catch (error) {
+		// 统一交给熔断模块判定：配额耗尽进长冷却，超时/网络进短冷却
+		const kind = noteFailure(error, '[ai-parse]')
+		if (error instanceof ApiError) throw error
+		throw new ApiError(
+			kind === 'quota' ? '这会儿没解析出来，你可以直接在下面填条件' : '网络似乎不太顺畅，请稍后重试',
+			{
+				type: kind === 'quota' ? 'network' : 'timeout',
+				detail: `${error?.errMsg || error?.message || error}`
+			}
+		)
+	}
 	const payload = res?.result
 	if (!payload) {
 		throw new ApiError('这会儿没解析出来，你可以直接在下面填条件', { type: 'business' })
 	}
 	if (payload.error) throw new ApiError(payload.error, { type: 'business' })
+	/**
+	 * 关键词兜底是「静默降级」——用户看到的是正常回话，但那是本地正则匹配出来的，
+	 * 不是模型理解的。表现就是「AI 好像听不懂我说什么」。
+	 * 界面不该暴露这个差别，控制台必须说清楚，否则排查时会误以为是模型能力问题。
+	 */
+	if (payload.source === 'keyword-fallback' && payload.fallbackReason === 'model-unavailable') {
+		console.warn(
+			'[ai-parse] 已降级为关键词解析（模型未生效）：',
+			'云函数没读到密钥或模型调用失败。到 uniCloud 控制台 → 该空间 → aiParseRequest → 环境变量，',
+			'配置 DASHSCOPE_API_KEY（或 AI_API_KEY）/ AI_API_URL，或确认 config.local.js 已随函数上传'
+		)
+	}
 	return payload
 }
 
@@ -152,16 +246,45 @@ async function recommendViaCloud(request) {
 	if (!cloudReady()) {
 		throw new ApiError('推荐服务暂时不可用', { type: 'network', channel: 'uniCloud' })
 	}
-	const res = await withTimeout(
-		uniCloud.callFunction({ name: CLOUD_FUNCTION, data: request }),
-		TIMEOUT_MS,
-		'云函数调用'
-	)
+	if (!isCloudHealthy()) {
+		throw new ApiError('推荐服务暂时不可用', {
+			type: 'network',
+			channel: 'uniCloud',
+			detail: describeCloudState()
+		})
+	}
+	let res
+	try {
+		res = await withTimeout(
+			uniCloud.callFunction({ name: CLOUD_FUNCTION, data: request }),
+			TIMEOUT_MS,
+			'云函数调用'
+		)
+		noteSuccess()
+	} catch (error) {
+		noteFailure(error, '[recommend]')
+		throw error instanceof ApiError
+			? error
+			: new ApiError('推荐服务暂时不可用', {
+					type: 'network',
+					channel: 'uniCloud',
+					detail: String(error?.errMsg || error?.message || error)
+				})
+	}
 	const payload = res?.result
 	if (!payload) {
 		throw new ApiError('推荐服务暂时不可用', { type: 'business', channel: 'uniCloud' })
 	}
 	if (payload.error) {
+		// 云端菜谱库为空（新空间未导数据）属于**可降级**的结构性故障，
+		// 不能当业务错误抛给用户——本地有全量 510 条，直接换数据源即可。
+		if (payload.code === 'EMPTY_LIBRARY') {
+			throw new ApiError('云端菜谱库为空', {
+				type: 'network',
+				channel: 'uniCloud',
+				detail: 'EMPTY_LIBRARY：云端库无数据，改用本地菜谱'
+			})
+		}
 		// 参数校验失败属于业务错误，不应降级重试
 		const msg =
 			Array.isArray(payload.details) && payload.details.length
@@ -190,7 +313,19 @@ let cloudRecipeCache = null
 /** uniCloud 单次查询默认上限 100，菜谱量已超过，需分批取全量 */
 async function fetchCloudRecipes() {
 	if (cloudRecipeCache?.length) return cloudRecipeCache
+
+	// 本地优先：省掉 1 次 count + 6 次分页（共 7 次云函数 invoke），详见 PREFER_LOCAL_RECIPES
+	if (PREFER_LOCAL_RECIPES) {
+		const local = await loadLocalSeed()
+		if (local.length) {
+			cloudRecipeCache = local.map(mapRecipeRow)
+			return cloudRecipeCache
+		}
+		// 本地种子缺失（打包异常）时才回落到云库，保证功能不因此中断
+	}
+
 	if (!cloudReady()) throw new ApiError('菜谱库暂时不可用', { type: 'network' })
+	if (!isCloudHealthy()) throw new ApiError('菜谱库暂时不可用', { type: 'network', detail: describeCloudState() })
 
 	const db = uniCloud.database()
 	const coll = db.collection(COLLECTION_RECIPES)
@@ -282,6 +417,9 @@ async function recommendViaCloudDirect(request) {
 	// 尝试写回历史：失败不影响推荐结果展示
 	// 注意：这里是客户端 API，id 在 res.result.id（服务端才是 res.id）
 	let id = null
+	// 云端已知不可用时跳过写库——推荐结果已经由本地规则算出来了，
+	// 再发一次注定失败的写请求只会白烧一次 invoke
+	if (!isCloudHealthy()) return { id, recommendations: enriched, mode, channel: 'uniCloud-direct' }
 	try {
 		const addRes = await uniCloud
 			.database()
@@ -297,7 +435,10 @@ async function recommendViaCloudDirect(request) {
 			})
 		id = addRes?.result?.id ?? null
 	} catch (err) {
-		console.warn('[history] 直连写入失败，已忽略：', err?.detail || err?.message)
+		// 写入失败同样说明历史通道不可用，一并进入冷却期：
+		// 否则紧接着的 loadHistory() 会再失败一次，同一条错误在控制台出现两遍。
+		markHistoryUnavailable('[history] 直连写入失败，已忽略', err)
+		noteFailure(err, '[history-write]')
 	}
 
 	return { id, recommendations: enriched, mode, channel: 'uniCloud-direct' }
@@ -365,9 +506,25 @@ export async function requestRecommendation(request) {
 	})
 }
 
-/** 读取历史记录 —— 云函数已落库，这里直接读云库；失败返回空数组而非抛错 */
+// ---- 历史通道健康状态（模块级，跨调用共享） ----
+/** 冷却截止时间戳；为 0 表示通道正常 */
+let historyUnavailableUntil = 0
+/** 本轮故障是否已告警过（避免刷屏） */
+let historyWarned = false
+
+/**
+ * 读取历史记录 —— 云函数已落库，这里直接读云库；失败返回空数组而非抛错。
+ *
+ * 失败分两类，处理方式不同：
+ *  - **结构性失败**（集合不存在 / schema 未上传 / 权限拒绝）：重试无用，进冷却期；
+ *  - **瞬时失败**（超时 / 网络抖动）：同样进冷却期，但时长一致，避免频繁打扰。
+ * 冷却期内返回空列表，调用方无需感知差异——历史面板本来就允许为空。
+ */
 export async function requestHistory(limit = 10) {
 	if (!cloudReady()) return { list: [], channel: 'local' }
+	if (Date.now() < historyUnavailableUntil) return { list: [], channel: 'local' }
+	// 云端已知不可用（配额耗尽 / 连续失败）时直接返回空列表，不发请求
+	if (!isCloudHealthy()) return { list: [], channel: 'local' }
 	try {
 		const res = await withTimeout(
 			uniCloud
@@ -376,15 +533,31 @@ export async function requestHistory(limit = 10) {
 				.orderBy('created_at', 'desc')
 				.limit(limit)
 				.get(),
-			TIMEOUT_MS,
+			HISTORY_TIMEOUT_MS,
 			'历史读取'
 		)
 		const list = (res?.result?.data || []).map(normalizeHistoryRow)
+		// 恢复正常后清掉标记，下次故障仍会留下一条可查的告警
+		historyWarned = false
+		historyUnavailableUntil = 0
+		noteSuccess()
 		return { list, channel: 'uniCloud' }
 	} catch (err) {
-		console.warn('[history] 云库历史不可用：', err?.detail || err?.message)
+		markHistoryUnavailable('[history] 云库历史不可用', err)
+		noteFailure(err, '[history]')
 		return { list: [], channel: 'local' }
 	}
+}
+
+/**
+ * 历史通道失败：进入冷却期，且**同一轮故障只告警一次**。
+ * 重复刷同一条 warn 对排查没有增益，反而会盖掉真正有用的日志。
+ */
+function markHistoryUnavailable(label, err) {
+	historyUnavailableUntil = Date.now() + HISTORY_COOLDOWN_MS
+	if (historyWarned) return
+	historyWarned = true
+	console.warn(`${label}（${HISTORY_COOLDOWN_MS / 1000} 秒内不再重试）：`, err?.detail || err?.message)
 }
 
 /** 历史记录字段归一化 */
@@ -406,11 +579,12 @@ export function normalizeHistoryRow(row) {
  * 加载顺序：uniCloud 云库 → 本地种子。
  */
 export async function ensureRecipePool() {
+	const mergeCustom = (recipes) => [...getCustomRecipes(), ...(recipes || [])]
 	try {
-		return await fetchCloudRecipes()
+		return mergeCustom(await fetchCloudRecipes())
 	} catch (err) {
 		console.warn('[pool] 云库不可用，改用本地种子：', err?.detail || err?.message)
-		return await loadLocalSeed()
+		return mergeCustom(await loadLocalSeed())
 	}
 }
 

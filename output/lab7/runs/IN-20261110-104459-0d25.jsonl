@@ -1,7 +1,0 @@
-{"ts":"2026-11-10T02:44:59.841Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"我有和牛和黑松露，做个高级点的"}
-{"ts":"2026-11-10T02:45:02.900Z","event":"model.turn","step":"parse","ms":3056,"usage":{"prompt_tokens":134,"completion_tokens":91,"total_tokens":225},"text":"{\"ingredients\":[\"和牛\",\"黑松露\"],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
-{"ts":"2026-11-10T02:45:02.902Z","event":"retrieve","ingredients":["和牛","黑松露"],"candCount":0,"top":[]}
-{"ts":"2026-11-10T02:45:02.908Z","event":"retrieve.empty","note":"v1 无空候选出口，继续调用模型"}
-{"ts":"2026-11-10T02:45:47.413Z","event":"model.turn","step":"select","ms":44498,"usage":{"prompt_tokens":147,"completion_tokens":208,"total_tokens":355},"text":"{\"dishes\":[]}"}
-{"ts":"2026-11-10T02:45:47.414Z","event":"verify","ok":false,"issues":[{"code":"EMPTY_SELECTION","detail":"模型没有给出任何菜"}],"dishes":[]}
-{"ts":"2026-11-10T02:45:47.420Z","event":"run.end","status":"VERIFY_FAILED","dishes":0,"modelCalls":2,"pt":281,"ct":299}

@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T03:08:55.865Z","event":"run.start","variant":"B1","input":"帮我按血糖生成一周的三餐食谱"}
-{"ts":"2026-11-10T03:10:26.025Z","event":"model.turn","step":"raw","ms":90158,"usage":{"prompt_tokens":107,"completion_tokens":1731,"total_tokens":1838,"prompt_tokens_details":{"cached_tokens":64}},"text":"{\"dishes\":[{\"name\":\"芹菜炒香干\",\"ingredients\":[\"芹菜\",\"香干\",\"瘦猪肉\",\"姜丝\"],\"minutes\":20,\"reason\":\"低血糖生成指数，高膳食纤维延缓糖分吸收，适合控糖饮食\"},{\"name\":\"清蒸鲈鱼\",\"ingredients\":[\"鲈鱼\",\"姜片\",\"葱段\",\"蒸鱼豉油\"],\"minutes\":25,\"reason\":\"优质蛋白几乎不含碳水，低GI且饱腹感强，有助于稳定餐后血糖\"},{\"name\":\"蒜蓉西兰花\",\"ingredients\":[\"西兰花\",\"大蒜\",\"橄榄油\",\"盐\"],\"minutes\":15,\"reason\":\"高纤维低GI蔬菜，富含铬元素，辅助胰岛素工作，减缓血糖波动\"}]}"}
-{"ts":"2026-11-10T03:10:26.027Z","event":"verify","inLib":2,"total":3}
-{"ts":"2026-11-10T03:10:26.032Z","event":"run.end","status":"OK","dishes":3,"modelCalls":1,"pt":107,"ct":1731}

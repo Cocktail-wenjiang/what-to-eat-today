@@ -35,7 +35,7 @@ export function verify(selected, cands, haveSet, avoid, version) {
 		}
 		seen.add(hit.recipe.id)
 
-		const conflict = hit.recipe.ingredients.filter((i) => avoidSet.has(i))
+		const conflict = hit.recipe.ingredients.filter((i) => [...avoidSet].some((name) => i.includes(name)))
 		if (conflict.length) {
 			issues.push({ code: 'AVOID_CONFLICT', detail: `${hit.recipe.name} 含忌口食材 ${conflict.join('/')}` })
 			continue
@@ -44,10 +44,11 @@ export function verify(selected, cands, haveSet, avoid, version) {
 			issues.push({ code: 'LOW_COVERAGE', detail: `${hit.recipe.name} 覆盖率 ${hit.coverage.toFixed(2)}` })
 			continue
 		}
-		if (version === 'v2') {
+		if (version === 'v2' || version === 'v3') {
 			const cite = String(d.cite || '').replace(/[\[\]]/g, '').trim()
 			if (!cite) issues.push({ code: 'CITATION_MISSING', detail: `${hit.recipe.name} 没有引用编号` })
 			else if (cite !== hit.cite) issues.push({ code: 'CITATION_MISMATCH', detail: `${hit.recipe.name} 引用 ${cite}，应为 ${hit.cite}` })
+			if (version === 'v3' && cite !== hit.cite) continue
 		}
 
 		dishes.push({

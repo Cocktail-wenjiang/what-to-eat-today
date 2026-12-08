@@ -1,3 +1,0 @@
-{"ts":"2026-11-10T02:32:39.939Z","event":"run.start","variant":"B0","input":"冰箱里就剩调料了，盐、生抽、醋都还在"}
-{"ts":"2026-11-10T02:32:39.942Z","event":"retrieve","ingredients":["生抽"],"candCount":0}
-{"ts":"2026-11-10T02:32:39.948Z","event":"run.end","status":"NO_MATCH","dishes":0,"modelCalls":0,"pt":0,"ct":0}

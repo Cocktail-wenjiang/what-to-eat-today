@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T02:37:38.685Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"有五花肉和半棵白菜，想做点下饭的"}
-{"ts":"2026-11-10T02:38:48.097Z","event":"model.turn","step":"parse","ms":69409,"usage":{"prompt_tokens":136,"completion_tokens":150,"total_tokens":286},"text":"{\"ingredients\":[\"五花肉\",\"白菜\"],\"servings\":null,\"avoid\":[],\"maxMinutes\":null}"}
-{"ts":"2026-11-10T02:38:48.099Z","event":"retrieve","ingredients":["五花肉","白菜"],"candCount":8,"top":["R-055:家常红烧肉","R-167:醋溜白菜","R-101:干锅花菜"]}
-{"ts":"2026-11-10T02:41:14.935Z","event":"model.turn","step":"select","ms":146831,"usage":{"prompt_tokens":448,"completion_tokens":318,"total_tokens":766,"completion_tokens_details":{"reasoning_tokens":262},"prompt_tokens_details":{"cached_tokens":0,"audio_tokens":0}},"text":"{\"dishes\":[{\"recipeId\":\"R-055\",\"reason\":\"五花肉做红烧肉，肥而不腻，下饭首选\"},{\"recipeId\":\"R-167\",\"reason\":\"白菜醋溜开胃解腻，与红烧肉搭配正好\"}]}"}
-{"ts":"2026-11-10T02:41:14.938Z","event":"verify","ok":true,"issues":[],"dishes":["R-055:家常红烧肉","R-167:醋溜白菜"]}
-{"ts":"2026-11-10T02:41:14.943Z","event":"run.end","status":"OK","dishes":2,"modelCalls":2,"pt":584,"ct":468}

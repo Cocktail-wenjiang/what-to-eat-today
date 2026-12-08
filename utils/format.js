@@ -31,11 +31,6 @@ export function formatTime(input) {
 	return `${mo}-${dd} ${hh}:${mm}`
 }
 
-/** 0 -> 01, 9 -> 09，用于卡片序号 */
-export function padIndex(n) {
-	return String(n + 1).padStart(2, '0')
-}
-
 /**
  * 推荐结果的匹配口径 -> 面向用户的说明。
  *

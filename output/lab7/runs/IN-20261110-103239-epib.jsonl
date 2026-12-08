@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T02:32:39.902Z","event":"run.start","variant":"B0","input":"还剩点虾仁和一棵西兰花，最近在减脂"}
-{"ts":"2026-11-10T02:32:39.904Z","event":"retrieve","ingredients":["西兰花","虾仁"],"candCount":8}
-{"ts":"2026-11-10T02:32:39.909Z","event":"select.rule","dishes":["R-007:蒜蓉西兰花","R-281:虾仁西兰花","R-010:虾仁滑蛋"]}
-{"ts":"2026-11-10T02:32:39.913Z","event":"run.end","status":"OK","dishes":3,"modelCalls":0,"pt":0,"ct":0}

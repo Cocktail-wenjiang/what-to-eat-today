@@ -1,0 +1,10 @@
+{
+  "name": "visionRecipe",
+  "version": "1.0.0",
+  "description": "拍照识材：只认食材，联网找做法，按固定格式返回",
+  "main": "index.js",
+  "cloudfunction-config": {
+    "memorySize": 128,
+    "timeout": 60
+  }
+}

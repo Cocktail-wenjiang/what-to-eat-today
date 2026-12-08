@@ -23,8 +23,8 @@ fs.writeFileSync(path.join(dest, 'package.json'), JSON.stringify({
 // 本地私有配置单独保管，构建不会复制任何现有密钥。
 fs.writeFileSync(path.join(dest, 'config.example.js'), `module.exports = {
 	apiKey: '', // 在 config.local.js 填写，或设置服务端 AI_API_KEY
-	baseUrl: '', // OpenAI 兼容接口，以 /v1 结尾
-	model: 'sensenova-6.8-flash'
+	baseUrl: 'https://api.hcnsec.cn/v1',
+	model: 'MiniMax-M3.1-Flash'
 }
 `)
 console.log('mealPlan 云函数已生成，复用项目中的选菜链路与510条菜谱。')

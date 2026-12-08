@@ -1,110 +1,16 @@
 <template>
-	<view class="qa-shell">
-		<!-- ===== 顶部品牌栏（与全站一致） =====
-		     pages.json 设了 navigationStyle: custom，页面会顶到屏幕最上方，
-		     竖向由 var(--status-bar-height) 兜住；左侧给一个返回键，右侧沿用品牌注脚。 -->
-		<view class="qa-topbar">
-			<view class="qa-back" @tap="goBack">
-				<text class="qa-back-arrow">‹</text>
-			</view>
-			<view class="brand">
-				<view class="brand-mark"><text>食</text></view>
-				<view class="brand-text">
-					<text class="brand-name">今天吃什么</text>
-					<text class="brand-sub">家常菜谱 · 边注</text>
-				</view>
-			</view>
-			<view class="topbar-note"><text>FRESH IDEAS, DAILY</text><text class="note-dot">●</text></view>
-		</view>
-
-		<!-- ===== 标题行 ===== -->
-		<view class="qa-head">
-			<view class="qa-head-text">
-				<text class="qa-kicker">ASK</text>
-				<text class="qa-title">问一问</text>
-			</view>
-			<view v-if="messages.length" class="qa-clear" @tap="clearChat">
-				<text>清空</text>
-			</view>
-		</view>
-
-		<!-- ===== 对话流 ===== -->
-		<scroll-view
-			class="qa-stream"
-			scroll-y
-			:scroll-top="scrollTop"
-			:scroll-with-animation="true"
-			:show-scrollbar="false"
-		>
-			<!-- 空态：引导语 + 3 个可点的示例问题 -->
-			<view v-if="!messages.length" class="qa-empty">
-				<text class="qa-empty-title">关于这顿饭，随便问点什么</text>
-				<text class="qa-empty-hint">可以问做法、火候和食材搭配；手头有什么，也可以直接告诉我。</text>
-				<view class="qa-samples">
-					<view
-						v-for="sample in SAMPLES"
-						:key="sample"
-						class="qa-sample"
-						@tap="useSample(sample)"
-					>
-						<text class="qa-sample-mark">✳</text>
-						<text class="qa-sample-text">{{ sample }}</text>
-					</view>
-				</view>
-			</view>
-
-			<!-- 气泡：用户靠右（番茄红），助手靠左（纸白） -->
-			<view
-				v-for="item in messages"
-				:key="item.id"
-				class="qa-row"
-				:class="item.role === 'user' ? 'qa-row-user' : 'qa-row-ai'"
-			>
-				<view
-					class="qa-bubble"
-					:class="[
-						item.role === 'user' ? 'qa-bubble-user' : 'qa-bubble-ai',
-						item.error ? 'qa-bubble-error' : ''
-					]"
-				>
-					<view v-if="item.pending" class="qa-typing">
-						<text class="qa-typing-text">正在查找…</text>
-						<view class="qa-dot" />
-						<view class="qa-dot" />
-						<view class="qa-dot" />
-					</view>
-					<text v-else class="qa-bubble-text">{{ item.text }}</text>
-					<view v-if="!item.pending && item.titles && item.titles.length" class="qa-refs">
-						<text class="qa-refs-text">依据：{{ formatRefs(item.titles) }}</text>
-					</view>
-				</view>
-			</view>
-
-			<view class="qa-stream-end" />
-		</scroll-view>
-
-		<!-- ===== 输入条 ===== -->
-		<view class="qa-composer">
-			<view class="qa-composer-field">
-				<input
-					class="qa-composer-input"
-					type="text"
-					v-model="draft"
-					:disabled="asking"
-					placeholder="例如：番茄炒蛋怎么做才不出水？"
-					placeholder-style="color: rgba(183,192,227,.45)"
-					:maxlength="MAX_LEN"
-					confirm-type="send"
-					@confirm="sendText"
-				/>
-			</view>
-			<view class="qa-send" :class="{ disabled: !canSend }" @tap="sendText">
-				<text class="qa-send-arrow">↑</text>
-			</view>
-		</view>
-	</view>
+ <view class="qa-shell">
+  <view class="qa-topbar"><view class="qa-brand"><view class="qa-brand-icon"><image src="/static/icons/message-circle-more.svg" mode="aspectFit" /></view><view><text class="brand-name">厨房小助手</text><text class="brand-sub">关于吃饭的事，慢慢聊。</text></view></view><button role="button" tabindex="0" v-if="messages.length" class="qa-clear" :disabled="asking" @tap="clearChat"><image src="/static/icons/plus.svg" mode="aspectFit" /><text>新对话</text></button><view v-else class="qa-head-note"><view /><text>随时问我</text></view></view>
+  <scroll-view class="qa-stream" scroll-y :scroll-top="scrollTop" :scroll-with-animation="true" :show-scrollbar="false">
+   <view v-if="!messages.length" class="qa-empty"><view class="qa-welcome-symbol"><image src="/static/icons/sparkles-selected.svg" mode="aspectFit" /></view><text class="qa-empty-title">厨房里的事，<text class="qa-title-second">一起想办法。</text></text><text class="qa-empty-hint">火候总是拿不准？食材不知道怎么搭？
+做饭时的小疑问，在这里找到答案。</text><view class="qa-samples"><button role="button" tabindex="0" v-for="(sample,index) in SAMPLES" :key="sample" class="qa-sample" @tap="useSample(sample)"><image class="qa-sample-mark" :src="index === 1 ? '/static/icons/heart.svg' : '/static/icons/book-open-muted.svg'" mode="aspectFit" /><text class="qa-sample-text">{{ sample }}</text><image class="qa-sample-arrow" src="/static/icons/chevron-right.svg" mode="aspectFit" /></button></view><text class="qa-empty-note">回答会结合菜谱资料，附上可查阅的依据。</text></view>
+   <view v-for="item in messages" :key="item.id" class="qa-row" :class="item.role === 'user' ? 'qa-row-user' : 'qa-row-ai'"><view v-if="item.role !== 'user'" class="qa-message-avatar"><image src="/static/icons/sparkles-selected.svg" mode="aspectFit" /></view><view class="qa-bubble" :class="[item.role === 'user' ? 'qa-bubble-user' : 'qa-bubble-ai', item.error ? 'qa-bubble-error' : '']"><view v-if="item.pending" class="qa-typing"><text class="qa-typing-text">正在翻看菜谱</text><view class="qa-dot" /><view class="qa-dot" /><view class="qa-dot" /></view><text v-else class="qa-bubble-text">{{ item.text }}</text><view v-if="!item.pending && item.titles && item.titles.length" class="qa-refs"><image src="/static/icons/book-open-muted.svg" mode="aspectFit" /><text class="qa-refs-text">参考 {{ formatRefs(item.titles) }}</text></view></view></view>
+   <view class="qa-stream-end" />
+  </scroll-view>
+  <view class="qa-compose-area"><view class="qa-composer"><view class="qa-composer-field"><input v-model="draft" class="qa-composer-input" :disabled="asking" aria-label="输入做饭问题" placeholder="今天，有什么想问的？" placeholder-style="color: #716c61" :maxlength="MAX_LEN" confirm-type="send" @confirm="sendText" /></view><button role="button" tabindex="0" class="qa-send" :disabled="!canSend" aria-label="发送问题" @tap="sendText"><image src="/static/icons/arrow-up-light.svg" mode="aspectFit" /></button></view><text class="qa-compose-note">从一道家常菜开始，把日子过得有滋有味。</text></view>
+  <BottomTabbar active="qa" />
+ </view>
 </template>
-
 <script setup>
 /**
  * 知识问答页
@@ -121,11 +27,37 @@
  *   - 请求加本地超时：云端迟迟不回时用户不会一直卡在「正在查找…」。
  */
 import { ref, computed, watch, nextTick } from 'vue'
+import BottomTabbar from '../../components/BottomTabbar.vue'
+import { isCloudHealthy, isQuotaExhausted, noteSuccess, noteFailure, describeCloudState, cloudTargetLine } from '../../utils/cloudHealth.js'
+import { findLocalAnswer } from '../../utils/localAnswer.js'
 
 /** 输入长度上限，与云函数的 maxQuestion 保持一致 */
 const MAX_LEN = 200
-/** 本地超时：超过这个时间就当作失败，让界面给出可重试的提示 */
-const TIMEOUT = 20000
+/**
+ * 本地超时：超过这个时间就当作失败，让界面给出可重试的提示。
+ * 必须**大于** ragQuery 云函数的超时（package.json 的 cloudfunction-config.timeout = 30 s），
+ * 让云端先自己收尾——云函数按「内存 × 执行时长」计费，客户端提前放弃不会停止计费。
+ *
+ * 2026-10-24 从 28 s 放宽到 34 s：放宽取材后「库外问题」也要能答，而库外回答
+ * 没有资料可依，模型推理更长（实测最慢 16.0 s，1008 个 token 里 839 个是推理）。
+ * 云端单次请求上限已提到 22 s、函数超时提到 30 s，客户端必须同步留出余量。
+ */
+const TIMEOUT = 34000
+
+/**
+ * 云端失败码 → 给**控制台**看的下一步动作。
+ *
+ * 界面上仍然只显示一句人话（项目约定：不暴露链路名、配额、原始报错），
+ * 但排查时「not-configured」和「model-unavailable」如果都只打一行枚举，
+ * 看日志的人还得去翻云函数源码才知道该动哪里。这里直接把动作写出来。
+ */
+const QA_ERROR_HINT = {
+	'not-configured':
+		'云函数没读到模型密钥。到 uniCloud 控制台 → 该空间 → ragQuery → 环境变量，配置 DASHSCOPE_API_KEY（或 AI_API_KEY），或确认 config.local.js 已随函数上传',
+	'model-unavailable':
+		'密钥读到了，但模型调用失败。检查 AI_API_URL 网关地址是否可达、密钥是否有效、网关余额/额度，再看云函数日志里的 [ragQuery] 生成失败',
+	'empty-question': '问题为空，未发起调用'
+}
 
 /** 示例问题：覆盖做法、火候、现有食材三类常见问法，点一下即发出 */
 const SAMPLES = [
@@ -197,6 +129,37 @@ function buildHistory() {
 		.slice(-6)
 }
 
+/**
+ * 云端不可用时的本地兜底回答。
+ *
+ * 只覆盖「问的正好是菜谱库里已有的菜」这一类——这类问题本来就不需要模型，
+ * 菜谱原文就在 `static/data/recipes.json` 里，断网也能读。
+ * 命中就上屏并返回 true；没命中返回 false，由调用方给失败提示。
+ *
+ * 措辞上刻意说明「先把做法给你」，不假装是模型现场组织的回答。
+ */
+async function replyFromLocal(text, pending) {
+	let local = null
+	try {
+		local = await findLocalAnswer(text)
+	} catch (error) {
+		return false
+	}
+	if (!local) return false
+
+	const index = messages.value.indexOf(pending)
+	if (index === -1) return false
+	messages.value[index] = {
+		id: pending.id,
+		role: 'assistant',
+		text: `这会儿 AI 有点忙，先把《${local.title}》的做法给你：${local.text}`,
+		titles: [local.title],
+		error: false,
+		pending: false
+	}
+	return true
+}
+
 async function ask(question) {
 	const text = String(question || '').trim()
 	if (!text || asking.value) return
@@ -214,10 +177,41 @@ async function ask(question) {
 		if (typeof uniCloud === 'undefined' || !uniCloud || typeof uniCloud.callFunction !== 'function') {
 			throw new Error('unavailable')
 		}
+		/**
+		 * 云端已知不可用（额度耗尽 / 连续失败）时**不发请求**，直接给可重试的提示。
+		 *
+		 * 为什么在问答页尤其重要：一次问答要等 5~18 s，按 128 MB 规格折合
+		 * 0.6~2.3 GBs。明知配额已耗尽还去撞一次，用户白等一个超时、
+		 * 额度白烧一次、控制台白刷一条错误，三头不讨好。
+		 */
+		if (!isCloudHealthy()) {
+			// 熔断期间照样能答「菜谱库里已有的菜」：本地数据不依赖云端，
+			// 这类问题本来就不需要模型参与。
+			if (await replyFromLocal(text, pending)) {
+				console.info('[qa] 云端熔断中，已用本地菜谱作答：', describeCloudState())
+				return
+			}
+			const index = messages.value.indexOf(pending)
+			if (index !== -1) {
+				messages.value[index] = {
+					id: pending.id,
+					role: 'assistant',
+					text: isQuotaExhausted()
+						? '这会儿问答有点忙不过来，过一会儿再问我哈～'
+						: '哎，这会儿没查出来，稍等一下再问我？',
+					titles: [],
+					error: true,
+					pending: false
+				}
+			}
+			console.warn('[qa] 云端熔断中，未发起请求：', describeCloudState())
+			return
+		}
 		const res = await withTimeout(
 			uniCloud.callFunction({ name: 'ragQuery', data: { question: text, history: context } }),
 			TIMEOUT
 		)
+		noteSuccess()
 		// 服务端结果取 res.result；错误时只有稳定的 error 枚举，没有原始报错
 		const result = res && res.result
 		const index = messages.value.indexOf(pending)
@@ -232,7 +226,13 @@ async function ask(question) {
 			}
 		} else {
 			// 诊断走控制台，界面只给人话：ok:false 时服务端只回稳定枚举（not-configured / model-unavailable）
-			console.warn('[qa] 云端未返回可用答案', (result && result.error) || 'unknown', result || '')
+			const code = (result && result.error) || 'unknown'
+			console.warn(
+				'[qa] 云端未返回可用答案：',
+				code,
+				QA_ERROR_HINT[code] ? '→ ' + QA_ERROR_HINT[code] : '',
+				result || ''
+			)
 			messages.value[index] = {
 				id: pending.id,
 				role: 'assistant',
@@ -243,13 +243,19 @@ async function ask(question) {
 			}
 		}
 	} catch (error) {
-		console.warn('[qa] 调用失败', (error && (error.errMsg || error.message)) || error)
+		// 交给熔断模块判定：配额耗尽进长冷却，超时/网络进短冷却
+		const kind = noteFailure(error, '[qa]')
+		// 带上运行时云空间：`resource exhausted` 这类错误必须能一眼看出
+		// 是「哪个空间」在报，否则换空间后无法判断请求有没有真的换过去。
+		console.warn('[qa] 调用失败', (error && (error.errMsg || error.message)) || error, '｜', cloudTargetLine())
+		// 云端挂了不代表答不了：用户问的若是库里已有的菜，本地就能给出做法
+		if (await replyFromLocal(text, pending)) return
 		const index = messages.value.indexOf(pending)
 		if (index !== -1) {
 			messages.value[index] = {
 				id: pending.id,
 				role: 'assistant',
-				text: '哎，这会儿没查出来，稍等一下再问我？',
+				text: kind === 'quota' ? '这会儿问答有点忙不过来，过一会儿再问我哈～' : '哎，这会儿没查出来，稍等一下再问我？',
 				titles: [],
 				error: true,
 				pending: false
@@ -286,142 +292,61 @@ function goBack() {
 	})
 }
 </script>
-
 <style scoped>
-.qa-shell { display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; color: #262820; background: #f6f1e7; }
-
-/* ===== 品牌栏 ===== */
-.qa-topbar { display: flex; align-items: center; padding: 24rpx 30rpx 20rpx; }
-/* pages.json 设了 navigationStyle: custom，小程序/App 端页面会顶到屏幕最上方，
-   这里把品牌栏推到状态栏之下；H5 没有状态栏（该变量为 0），沿用上面的 padding 即可。 */
-/* #ifndef H5 */
-.qa-topbar { padding-top: calc(var(--status-bar-height) + 24rpx); }
-/* #endif */
-.qa-back { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; min-width: 44px; min-height: 44px; margin-right: 6rpx; flex-shrink: 0; }
-.qa-back-arrow { color: #292d25; font-family: Georgia, serif; font-size: 46rpx; line-height: 1; }
-.brand { display: flex; align-items: center; flex: 1; min-width: 0; }
-.brand-mark { width: 68rpx; height: 68rpx; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; border-radius: 50%; background: #d94b36; color: #fff8ed; font-family: Georgia, serif; font-size: 34rpx; font-weight: 700; }
-.brand-text { min-width: 0; }
-.brand-name { display: block; color: #262820; font-family: Georgia, serif; font-size: 29rpx; font-weight: 700; }
-.brand-sub { display: block; margin-top: 5rpx; color: #767466; font-size: 21rpx; }
-.topbar-note { display: flex; align-items: center; gap: 12rpx; flex-shrink: 0; color: #767466; font-family: Georgia, serif; font-size: 17rpx; letter-spacing: .08em; }
-.note-dot { color: #87934b; font-size: 15rpx; }
-
-/* ===== 标题行 ===== */
-.qa-head { display: flex; align-items: flex-end; justify-content: space-between; padding: 6rpx 30rpx 18rpx; border-bottom: 1px solid #e7e0d1; }
-.qa-kicker { display: block; color: #d94b36; font-family: Georgia, serif; font-size: 19rpx; font-weight: 700; letter-spacing: .14em; }
-.qa-title { display: block; margin-top: 8rpx; color: #292d25; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; font-size: 38rpx; font-weight: 700; }
-.qa-clear { display: flex; align-items: center; justify-content: flex-end; min-height: 88rpx; min-width: 44px; padding: 0 4rpx 0 20rpx; color: #b8422e; font-size: 23rpx; }
-
-/* ===== 对话流 ===== */
-.qa-stream { flex: 1; min-height: 0; padding: 22rpx 30rpx 8rpx; box-sizing: border-box; }
-.qa-stream-end { height: 12rpx; }
-
-/* 空态 */
-.qa-empty { padding: 34rpx 0 12rpx; }
-.qa-empty-title { display: block; color: #292d25; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; font-size: 34rpx; font-weight: 700; line-height: 1.4; }
-.qa-empty-hint { display: block; margin-top: 16rpx; color: #767466; font-size: 24rpx; line-height: 1.75; }
-.qa-samples { display: flex; flex-direction: column; margin-top: 30rpx; }
-.qa-sample { display: flex; align-items: center; min-height: 88rpx; min-width: 44px; margin-bottom: 16rpx; padding: 16rpx 22rpx; box-sizing: border-box; border: 1px solid #d9d3c0; border-radius: 6rpx; background: #fffdf8; }
-.qa-sample-mark { flex-shrink: 0; margin-right: 16rpx; color: #87934b; font-size: 24rpx; }
-.qa-sample-text { flex: 1; min-width: 0; color: #55564c; font-size: 25rpx; line-height: 1.5; }
-.qa-sample:active { background: #f4efe2; }
-
-/* 气泡 */
-.qa-row { display: flex; margin-top: 20rpx; }
-.qa-row:first-child { margin-top: 0; }
+.qa-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; padding-bottom: calc(74px + env(safe-area-inset-bottom)); color: var(--archive-ink); background: var(--archive-paper); }
+.qa-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; width: 100%; max-width: 780px; margin: 0 auto; padding: calc(var(--status-bar-height, 0px) + 20px) 20px 17px; border-bottom: 1px solid var(--archive-line); }
+.qa-brand { display: flex; align-items: center; gap: 10px; }
+.qa-brand-icon { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: var(--archive-olive-soft); }
+.qa-brand-icon image, .qa-brand-icon uni-image { width: 21px; height: 21px; }
+.brand-name { display: block; font-size: 17px; font-weight: 650; }
+.brand-sub { display: block; margin-top: 4px; color: var(--archive-soft); font-size: 10px; }
+.qa-head-note { display: flex; align-items: center; gap: 5px; color: var(--archive-soft); font-size: 10px; }
+.qa-head-note > view, .qa-head-note > uni-view { width: 5px; height: 5px; border-radius: 50%; background: var(--archive-olive); }
+.qa-clear { display: flex; align-items: center; gap: 5px; min-height: 44px; margin: 0; padding: 8px 0 8px 8px; color: var(--archive-soft); background: transparent; font-size: 11px; }
+.qa-clear image, .qa-clear uni-image { width: 15px; height: 15px; }
+.qa-stream { flex: 1; height: 0; min-height: 0; width: 100%; max-width: 780px; margin: 0 auto; padding: 0 20px; }
+.qa-empty { padding: 38px 0 20px; }
+.qa-welcome-symbol { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: 21px; border-radius: 15px; background: #ece8dc; }
+.qa-welcome-symbol image, .qa-welcome-symbol uni-image { width: 27px; height: 27px; }
+.qa-empty-title { display: block; color: var(--archive-ink); font-family: 'Songti SC','SimSun',serif; font-size: 31px; font-weight: 700; line-height: 1.55; }
+.qa-title-second { display: block; color: var(--archive-tomato); }
+.qa-empty-hint { display: block; margin-top: 13px; color: var(--archive-soft); font-size: 12px; line-height: 1.9; white-space: pre-line; }
+.qa-samples { display: flex; flex-direction: column; gap: 0; margin-top: 26px; border-top: 1px solid var(--archive-line); }
+.qa-sample { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; margin: 0; padding: 12px 0; border-bottom: 1px solid var(--archive-line); border-radius: 0; background: transparent; text-align: left; }
+.qa-sample-mark { width: 17px; height: 17px; flex-shrink: 0; }
+.qa-sample-text { flex: 1; color: var(--archive-ink); font-size: 12px; line-height: 1.7; }
+.qa-sample-arrow { width: 15px; height: 15px; }
+.qa-empty-note { display: block; margin-top: 18px; color: var(--archive-soft); font-size: 10px; }
+.qa-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 23px; }
 .qa-row-user { justify-content: flex-end; }
-.qa-row-ai { justify-content: flex-start; }
-.qa-bubble { max-width: 82%; box-sizing: border-box; padding: 18rpx 22rpx; border-radius: 6rpx; }
-.qa-bubble-ai { border: 1px solid #e4dfcf; background: #fffdf8; }
-.qa-bubble-user { border: 1px solid #c9432f; background: #d94b36; }
-/* 失败的回话弱化成纸红，避免对话里出现「报错墙」 */
-.qa-bubble-error { border-color: #e2c3b4; background: #fff1e9; }
-.qa-bubble-text { color: #292d25; font-size: 25rpx; line-height: 1.72; overflow-wrap: anywhere; }
-.qa-bubble-user .qa-bubble-text { color: #fff9ee; }
-.qa-bubble-error .qa-bubble-text { color: #b8422e; }
-
-/* 来源引用：只给资料标题，字号更小、颜色更淡，像脚注 */
-.qa-refs { margin-top: 14rpx; padding-top: 12rpx; border-top: 1px dashed #ddd6c6; }
-.qa-refs-text { color: #8a8674; font-size: 21rpx; line-height: 1.6; overflow-wrap: anywhere; }
-
-/* 「正在查找…」 */
-.qa-typing { display: flex; align-items: center; gap: 8rpx; }
-.qa-typing-text { margin-right: 4rpx; color: #767466; font-size: 24rpx; }
-.qa-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: #b9b5a4; animation: qa-dot-pulse 1.1s ease-in-out infinite; }
-.qa-dot:nth-child(3) { animation-delay: .16s; }
-.qa-dot:nth-child(4) { animation-delay: .32s; }
-@keyframes qa-dot-pulse { 0%, 70%, 100% { opacity: .32; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-4rpx); } }
-
-/* ===== 输入条 =====
-   贴底 + 安全区内边距：全面屏底部横条不会压住输入框。 */
-.qa-composer { display: flex; align-items: center; gap: 14rpx; padding: 18rpx 30rpx calc(20rpx + env(safe-area-inset-bottom)); border-top: 1px solid #eae4d6; background: #fffcf5; }
-.qa-composer-field { flex: 1; min-width: 0; display: flex; align-items: center; border: 1px solid #d9d3c7; border-radius: 6rpx; background: #fffdf8; }
-.qa-composer-input { flex: 1; min-width: 0; height: 88rpx; min-height: 44px; padding: 0 22rpx; color: #292d25; font-size: 25rpx; }
-/* 圆形发送键：整屏唯一的实心圆，视线自然落在「发出去」这个动作上 */
-.qa-send { display: flex; align-items: center; justify-content: center; width: 88rpx; height: 88rpx; min-width: 44px; min-height: 44px; flex-shrink: 0; border-radius: 50%; background: #d94b36; }
-.qa-send-arrow { color: #fff9ee; font-size: 36rpx; font-weight: 700; line-height: 1; }
-.qa-back, .qa-clear, .qa-sample, .qa-send { min-height: 44px; }
-.disabled { opacity: .45; }
-.qa-clear:active, .qa-back:active { opacity: .7; }
-
-@media (min-width: 700px) {
-	.qa-topbar, .qa-head, .qa-stream, .qa-composer { max-width: 1000px; width: 100%; margin-left: auto; margin-right: auto; }
-}
-@media (prefers-reduced-motion: reduce) {
-	.qa-dot { animation: none; opacity: .6; }
-}
-</style>
-
-<style scoped>
-.qa-shell { color: var(--apple-ink); background: var(--apple-bg); }
-.qa-topbar { position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--apple-line-soft); background: rgba(245,245,247,.84); backdrop-filter: blur(24px); }
-.qa-back-arrow, .brand-name, .qa-title { color: var(--apple-ink); }
-.brand-mark { background: var(--apple-ink); color: #fff; box-shadow: none; }
-.brand-sub, .topbar-note, .qa-empty-hint { color: var(--apple-muted); }
-.note-dot, .qa-kicker { color: var(--apple-blue); }
-.qa-head { border-bottom-color: var(--apple-line-soft); }
-.qa-clear { color: var(--apple-blue); }
-.qa-sample { border-color: var(--apple-line); border-radius: 18rpx; background: var(--apple-surface); box-shadow: 0 8rpx 22rpx rgba(0,0,0,.04); }
-.qa-sample-mark { color: var(--apple-blue); }
-.qa-sample-text { color: var(--apple-ink); }
-.qa-sample:active { background: var(--apple-blue-soft); }
-.qa-bubble-ai { border-color: var(--apple-line-soft); border-radius: 8rpx 20rpx 20rpx 20rpx; background: #f2f2f7; }
-.qa-bubble-user { border-color: var(--apple-blue); border-radius: 20rpx 8rpx 20rpx 20rpx; background: var(--apple-blue); }
-.qa-bubble-error { border-color: #f3c0c9; background: #fff2f4; }
-.qa-bubble-text { color: var(--apple-ink); }
-.qa-bubble-user .qa-bubble-text { color: #fff; }
-.qa-bubble-error .qa-bubble-text { color: var(--apple-red); }
-.qa-refs { border-top-color: var(--apple-line); }
-.qa-refs-text, .qa-typing-text { color: var(--apple-muted); }
-.qa-dot { background: var(--apple-blue); }
-.qa-composer { border-top-color: var(--apple-line-soft); background: rgba(255,255,255,.92); }
-.qa-composer-field { border-color: var(--apple-line); border-radius: 22rpx; background: #f2f2f7; }
-.qa-composer-input { color: var(--apple-ink); }
-.qa-send { background: var(--apple-blue); box-shadow: none; }
-.qa-send-arrow { color: #fff; }
-</style>
-<style scoped>
-.qa-shell { background: var(--archive-paper) !important; color: var(--archive-ink) !important; }
-.qa-topbar { background: rgba(241,234,217,.98) !important; border-bottom-color: var(--archive-line-soft) !important; backdrop-filter: none !important; }
-.qa-back-arrow, .brand-name, .qa-title { color: var(--archive-ink) !important; }
-.brand-mark { background: var(--archive-olive) !important; }
-.brand-sub, .topbar-note, .qa-empty-hint { color: var(--archive-soft) !important; }
-.note-dot, .qa-kicker { color: var(--archive-tomato) !important; }
-.qa-head { border-bottom-color: var(--archive-line-soft) !important; }
-.qa-clear { color: var(--archive-tomato) !important; }
-.qa-sample { border-color: var(--archive-line) !important; border-radius: 2rpx !important; background: var(--archive-card) !important; box-shadow: none !important; }
-.qa-sample-mark { color: var(--archive-olive) !important; }
-.qa-sample-text { color: var(--archive-ink) !important; }
-.qa-bubble-ai { border-color: var(--archive-line) !important; border-radius: 2rpx !important; background: var(--archive-card) !important; }
-.qa-bubble-user { border-color: var(--archive-tomato) !important; border-radius: 2rpx !important; background: var(--archive-tomato) !important; }
-.qa-bubble-text { color: var(--archive-ink) !important; }
-.qa-bubble-user .qa-bubble-text { color: #fffaf0 !important; }
-.qa-refs { border-top-color: var(--archive-line-soft) !important; }
-.qa-refs-text, .qa-typing-text { color: var(--archive-soft) !important; }
-.qa-dot { background: var(--archive-olive) !important; }
-.qa-composer { border-top-color: var(--archive-line-soft) !important; background: var(--archive-card) !important; }
-.qa-composer-field { border-color: var(--archive-line) !important; border-radius: 2rpx !important; background: var(--archive-paper) !important; }
-.qa-composer-input { color: var(--archive-ink) !important; }
-.qa-send { background: var(--archive-tomato) !important; box-shadow: none !important; }
+.qa-message-avatar { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: 0 0 28px; margin-top: 3px; border-radius: 9px; background: var(--archive-olive-soft); }
+.qa-message-avatar image, .qa-message-avatar uni-image { width: 16px; height: 16px; }
+.qa-bubble { max-width: 88%; padding: 13px 15px; }
+.qa-bubble-ai { max-width: calc(100% - 36px); border-radius: 3px 13px 13px 13px; background: #f0ece3; }
+.qa-bubble-user { border-radius: 13px 3px 13px 13px; background: var(--archive-olive); }
+.qa-bubble-text { color: var(--archive-ink); font-size: 14px; line-height: 1.95; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qa-bubble-user .qa-bubble-text { color: #fffdf5; }
+.qa-bubble-error { background: var(--archive-tomato-soft); }
+.qa-bubble-error .qa-bubble-text { color: var(--archive-tomato); }
+.qa-refs { display: flex; align-items: flex-start; gap: 5px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--archive-line); }
+.qa-refs image, .qa-refs uni-image { width: 13px; height: 13px; flex-shrink: 0; margin-top: 2px; }
+.qa-refs-text { color: var(--archive-soft); font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.qa-typing { display: flex; align-items: center; gap: 4px; min-height: 24px; }
+.qa-typing-text { margin-right: 5px; color: var(--archive-soft); font-size: 12px; }
+.qa-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--archive-olive); animation: qa-pulse 1.2s ease-in-out infinite; }
+.qa-dot:nth-last-child(2) { animation-delay: .16s; }
+.qa-dot:last-child { animation-delay: .32s; }
+@keyframes qa-pulse { 0%,70%,100% { opacity: .3; } 35% { opacity: 1; } }
+.qa-stream-end { height: 25px; }
+.qa-compose-area { flex-shrink: 0; width: 100%; max-width: 780px; margin: 0 auto; padding: 10px 16px 8px; }
+.qa-composer { display: flex; align-items: center; gap: 8px; padding: 5px; border: 1px solid #ded7ca; border-radius: 13px; background: #fffdf8; }
+.qa-composer-field { flex: 1; min-width: 0; }
+.qa-composer-input { width: 100%; height: 43px; padding: 0 9px; color: var(--archive-ink); font-size: 13px; }
+.qa-send { display: flex; align-items: center; justify-content: center; width: 43px; height: 43px; flex: 0 0 43px; margin: 0; padding: 11px; border-radius: 9px; color: #fff; background: var(--archive-olive); }
+.qa-send image, .qa-send uni-image { width: 20px; height: 20px; }
+.qa-send[disabled] { background: #e8e4db; opacity: 1; }
+.qa-send[disabled] image, .qa-send[disabled] uni-image { opacity: .6; filter: brightness(.5); }
+.qa-compose-note { display: block; margin-top: 8px; color: var(--archive-soft); font-size: 9px; text-align: center; }
+@media (min-width: 700px) { .qa-empty { padding-top: 55px; } .qa-empty-title { font-size: 39px; } .qa-empty-hint { font-size: 14px; } .qa-sample-text { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .qa-dot { animation: none; opacity: .7; } }
 </style>

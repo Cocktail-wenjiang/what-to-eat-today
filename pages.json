@@ -4,7 +4,16 @@
             "path": "pages/index/index",
             "style": {
                 "navigationBarTitleText": "今天吃什么",
-                "navigationBarBackgroundColor": "#f5f5f7",
+                "navigationBarBackgroundColor": "#f7f7f3",
+                "navigationBarTextStyle": "black",
+                "enablePullDownRefresh": false
+            }
+        },
+        {
+            "path": "pages/library/library",
+            "style": {
+                "navigationBarTitleText": "菜谱库",
+                "navigationBarBackgroundColor": "#f7f7f3",
                 "navigationBarTextStyle": "black",
                 "enablePullDownRefresh": false
             }
@@ -13,7 +22,25 @@
             "path": "pages/qa/qa",
             "style": {
                 "navigationBarTitleText": "问一问",
-                "navigationBarBackgroundColor": "#f5f5f7",
+                "navigationBarBackgroundColor": "#f7f7f3",
+                "navigationBarTextStyle": "black",
+                "enablePullDownRefresh": false
+            }
+        },
+        {
+            "path": "pages/shot/shot",
+            "style": {
+                "navigationBarTitleText": "拍照识材",
+                "navigationBarBackgroundColor": "#f7f7f3",
+                "navigationBarTextStyle": "black",
+                "enablePullDownRefresh": false
+            }
+        },
+        {
+            "path": "pages/me/me",
+            "style": {
+                "navigationBarTitleText": "我的",
+                "navigationBarBackgroundColor": "#f7f7f3",
                 "navigationBarTextStyle": "black",
                 "enablePullDownRefresh": false
             }
@@ -23,8 +50,8 @@
         "navigationStyle": "custom",
         "navigationBarTextStyle": "black",
         "navigationBarTitleText": "今天吃什么",
-        "navigationBarBackgroundColor": "#f5f5f7",
-        "backgroundColor": "#f5f5f7"
+        "navigationBarBackgroundColor": "#f7f7f3",
+        "backgroundColor": "#f7f7f3"
     },
     "uniIdRouter": {}
 }

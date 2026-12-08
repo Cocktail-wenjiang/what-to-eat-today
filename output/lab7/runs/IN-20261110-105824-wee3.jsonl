@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T02:58:24.668Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"下班晚了，家里有土豆和一块鸡胸肉，30 分钟内能做完的"}
-{"ts":"2026-11-10T02:58:30.257Z","event":"model.turn","step":"parse","ms":5588,"usage":{"prompt_tokens":253,"completion_tokens":246,"total_tokens":499,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[\"土豆\",\"鸡胸肉\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":30,\"needsMore\":false,\"question\":\"\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
-{"ts":"2026-11-10T02:58:30.259Z","event":"retrieve","ingredients":["土豆","鸡胸肉"],"candCount":6,"top":["R-084:酸辣土豆丝","R-200:香辣土豆片","R-014:青椒土豆丝"]}
-{"ts":"2026-11-10T03:00:09.144Z","event":"model.turn","step":"select","ms":98880,"usage":{"prompt_tokens":403,"completion_tokens":3000,"total_tokens":3403},"text":"{\"dishes\":[{\"recipe"}
-{"ts":"2026-11-10T03:00:09.146Z","event":"select.invalid","reason":"输出不是 JSON 对象","raw":"{\"dishes\":[{\"recipe"}
-{"ts":"2026-11-10T03:00:09.151Z","event":"run.end","status":"SCHEMA_INVALID","dishes":0,"modelCalls":2,"pt":656,"ct":3246}

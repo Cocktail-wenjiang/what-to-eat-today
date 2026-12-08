@@ -2,8 +2,8 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { runProto, runRule } from '../tools/lab7/pipeline.mjs'
 import { loadRecipes } from '../tools/lab7/retrieve.mjs'
 
-/** 规则兜底时用来区分「超出范围」与「没说清」：只在抽不出任何食材时才用 */
-const OUT_OF_SCOPE_RE = /(一周|整周|七天|食谱|营养处方|血糖|糖尿病|减脂餐单|代买|下单|帮我买|采购|外卖)/
+const OUT_OF_SCOPE_RE = /(一周|整周|七天|营养处方|血糖|糖尿病|减脂餐单|代买|下单|帮我买|采购|外卖)/
+const FALLBACK_CONSTRAINT_RE = /(分钟|钟头|小时|限时|忌口|过敏|不[能可要想吃放加用含]|没有|用[光完]|没[了吃放加用]|忌食|避免|内做完)/
 
 const MESSAGES = {
 	OK: '按你手头的食材选好了，点菜名可以查看做法。',
@@ -69,7 +69,13 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 	 * 明确标注 degraded，前端据此提示「本次为规则匹配」，不把降级结果说成正常结果。
 	 * 换菜依赖签名上下文，降级时没有可信条件可签，因此 canSwap 一律 false。
 	 */
-	const degrade = (input, reason) => {
+	const degrade = (input, reason, previousReq) => {
+		if (OUT_OF_SCOPE_RE.test(input)) return empty('OUT_OF_SCOPE')
+		// 规则只抽取当前文字中的食材，无法检查限制或继承上轮条件。
+		if (previousReq || FALLBACK_CONSTRAINT_RE.test(input)) return {
+			...empty('MODEL_FAILED'),
+			message: '暂时无法核对你说的限制。请稍后再试，或手动按条件筛选。'
+		}
 		let rec
 		try {
 			rec = runRule(input)
@@ -81,7 +87,7 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 		// 否则模糊输入与超范围请求都会被报成 NO_MATCH（E2E-03/04 暴露的缺陷）。
 		const extracted = rec.req?.ingredients || []
 		if (!extracted.length) {
-			const status = OUT_OF_SCOPE_RE.test(input) ? 'OUT_OF_SCOPE' : 'INSUFFICIENT_INFO'
+			const status = input.includes('食谱') ? 'OUT_OF_SCOPE' : 'INSUFFICIENT_INFO'
 			return { ...empty(status), degraded: true, degradedReason: reason }
 		}
 		const dishes = (rec.dishes || []).map(enrich).filter(Boolean)
@@ -121,12 +127,11 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 			})
 		} catch (error) {
 			console.warn('[meal-plan] 请求未完成', error?.code || error?.name || 'Error')
-			// 换菜时没有可信条件，只能如实报错；首次提问则退回规则匹配
-			return swap ? empty('MODEL_FAILED') : degrade(text, 'MODEL_ERROR')
+			return swap ? empty('MODEL_FAILED') : degrade(text, 'MODEL_ERROR', previous?.req)
 		}
 		if (rec.status === 'MODEL_FAILED') {
-			console.warn('[meal-plan] 模型不可用，降级为规则匹配')
-			return swap ? empty('MODEL_FAILED') : degrade(text, 'MODEL_UNAVAILABLE')
+			console.warn('[meal-plan] 模型不可用')
+			return swap ? empty('MODEL_FAILED') : degrade(text, 'MODEL_UNAVAILABLE', previous?.req)
 		}
 		const selected = [...rec.dishes, ...(rec.suggestions || [])].map(enrich).filter(Boolean)
 		const dishes = selected.filter((d) => !d.missing.length && !d.portionShort.length)

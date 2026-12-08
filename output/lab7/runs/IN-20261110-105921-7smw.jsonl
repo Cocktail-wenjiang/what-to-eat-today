@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T02:59:21.551Z","event":"run.start","variant":"B1","input":"只剩一把面条和两个鸡蛋了，十分钟能搞定的"}
-{"ts":"2026-11-10T03:00:00.697Z","event":"model.turn","step":"raw","ms":39144,"usage":{"prompt_tokens":111,"completion_tokens":1399,"total_tokens":1510},"text":"{\"dishes\":[{\"name\":\"煎蛋面\",\"ingredients\":[\"面条\",\"鸡蛋\"],\"minutes\":10,\"reason\":\"烧水煮面顺手煎个蛋，十分钟内搞定，热汤暖胃又顶饱\"},{\"name\":\"鸡蛋炒面\",\"ingredients\":[\"面条\",\"鸡蛋\"],\"minutes\":10,\"reason\":\"面条煮软后与鸡蛋同炒，一口锅就能完成，酱香饱腹\"},{\"name\":\"鸡蛋面饼\",\"ingredients\":[\"面条\",\"鸡蛋\"],\"minutes\":10,\"reason\":\"面条拌上蛋液煎至两面金黄，外酥里嫩，换个吃法更香\"}]}"}
-{"ts":"2026-11-10T03:00:00.699Z","event":"verify","inLib":0,"total":3}
-{"ts":"2026-11-10T03:00:00.705Z","event":"run.end","status":"HALLUCINATED","dishes":3,"modelCalls":1,"pt":111,"ct":1399}

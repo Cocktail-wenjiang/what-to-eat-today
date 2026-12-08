@@ -160,3 +160,44 @@ test('忌口“虾”也排除“虾仁”，不能因食材名带修饰漏过',
 	const selectionInput = turns[1][1].content.split('候选菜谱：')[1]
 	assert.doesNotMatch(selectionInput, /虾/)
 })
+
+test('模型不可用时，对无法核对的用时、忌口和调料限制停止推荐', async () => {
+	const service = createMealPlanService({
+		chat: async () => ({ ok: false, code: 'MODEL_UNAVAILABLE' })
+	})
+	for (const text of [
+		'有番茄和鸡蛋，必须1分钟做完',
+		'有鸡蛋和虾仁，但不能吃虾',
+		'有豆腐和葱，生抽用完了'
+	]) {
+		const result = await service({ text })
+		assert.equal(result.status, 'MODEL_FAILED', text)
+		assert.deepEqual(result.dishes, [])
+		assert.deepEqual(result.suggestions, [])
+		assert.equal(result.canSwap, false)
+		assert.match(result.message, /手动.*筛选/)
+	}
+	const normal = await service({ text: '有番茄和鸡蛋，想看看食谱' })
+	assert.equal(normal.status, 'OK')
+	assert.equal(normal.degraded, true)
+	assert.ok(normal.dishes.length > 0)
+	const unsupported = await service({ text: '有番茄和鸡蛋，帮我安排整周食谱' })
+	assert.equal(unsupported.status, 'OUT_OF_SCOPE')
+	assert.deepEqual(unsupported.dishes, [])
+})
+
+test('后续对话模型失败时，不使用会遗漏上轮忌口的无上下文规则匹配', async () => {
+	const { service } = serviceFor(parsed({ avoid: ['虾'] }), (lines) => lines.slice(0, 1)
+		.map(([_, cite, recipeId]) => ({ recipeId, cite, reason: '使用手头食材' })))
+	const previous = await service({ text: '有番茄和鸡蛋，这次不吃虾' })
+	assert.equal(previous.status, 'OK')
+	assert.ok(previous.context)
+	const offline = createMealPlanService({
+		secret: 'test-only-session-signing-key',
+		chat: async () => ({ ok: false, code: 'MODEL_UNAVAILABLE' })
+	})
+	const result = await offline({ text: '还有鸡蛋和虾仁', context: previous.context })
+	assert.equal(result.status, 'MODEL_FAILED')
+	assert.deepEqual(result.dishes, [])
+	assert.deepEqual(result.suggestions, [])
+})

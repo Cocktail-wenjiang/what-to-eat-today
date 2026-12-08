@@ -1,6 +1,0 @@
-{"ts":"2026-11-10T03:07:27.689Z","event":"run.start","variant":"v1","promptVersion":"p1-2026-11-03","input":"有豆腐和金针菇，想吃清淡点，两个人吃"}
-{"ts":"2026-11-10T03:07:51.752Z","event":"model.turn","step":"parse","ms":24051,"usage":{"prompt_tokens":135,"completion_tokens":107,"total_tokens":242},"text":"{\"ingredients\":[\"豆腐\",\"金针菇\"],\"servings\":2,\"avoid\":[],\"maxMinutes\":null}"}
-{"ts":"2026-11-10T03:07:51.754Z","event":"retrieve","ingredients":["豆腐","金针菇"],"candCount":8,"top":["R-009:香煎豆腐","R-015:番茄豆腐汤","R-050:豆腐鲫鱼汤"]}
-{"ts":"2026-11-10T03:09:26.107Z","event":"model.turn","step":"select","ms":94347,"usage":{"prompt_tokens":347,"completion_tokens":1487,"total_tokens":1834,"prompt_tokens_details":{"cached_tokens":320}},"text":"{\"dishes\":[{\"recipeId\":\"R-063\",\"reason\":\"同时含豆腐和金针菇，清淡煲菜适合两人吃\"},{\"recipeId\":\"R-131\",\"reason\":\"凉拌做法清爽，再用到金针菇\"},{\"recipeId\":\"R-313\",\"reason\":\"豆腐煮汤清淡，与煲菜互补\"}]}"}
-{"ts":"2026-11-10T03:09:26.109Z","event":"verify","ok":true,"issues":[],"dishes":["R-063:菌菇豆腐煲","R-131:凉拌金针菇","R-313:白菜豆腐汤"]}
-{"ts":"2026-11-10T03:09:26.114Z","event":"run.end","status":"OK","dishes":3,"modelCalls":2,"pt":482,"ct":1594}

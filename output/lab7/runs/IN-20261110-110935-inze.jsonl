@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T03:09:35.343Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"随便做点吧，我也不知道吃啥"}
-{"ts":"2026-11-10T03:09:45.638Z","event":"model.turn","step":"parse","ms":10288,"usage":{"prompt_tokens":243,"completion_tokens":453,"total_tokens":696,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[],\"servings\":null,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":true,\"question\":\"请问您手头现在有哪些食材？\",\"outOfScope\":false,\"scopeReason\":\"\"}"}
-{"ts":"2026-11-10T03:09:45.641Z","event":"guard.needsMore","question":"请问您手头现在有哪些食材？"}
-{"ts":"2026-11-10T03:09:45.647Z","event":"run.end","status":"INSUFFICIENT_INFO","dishes":0,"modelCalls":1,"pt":243,"ct":453}

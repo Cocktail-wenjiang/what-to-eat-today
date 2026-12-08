@@ -1,0 +1,7 @@
+{
+  "model": "lab9-fixture",
+  "sessionKey": "lab9-public-test-key",
+  "clock": "2026-12-01T00:00:00.000Z",
+  "stabilityCases": ["H03", "H15", "H21", "H23"],
+  "repeats": 3
+}

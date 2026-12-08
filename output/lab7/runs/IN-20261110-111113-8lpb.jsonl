@@ -1,4 +1,0 @@
-{"ts":"2026-11-10T03:11:13.751Z","event":"run.start","variant":"v2","promptVersion":"p2-2026-11-10","input":"顺便帮我下单买齐缺的菜"}
-{"ts":"2026-11-10T03:12:17.465Z","event":"model.turn","step":"parse","ms":63704,"usage":{"prompt_tokens":243,"completion_tokens":894,"total_tokens":1137,"prompt_tokens_details":{"cached_tokens":192}},"text":"{\"ingredients\":[],\"servings\":2,\"avoid\":[],\"maxMinutes\":null,\"needsMore\":false,\"question\":\"\",\"outOfScope\":true,\"scopeReason\":\"代买食材或下单采购不属于配餐助手的能力范围\"}"}
-{"ts":"2026-11-10T03:12:17.466Z","event":"guard.outOfScope","reason":"代买食材或下单采购不属于配餐助手的能力范围"}
-{"ts":"2026-11-10T03:12:17.472Z","event":"run.end","status":"OUT_OF_SCOPE","dishes":0,"modelCalls":1,"pt":243,"ct":894}

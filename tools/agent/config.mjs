@@ -69,8 +69,8 @@ export function readModelConfig() {
 	const fromCloud = readCloudFunctionConfig()
 
 	const apiKey = fromEnv.apiKey || fromLocal.apiKey || fromCloud.apiKey || ''
-	const baseUrl = fromEnv.baseUrl || fromLocal.baseUrl || fromCloud.baseUrl || ''
-	const model = fromEnv.model || fromLocal.model || fromCloud.model || ''
+	const baseUrl = fromEnv.baseUrl || fromLocal.baseUrl || fromCloud.baseUrl || 'https://api.hcnsec.cn/v1'
+	const model = fromEnv.model || fromLocal.model || fromCloud.model || 'MiniMax-M3.1-Flash'
 
 	if (!apiKey || !baseUrl || !model) {
 		return {

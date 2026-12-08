@@ -15,8 +15,8 @@ exports.main = async (event) => {
 	try { local = require('./config.local.js') } catch {}
 	const config = {
 		apiKey: process.env.AI_API_KEY || local.apiKey || '',
-		baseUrl: process.env.AI_API_URL || local.baseUrl || '',
-		model: process.env.AI_MODEL || local.model || ''
+		baseUrl: process.env.AI_API_URL || local.baseUrl || 'https://api.hcnsec.cn/v1',
+		model: process.env.AI_MODEL || local.model || 'MiniMax-M3.1-Flash'
 	}
 	const [{ createMealPlanService }, { createBudgetedChat }, { MODEL_CHAIN }] = await runtime
 	const secret = process.env.MEAL_SESSION_SECRET || local.sessionSecret ||

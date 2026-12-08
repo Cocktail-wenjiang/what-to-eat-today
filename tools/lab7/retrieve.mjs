@@ -104,6 +104,9 @@ export function scoreRecipe(recipe, haveSet, opts = {}) {
 export function candidates(haveSet, opts) {
 	const { minCoverage, maxMissing, maxCandidates, version, pantryOut, haveQty, portion } = opts
 	const rows = loadRecipes()
+		.filter((r) => !(opts.exclude || []).includes(r.id))
+		.filter((r) => !(opts.avoid || []).some((name) => r.ingredients.some((ingredient) => ingredient.includes(name))))
+		.filter((r) => !opts.maxMinutes || r.minutes <= opts.maxMinutes)
 		.map((r) => scoreRecipe(r, haveSet, { pantryOut, haveQty, portion }))
 		.filter((s) => s.need.length > 0)
 		.filter((s) => s.coverage >= minCoverage && s.missingCount <= maxMissing)
@@ -132,7 +135,7 @@ function rank(s, version) {
 
 /** 把候选压成 prompt 里的一行，控制体积；零缺料的菜带 ★ 标记 */
 export function candidateLine(s, index) {
-	const tag = s.missingCount === 0 ? '★不用再买' : `缺${s.missing.join('/')}`
+	const tag = s.missingCount === 0 ? '★食材种类齐全' : `缺${s.missing.join('/')}`
 	const short = s.portionShort?.length ? `｜份量不足:${s.portionShort.map((p) => p.name).join('/')}` : ''
 	return `[C${index + 1}] ${s.recipe.id} ${s.recipe.name}｜${s.recipe.minutes}分钟｜已有:${s.have.join('/') || '无'}｜${tag}${short}`
 }

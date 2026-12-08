@@ -1,3 +1,0 @@
-{"ts":"2026-11-10T02:59:01.240Z","event":"run.start","variant":"B1","input":"有豆腐和金针菇，想吃清淡点，两个人吃"}
-{"ts":"2026-11-10T02:59:21.543Z","event":"model.turn","step":"raw","ms":20295,"usage":{"prompt_tokens":111,"completion_tokens":439,"total_tokens":550},"text":"{\"dishes\":[{\"name\":\"金针菇豆腐汤\",\"ingredients\":[\"金针菇\",\"豆腐\"],\"minutes\":15,\"reason\":\"清淡暖胃，汤鲜味美，两人份刚好，少油少盐更健康\"},{\"name\":\"家常煎豆腐焖金针菇\",\"ingredients\":[\"豆腐\",\"金针菇\"],\"minutes\":20,\"reason：\"少油焖煮，豆腐软嫩金针菇爽滑，味道清淡不腻，很适合两人吃\"},{\"name\":\"凉拌金针菇豆腐\",\"ingredients\":[\"金针菇\",\"豆腐\"],\"minutes\":10,\"reason：\"清爽开胃，简单易做，不用开火炒，想吃清淡时最省事\"}]}"}
-{"ts":"2026-11-10T02:59:21.544Z","event":"run.end","status":"SCHEMA_INVALID","dishes":0,"modelCalls":1,"pt":111,"ct":439}
