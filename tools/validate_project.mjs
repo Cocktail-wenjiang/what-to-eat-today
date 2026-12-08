@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const ignoredDirectories = new Set(['.git', '.hbuilderx', '.superpowers', 'node_modules', 'unpackage'])
+const ignoredDirectories = new Set(['.git', '.hbuilderx', '.superpowers', 'node_modules', 'unpackage', 'dist', 'output', '.playwright-cli'])
 const files = []
 
 async function collect(directory) {

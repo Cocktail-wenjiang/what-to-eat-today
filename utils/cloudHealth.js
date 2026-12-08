@@ -83,6 +83,11 @@ export function classifyCloudError(error) {
  * 注意：这里**不检查** uniCloud 是否存在——那是调用方的事（各端注入时机不同）。
  * 本函数只回答「已知云端不可用吗」。
  */
+// CLI H5 默认使用本地数据，避免请求未关联或他人的云空间。
+export function cloudCallsEnabled(localMode = import.meta.env?.VITE_LOCAL_MODE) {
+	return localMode !== 'true'
+}
+
 export function isCloudHealthy() {
 	return Date.now() >= cooldownUntil
 }

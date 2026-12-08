@@ -137,6 +137,10 @@ function resolveEsbuild() {
 }
 
 const env = { ...process.env }
+const args = process.argv.slice(2)
+const platformIndex = args.indexOf('-p')
+const platform = platformIndex === -1 ? 'h5' : args[platformIndex + 1]
+if (platform === 'h5' && env.VITE_LOCAL_MODE === undefined) env.VITE_LOCAL_MODE = 'true'
 
 // 1) 源码根目录：HBuilderX 工程结构，源码就在工程根
 if (!env.UNI_INPUT_DIR) env.UNI_INPUT_DIR = ROOT

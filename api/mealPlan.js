@@ -4,7 +4,7 @@ const TIMEOUT_MS = 60000
 export async function requestMealPlan(body) {
 	let useHttp = false
 	// #ifdef H5
-	useHttp = Boolean(import.meta.env?.DEV) || (typeof window !== 'undefined' &&
+	useHttp = import.meta.env?.VITE_LOCAL_MODE === 'true' || Boolean(import.meta.env?.DEV) || (typeof window !== 'undefined' &&
 		['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname))
 	// 自行部署H5时设置VITE_MEAL_PLAN_HTTP=true，并保留同域/api/meal-plan服务。
 	if (import.meta.env?.VITE_MEAL_PLAN_HTTP === 'true') useHttp = true

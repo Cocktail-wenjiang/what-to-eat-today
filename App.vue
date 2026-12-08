@@ -1,25 +1,10 @@
 <script>
-import { describeCloudTarget } from './utils/cloudHealth.js'
+import { cloudCallsEnabled, describeCloudTarget } from './utils/cloudHealth.js'
 
-/**
- * 当前云服务空间（换空间时必须同步改这里）
- *
- * 2026-10-24 由「阿里云 · mp-67cd4ac5-…」迁到「支付宝云 · env-00jy6yjbtwt」。
- * 迁移时踩到的坑值得记下来：**只改控制台不够**，以下四处必须一致，
- * 否则客户端仍会连着旧空间（表现为旧空间已超额、新空间用量为 0，却还在报
- * `FC invoke failed, resource exhausted`）：
- *
- *   1. 云函数目录名        uniCloud-alipay/          ← 服务商决定目录前缀
- *   2. .hbuilderx/launch.json  provider              ← 编译期注入用这个
- *   3. 本文件的 provider / spaceId                    ← 小程序、App 端手动 init 用这个
- *   4. HBuilderX 里「关联云服务空间」所选的空间
- *
- * 另外：旧空间云存储的图片 URL 也要一并换掉，否则换空间后图片全部失效
- * （本次有 106 条菜谱受影响，已改为本地 /static/images/recipes/ 路径）。
- */
+// 非 H5 平台可通过环境变量指定自己的云空间。
 const CLOUD_SPACE = {
 	provider: 'alipay',
-	spaceId: 'env-00jy6yjbtwt'
+	spaceId: import.meta.env?.VITE_CLOUD_SPACE_ID || ''
 }
 
 export default {
@@ -28,7 +13,7 @@ export default {
 		// - H5 端：由 uni-app 编译器自动注入当前关联的云空间，无需 init
 		// - 小程序 / App 端：需要显式 init 并指定 spaceId
 		// #ifndef H5
-		if (typeof uniCloud !== 'undefined' && uniCloud) {
+		if (CLOUD_SPACE.spaceId && typeof uniCloud !== 'undefined' && uniCloud) {
 			uniCloud.init({
 				provider: CLOUD_SPACE.provider,
 				spaceId: CLOUD_SPACE.spaceId,
@@ -46,7 +31,7 @@ export default {
 		// 换空间后若这里显示的仍是旧空间，那就是 HBuilderX 侧的关联没改，
 		// 与代码无关（典型症状：新空间用量 0.00 GBs，却一直报旧空间额度耗尽）。
 		// #ifdef H5
-		logCloudTarget()
+		if (cloudCallsEnabled()) logCloudTarget()
 		installButtonKeyboardSupport()
 		// #endif
 	}
@@ -60,7 +45,7 @@ function logCloudTarget() {
 		return
 	}
 	console.info(`[cloud] 运行时云空间：${target.provider || '未知服务商'} / ${target.spaceId}`)
-	if (target.spaceId === CLOUD_SPACE.spaceId) return
+	if (!CLOUD_SPACE.spaceId || target.spaceId === CLOUD_SPACE.spaceId) return
 	console.warn(
 		`[cloud] ⚠️ 与源码不一致：源码写的是 ${CLOUD_SPACE.provider} / ${CLOUD_SPACE.spaceId}，` +
 			`运行时用的是 ${target.provider} / ${target.spaceId}。` +

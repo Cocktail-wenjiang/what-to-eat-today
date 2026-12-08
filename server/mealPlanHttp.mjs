@@ -45,7 +45,8 @@ export function mealPlanPlugin() {
 					return
 				}
 				const config = readModelConfig()
-				const chat = createBudgetedChat({ config, models: MODEL_CHAIN })
+				const model = process.env.LAB7_MODEL || config.model
+				const chat = createBudgetedChat({ config, models: model ? [model] : MODEL_CHAIN })
 				const service = createMealPlanService({ chat, secret })
 				const result = await service(body)
 				res.end(JSON.stringify(result))

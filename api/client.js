@@ -25,6 +25,7 @@
  * 把「一句话需求」或「一张照片」解析成表单字段。它只负责回填，不参与推荐降级链路，
  * 解析失败时原表单推荐仍然可用（详见 useRecommendation.parseWithAI / parseWithImage）。
  */
+import { cloudCallsEnabled } from '../utils/cloudHealth.js'
 import { recommendByRules, dedupeRecipes } from './ruleEngine.js'
 import { getCustomRecipes } from '../composables/useCustomRecipes.js'
 import {
@@ -209,6 +210,7 @@ function withTimeout(promise, ms, label) {
 
 /** 云空间是否可用（H5 端 uniCloud 会自动注入，小程序/App 端需在 App.vue init） */
 function cloudReady() {
+	if (!cloudCallsEnabled()) return false
 	return typeof uniCloud !== 'undefined' && uniCloud && typeof uniCloud.callFunction === 'function'
 }
 
@@ -470,6 +472,7 @@ async function recommendViaLocal(request) {
  */
 export async function requestRecommendation(request) {
 	const attempts = []
+	if (!cloudReady()) return { ...await recommendViaLocal(request), degraded: false, attempts }
 
 	// 1) uniCloud 云函数
 	try {

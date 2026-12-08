@@ -29,6 +29,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import BottomTabbar from '../../components/BottomTabbar.vue'
 import { isCloudHealthy, isQuotaExhausted, noteSuccess, noteFailure, describeCloudState, cloudTargetLine } from '../../utils/cloudHealth.js'
+import { cloudCallsEnabled } from '../../utils/cloudHealth.js'
 import { findLocalAnswer } from '../../utils/localAnswer.js'
 
 /** 输入长度上限，与云函数的 maxQuestion 保持一致 */
@@ -174,7 +175,7 @@ async function ask(question) {
 	const context = buildHistory().slice(0, -1)
 
 	try {
-		if (typeof uniCloud === 'undefined' || !uniCloud || typeof uniCloud.callFunction !== 'function') {
+		if (!cloudCallsEnabled() || typeof uniCloud === 'undefined' || !uniCloud || typeof uniCloud.callFunction !== 'function') {
 			throw new Error('unavailable')
 		}
 		/**

@@ -13,7 +13,7 @@
  */
 import { toImageDataUrl } from '../utils/image.js'
 import { loadLocalSeed } from './client.js'
-import { isCloudHealthy, noteSuccess, noteFailure, describeCloudState } from '../utils/cloudHealth.js'
+import { cloudCallsEnabled, isCloudHealthy, noteSuccess, noteFailure, describeCloudState } from '../utils/cloudHealth.js'
 
 const FN = 'visionRecipe'
 /** 必须大于云函数 timeout（60 s），理由见 api/client.js 里 AI_PARSE_TIMEOUT_MS 的注释 */
@@ -40,7 +40,7 @@ function withTimeout(promise, ms) {
  * @returns {Promise<object>} 云函数返回体（ok/status/ingredients/dishes/message/meta）
  */
 export async function requestDishFromPhoto(filePath, note = '') {
-	if (typeof uniCloud === 'undefined' || typeof uniCloud.callFunction !== 'function') {
+	if (!cloudCallsEnabled() || typeof uniCloud === 'undefined' || typeof uniCloud.callFunction !== 'function') {
 		throw Object.assign(new Error('拍照找菜这会儿用不了，先用手动条件吧'), { type: 'network' })
 	}
 	if (!isCloudHealthy()) {
