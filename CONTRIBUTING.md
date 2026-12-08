@@ -26,4 +26,4 @@ Every release gets a `vX.Y.Z` tag and a row in the release ledger. Code in git i
 
 ## Project checks
 
-GitHub Actions installs the locked dependencies, validates structured files and JavaScript syntax, runs the automated test suite and builds the Web application. Use `.env.example` as a template for optional model settings. See [README.md](README.md) for the local workflow.
+The project provides locked dependencies, structured file and JavaScript validation, an automated test suite, and a Web build. Run all of the checks above locally before submitting changes. Use `.env.example` as a template for optional model settings. See [README.md](README.md) for the local workflow.
