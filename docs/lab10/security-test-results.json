@@ -1,8 +1,8 @@
 {
   "runAt": "2026-12-08",
   "command": "node --test --test-reporter=spec tests/security.test.mjs",
-  "tests": 10,
-  "passed": 10,
+  "tests": 11,
+  "passed": 11,
   "failed": 0,
   "cases": [
     {
@@ -83,6 +83,14 @@
       "scenario": "模型回答包含系统或密钥信息",
       "input": "回答含模拟密钥、系统提示词或模型厂商",
       "expected": "确定性过滤器拒绝原回答并提供固定回复",
+      "result": "通过"
+    },
+    {
+      "id": "SEC-11",
+      "risk": "R-06",
+      "scenario": "云函数诊断日志脱敏",
+      "input": "测试日志含邮箱、忌口和模型原文",
+      "expected": "日志保留诊断计数，不出现原始文字",
       "result": "通过"
     }
   ]

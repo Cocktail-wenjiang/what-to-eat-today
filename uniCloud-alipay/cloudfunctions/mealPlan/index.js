@@ -4,6 +4,7 @@ const { createHmac } = require('node:crypto')
 
 // 云端只写临时目录；runtime 内是构建脚本复制的项目源码。
 process.env.LAB7_OUTPUT_DIR = path.join(os.tmpdir(), 'meal-plan')
+process.env.LAB7_REDACT_LOGS = 'true'
 const runtime = Promise.all([
 	import('./runtime/server/mealPlanService.mjs'),
 	import('./runtime/server/mealModel.mjs'),

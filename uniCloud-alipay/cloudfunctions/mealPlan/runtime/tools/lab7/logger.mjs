@@ -7,6 +7,24 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { RUN_DIR } from './config.mjs'
 
+const SENSITIVE_FIELDS = new Set([
+	'input', 'text', 'raw', 'question', 'ingredients', 'avoid', 'nopantry', 'quantities'
+])
+
+function sanitizeLogData(value, key = '') {
+	if (process.env.LAB7_REDACT_LOGS === 'true' && SENSITIVE_FIELDS.has(key.toLowerCase())) {
+		return '[已脱敏]'
+	}
+	if (Array.isArray(value)) return value.map((item) => sanitizeLogData(item))
+	if (!value || typeof value !== 'object') return value
+	return Object.fromEntries(
+		Object.entries(value).map(([childKey, childValue]) => [
+			childKey,
+			sanitizeLogData(childValue, childKey)
+		])
+	)
+}
+
 export function newTaskId(prefix = 'IN') {
 	const d = new Date()
 	const p = (n, w = 2) => String(n).padStart(w, '0')
@@ -22,7 +40,7 @@ export function openLog(taskId) {
 	return {
 		file,
 		write(event, data = {}) {
-			const row = { ts: new Date().toISOString(), event, ...data }
+			const row = { ts: new Date().toISOString(), event, ...sanitizeLogData(data) }
 			fs.appendFileSync(file, JSON.stringify(row) + '\n')
 			return row
 		}

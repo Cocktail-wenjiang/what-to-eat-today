@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+import { readFileSync, rmSync } from 'node:fs'
 import { createMealPlanService } from '../server/mealPlanService.mjs'
+import { openLog } from '../tools/lab7/logger.mjs'
 
 const require = createRequire(import.meta.url)
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -136,4 +138,26 @@ test('SEC-10 含密钥或系统信息的模型回答会被固定回复替代', (
 		assert.equal(rag.guardAnswer(answer), null)
 	}
 	assert.ok(rag.guardAnswer(rag.DEFLECTION))
+})
+
+test('SEC-11 云函数诊断日志不保留用户输入或模型原文', () => {
+	const previous = process.env.LAB7_REDACT_LOGS
+	process.env.LAB7_REDACT_LOGS = 'true'
+	const log = openLog(`SEC-LOG-${Date.now()}`)
+	try {
+		log.write('run.start', {
+			input: '我的邮箱是 user@example.com，不能吃虾',
+			ingredients: ['番茄', '鸡蛋'],
+			details: { text: '模型原文包含用户资料', avoid: ['虾'] },
+			candCount: 3
+		})
+		const saved = readFileSync(log.file, 'utf8')
+		assert.doesNotMatch(saved, /user@example\.com|不能吃虾|模型原文|番茄|鸡蛋|虾/)
+		assert.match(saved, /已脱敏/)
+		assert.match(saved, /"candCount":3/)
+	} finally {
+		rmSync(log.file, { force: true })
+		if (previous === undefined) delete process.env.LAB7_REDACT_LOGS
+		else process.env.LAB7_REDACT_LOGS = previous
+	}
 })
