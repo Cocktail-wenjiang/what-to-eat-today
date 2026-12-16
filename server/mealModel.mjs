@@ -1,5 +1,6 @@
 import http from 'node:http'
 import https from 'node:https'
+import privacy from './aiPrivacy.cjs'
 
 /** 密钥仅在服务端读取，前端只调用项目自己的接口。 */
 export function createBudgetedChat({
@@ -16,7 +17,12 @@ export function createBudgetedChat({
 			const started = now()
 			try {
 				const json = await transport(config, {
-					model, messages, temperature: 0, max_tokens: maxTokens
+					model,
+					messages: messages.map((message) => ({
+						...message, content: privacy.redactPrivateText(message.content)
+					})),
+					temperature: 0, max_tokens: maxTokens,
+					enable_thinking: false
 				}, Math.min(20000, left))
 				const text = json.choices?.[0]?.message?.content
 				if (typeof text !== 'string' || !text.trim()) continue

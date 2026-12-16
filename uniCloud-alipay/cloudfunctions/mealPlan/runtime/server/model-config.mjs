@@ -22,11 +22,11 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
  * 找不到任何一份配置时返回 `{ok:false, reason}`，由调用方给出可执行的提示，
  * 而不是抛一个 "Cannot read property of undefined"。
  */
-export function readModelConfig() {
+export function readModelConfig(env = process.env) {
 	const fromEnv = {
-		apiKey: process.env.AI_API_KEY || process.env.DASHSCOPE_API_KEY || '',
-		baseUrl: process.env.AI_API_URL || process.env.AI_BASE_URL || '',
-		model: process.env.AI_MODEL || ''
+		apiKey: env.AI_API_KEY || env.DASHSCOPE_API_KEY || env.OPENAI_API_KEY || '',
+		baseUrl: env.AI_API_URL || env.AI_BASE_URL || env.OPENAI_BASE_URL || '',
+		model: env.AI_MODEL || ''
 	}
 	const fromLocal = readLocalConfig(path.join(ROOT, 'server/config.local.js'))
 	const fromCloud = readCloudFunctionConfig()
@@ -34,6 +34,7 @@ export function readModelConfig() {
 	const apiKey = fromEnv.apiKey || fromLocal.apiKey || fromCloud.apiKey || ''
 	const baseUrl = fromEnv.baseUrl || fromLocal.baseUrl || fromCloud.baseUrl || 'https://api.hcnsec.cn/v1'
 	const model = fromEnv.model || fromLocal.model || fromCloud.model || 'MiniMax-M3.1-Flash'
+	const visionModel = env.AI_VISION_MODEL || fromLocal.visionModel || 'sensenova-6.8-flash'
 
 	if (!apiKey || !baseUrl || !model) {
 		return {
@@ -43,7 +44,7 @@ export function readModelConfig() {
 				'或在 server/config.local.js 中写入 { apiKey, baseUrl, model }。'
 		}
 	}
-	return { ok: true, apiKey, baseUrl: baseUrl.replace(/\/+$/, ''), model }
+	return { ok: true, apiKey, baseUrl: baseUrl.replace(/\/+$/, ''), model, visionModel }
 }
 
 /** 读取一份 CommonJS 格式的本地配置；不存在或格式错误一律返回空对象 */
@@ -83,6 +84,7 @@ function pickConfig(raw) {
 	return {
 		apiKey: typeof raw.apiKey === 'string' ? raw.apiKey : '',
 		baseUrl: typeof raw.baseUrl === 'string' ? raw.baseUrl : '',
-		model: typeof raw.model === 'string' ? raw.model : ''
+		model: typeof raw.model === 'string' ? raw.model : '',
+		visionModel: typeof raw.visionModel === 'string' ? raw.visionModel : ''
 	}
 }

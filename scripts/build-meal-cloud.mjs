@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dest = path.join(root, 'uniCloud-alipay/cloudfunctions/mealPlan')
 const files = [
-	'server/mealPlanService.mjs', 'server/mealModel.mjs', 'server/model-config.mjs',
+	'server/mealPlanService.mjs', 'server/mealModel.mjs', 'server/model-config.mjs', 'server/aiPrivacy.cjs',
 	...['config', 'pipeline', 'retrieve', 'portions', 'verify', 'prompt', 'llm', 'logger', 'session'].map((name) => `server/meal-planner/${name}.mjs`),
 	'server/meal-planner/synonyms.json', 'static/data/recipes.json'
 ]
@@ -15,6 +15,10 @@ for (const file of files) {
 	fs.copyFileSync(path.join(root, file), target)
 }
 fs.copyFileSync(path.join(root, 'server/mealPlanCloud.cjs'), path.join(dest, 'index.js'))
+for (const name of ['ragQuery', 'aiParseRequest', 'visionRecipe']) {
+	fs.copyFileSync(path.join(root, 'server/aiPrivacy.cjs'),
+		path.join(root, 'uniCloud-alipay/cloudfunctions', name, 'privacy.cjs'))
+}
 fs.writeFileSync(path.join(dest, 'package.json'), JSON.stringify({
 	name: 'mealPlan', version: '1.0.0', main: 'index.js',
 	description: '按现有食材选菜、缺料和份量检查、连续换菜',

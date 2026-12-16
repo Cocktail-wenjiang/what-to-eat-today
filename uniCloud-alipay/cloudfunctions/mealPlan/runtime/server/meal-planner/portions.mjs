@@ -1,11 +1,5 @@
 /**
- * 份量解析：从菜谱的 steps 文本里抽出「食材 + 数量 + 单位」。
- *
- * 菜谱数据没有单独的份量字段，但做法文本里普遍写着「番茄 2 个」「虾仁 150g」
- * 「蒜 3 瓣」。510 条里 482 条能解析出至少一项主料用量（94.5%），
- * 因此不需要新建数据表，直接用现有文本推断。
- *
- * 解析不出来的食材不做份量判断——宁可漏报，不误报「你料不够」。
+ * 份量解析优先采用准备清单中的总量，旧记录从做法文本补充。
  */
 import { PORTION } from './config.mjs'
 
@@ -34,6 +28,11 @@ function normQty(q, u) {
 export function parsePortions(recipe) {
 	const out = {}
 	const names = recipe.ingredients || []
+	for (const item of recipe.ingredientDetails || []) {
+		if (!names.includes(item.name) || !Number.isFinite(item.amount) || item.amount <= 0) continue
+		out[item.name] = { qty: normQty(item.amount, item.unit), unit: normUnit(item.unit) }
+	}
+	const structuredNames = new Set(Object.keys(out))
 	for (const step of recipe.steps || []) {
 		RE.lastIndex = 0
 		let m
@@ -41,6 +40,7 @@ export function parsePortions(recipe) {
 			const name = m[1]
 			// 只认菜谱自己列出的食材，避免把「中火 2 分钟」这类当成用量
 			if (!names.includes(name)) continue
+			if (structuredNames.has(name)) continue
 			const unit = normUnit(m[3])
 			const qty = normQty(Number(m[2]), m[3])
 			if (!Number.isFinite(qty) || qty <= 0) continue

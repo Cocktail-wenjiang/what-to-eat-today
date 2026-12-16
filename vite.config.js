@@ -1,6 +1,7 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import uni from '@dcloudio/vite-plugin-uni'
 import { mealPlanPlugin } from './server/mealPlanHttp.mjs'
+import { qaPlugin } from './server/qaHttp.mjs'
 
 /**
  * uni-app（Vue3 + Vite）编译配置
@@ -12,6 +13,6 @@ import { mealPlanPlugin } from './server/mealPlanHttp.mjs'
  * 之所以要引入它：在此之前本工程只能靠 HBuilderX 内置编译器运行，
  * 任何改动都无法在命令行验证，等于「改完不知道对不对」。
  */
-export default defineConfig({
-	plugins: [uni(), mealPlanPlugin()]
-})
+export default defineConfig(({ mode }) => ({
+	plugins: [uni(), mealPlanPlugin(), qaPlugin({ env: { ...loadEnv(mode, process.cwd(), ''), ...process.env } })]
+}))

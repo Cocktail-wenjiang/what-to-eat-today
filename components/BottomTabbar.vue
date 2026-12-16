@@ -11,6 +11,7 @@
 		>
 			<image
 				class="bottom-tab-icon"
+				:class="{ 'bottom-tab-icon-muted': active !== item.key }"
 				:src="active === item.key ? item.activeIcon : item.icon"
 				mode="aspectFit"
 			/>
@@ -27,10 +28,11 @@ defineProps({
 })
 
 const tabs = [
-	{ key: 'recommend', label: '推荐', icon: '/static/icons/house-muted.svg', activeIcon: '/static/icons/house-selected.svg', url: '/pages/index/index' },
+	{ key: 'recommend', label: '灵感', icon: '/static/icons/house-muted.svg', activeIcon: '/static/icons/house-selected.svg', url: '/pages/index/index' },
 	{ key: 'library', label: '菜谱库', icon: '/static/icons/book-open-muted.svg', activeIcon: '/static/icons/book-open-selected.svg', url: '/pages/library/library' },
-	{ key: 'qa', label: '问一问', icon: '/static/icons/sparkles-muted.svg', activeIcon: '/static/icons/sparkles-selected.svg', url: '/pages/qa/qa' },
-	{ key: 'me', label: '我的', icon: '/static/icons/user-round-muted.svg', activeIcon: '/static/icons/user-round-selected.svg', url: '/pages/me/me' }
+	{ key: 'wheel', label: '转盘', icon: '/static/icons/refresh.svg', activeIcon: '/static/icons/refresh.svg', url: '/pages/wheel/wheel' },
+	{ key: 'qa', label: '问一问', icon: '/static/icons/message-circle-more.svg', activeIcon: '/static/icons/message-circle-more.svg', url: '/pages/qa/qa' },
+	{ key: 'me', label: '手帐', icon: '/static/icons/user-round-muted.svg', activeIcon: '/static/icons/user-round-selected.svg', url: '/pages/me/me' }
 ]
 
 const navigating = ref(false)
@@ -53,9 +55,11 @@ function open(key) {
 </script>
 
 <style scoped>
-.bottom-tabbar { position: fixed; z-index: 400; right: 0; bottom: 0; left: 0; display: flex; align-items: stretch; height: calc(74px + env(safe-area-inset-bottom)); padding: 6px max(12px, calc((100vw - 640px) / 2)) calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(113,108,97,.12); background: rgba(250,248,242,.96); backdrop-filter: blur(18px); }
-.bottom-tab { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 56px; margin: 0; padding: 3px 0; border-radius: 0; color: var(--archive-soft); background: transparent; font-size: 10px; line-height: 1.4; }
-.bottom-tab.active { color: var(--archive-olive); font-weight: 650; }
-.bottom-tab-icon { width: 22px; height: 22px; padding: 5px 12px; box-sizing: content-box; border-radius: 11px; }
-.bottom-tab.active .bottom-tab-icon { background: #e9ede3; }
+.bottom-tabbar { position: fixed; z-index: 400; bottom: 0; right: 0; left: 0; display: flex; gap: 3px; height: calc(73px + env(safe-area-inset-bottom)); padding: 8px 12px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid #b9bfab; background: #f9f5e9f5; box-shadow: 0 -4px 0 #252c2509; }
+.bottom-tab { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; margin: 0; padding: 4px 0; border-radius: 0; background: transparent; color: var(--archive-soft); font-size: 9px; }
+.bottom-tab.active { color: #fff9ea; background: var(--archive-olive); transform: rotate(-3deg); clip-path: polygon(2% 2%, 99% 0, 100% 97%, 0 100%); }
+.bottom-tab-icon { width: 21px; height: 21px; }
+.bottom-tab-icon-muted { filter: grayscale(1); opacity: .75; }
+.bottom-tab.active .bottom-tab-icon { filter: brightness(0) invert(1); }
+@media (min-width: 761px) { .bottom-tabbar { display: none; } }
 </style>

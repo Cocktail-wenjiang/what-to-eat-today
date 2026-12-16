@@ -142,11 +142,13 @@ function guessMime(filePath) {
  * @param {string} filePath 本地临时文件路径
  * @returns {Promise<{dataUrl: string, bytes: number}>}
  */
-export async function toImageDataUrl(filePath) {
+export async function toImageDataUrl(filePath, sourceMime = '') {
 	let path = filePath
 	let base64 = await readBase64(path)
 	let bytes = base64Bytes(base64)
-	let mime = guessMime(path)
+	let mime = typeof sourceMime === 'string' && sourceMime.startsWith('image/')
+		? sourceMime
+		: guessMime(path)
 
 	for (const quality of [60, 40]) {
 		if (bytes <= MAX_IMAGE_BYTES) break

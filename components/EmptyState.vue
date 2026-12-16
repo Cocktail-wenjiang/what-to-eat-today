@@ -4,7 +4,7 @@
 		<text class="empty-desc">{{ desc }}</text>
 
 		<view v-if="variant === 'empty' && suggestions.length" class="suggest-list">
-			<view
+			<button role="button" tabindex="0"
 				v-for="item in suggestions"
 				:key="item.label"
 				class="suggest-item"
@@ -12,20 +12,20 @@
 			>
 				<text class="suggest-label">{{ item.label }}</text>
 				<text class="suggest-count">{{ item.count }} 条 →</text>
-			</view>
+			</button>
 		</view>
 
-		<view v-if="variant === 'error'" class="empty-action" @tap="$emit('retry')">
+		<button role="button" tabindex="0" v-if="variant === 'error'" class="empty-action" @tap="$emit('retry')">
 			<text>重新试试</text>
-		</view>
+		</button>
 
-		<view
+		<button role="button" tabindex="0"
 			v-else-if="variant === 'empty' && !suggestions.length"
 			class="empty-action"
 			@tap="$emit('retry')"
 		>
 			<text>放宽条件重新推荐</text>
-		</view>
+		</button>
 	</view>
 </template>
 
@@ -57,7 +57,7 @@ const title = computed(() => {
 })
 
 const desc = computed(() => {
-	if (props.variant === 'error') return props.message || '服务暂时不可用，请稍后重试。'
+	if (props.variant === 'error') return props.message || '这会儿没能连上，请稍后重试。'
 	if (props.variant === 'empty') {
 		return '没有同时满足用时、口味和忌口要求的菜谱。下面是放宽某个条件后能命中的数量，点一下即可直接重试。'
 	}
@@ -66,12 +66,12 @@ const desc = computed(() => {
 </script>
 
 <style scoped>
-.empty-state { display: flex; flex-direction: column; align-items: flex-start; padding: 24px 20px; border: 1px dashed #cbd2c7; border-radius: 14px; background: var(--archive-olive-soft); }
-.empty-title { color: var(--archive-ink); font-size: 19px; font-weight: 600; line-height: 1.5; }
+.empty-state { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; border: 1px dashed #aab99e; border-radius: 0; background: var(--archive-olive-soft); box-shadow: 5px 5px 0 #252c2510; }
+.empty-title { color: var(--archive-ink); font-family: 'Songti SC', serif; font-size: 23px; font-weight: 600; line-height: 1.5; }
 .empty-desc { display: block; margin-top: 8px; color: #4c6353; font-size: 14px; line-height: 1.8; }
 .suggest-list { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 16px; }
-.suggest-item { display: flex; align-items: center; min-height: 48px; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fffefa; }
+.suggest-item { display: flex; align-items: center; width: 100%; min-height: 48px; gap: 10px; margin: 0; padding: 10px 12px; border: 1px solid var(--archive-line); border-radius: 0; background: var(--archive-card); text-align: left; }
 .suggest-label { flex: 1; font-size: 14px; color: var(--archive-ink); }
 .suggest-count { color: var(--archive-olive); font-size: 13px; }
-.empty-action { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; padding: 0 18px; border-radius: 10px; color: #fff; background: var(--archive-olive); font-size: 15px; }
+.empty-action { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 16px 0 0; padding: 10px 18px; border: 1px solid var(--archive-ink); border-radius: 0; color: #fff; background: var(--archive-olive); font-size: 14px; box-shadow: 3px 3px 0 var(--archive-ink); }
 </style>

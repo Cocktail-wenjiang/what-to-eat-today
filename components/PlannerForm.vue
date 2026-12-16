@@ -1,6 +1,6 @@
 <template>
 	<view class="planner">
-		<view class="section-heading">
+		<view class="section-heading"><text class="planner-note-tag">这一餐的小计划</text>
 			<view>
 				<text class="section-title">按你的节奏，安排一餐</text>
 			</view>
@@ -168,4 +168,23 @@ const statusClass = computed(() => ({
 .primary-button { background: var(--archive-olive); font-size: 14px; }
 .ghost-button { font-size: 13px; background: transparent; }
 .status { font-size: 11px; }
+
+.planner { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px 40px; padding: 25px 0 28px; margin: 0; border: 0; border-radius: 0; background: transparent; }
+.section-heading { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; }
+.planner-note-tag { padding: 6px 12px; color: #7a6540; background: #e6d49c; font-family: 'KaiTi', serif; font-size: 14px; transform: rotate(-3deg); }
+.section-title { font-family: 'Songti SC', serif; font-size: 21px; }
+.field-grid { margin: 0; gap: 16px; grid-row: span 2; }
+.input-wrap { border: 1px solid #acb79a; border-radius: 0; background: #fffcf2; }
+.field-label { font-size: 12px; }
+.field-tip { font-size: 10px; }
+.field-input { font-size: 14px; }
+.preference-row { margin: 0; }
+.preference-list { gap: 7px; }
+.preference-chip { min-height: 38px; border-radius: 0; border: 1px solid #b4bea4; background: #f5f2e6; font-size: 11px; }
+.preference-chip.active { color: #fff9e9; background: var(--archive-olive); transform: rotate(-2deg); }
+.planner-footer { margin: 0; align-self: end; }
+.planner-actions { gap: 13px; }
+.primary-button { border: 1px solid #252c25; border-radius: 0; background: var(--archive-olive); box-shadow: 3px 3px 0 #252c25; font-size: 13px; }
+.ghost-button { border: 1px solid #acb79a; border-radius: 0; background: transparent; font-size: 12px; }
+@media (max-width: 760px) { .planner { grid-template-columns: 1fr; gap: 20px; } .section-heading { flex-wrap: wrap; gap: 10px 16px; } .section-title { font-size: 18px; } .planner-note-tag { font-size: 12px; } .field-grid { grid-row: auto; } }
 </style>

@@ -10,6 +10,15 @@
             }
         },
         {
+            "path": "pages/wheel/wheel",
+            "style": {
+                "navigationBarTitleText": "今晚抽签",
+                "navigationBarBackgroundColor": "#f7f7f3",
+                "navigationBarTextStyle": "black",
+                "enablePullDownRefresh": false
+            }
+        },
+        {
             "path": "pages/library/library",
             "style": {
                 "navigationBarTitleText": "菜谱库",

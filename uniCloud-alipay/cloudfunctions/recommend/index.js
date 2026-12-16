@@ -99,6 +99,7 @@ function toResult(recipe) {
         recipeId: recipe._id,
         name: recipe.name,
         ingredients: recipe.ingredients || [],
+        ingredientDetails: recipe.ingredientDetails || [],
         steps: recipe.steps || [],
         minutes: recipe.minutes,
         tags: recipe.tags || [],

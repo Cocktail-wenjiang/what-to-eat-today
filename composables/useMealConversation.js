@@ -53,12 +53,12 @@ export function useMealConversation(request = requestMealPlan) {
 	const restoreNotice = ref('')
 	const unfinished = readPending()
 	if (unfinished) {
-		restoreNotice.value = `上次的选菜（任务 ${unfinished.taskId || '未知'}）没有完成，刷新后不会恢复，请重新说一次食材。`
+		restoreNotice.value = '上一次选菜还没完成，刷新后不会接着出结果，麻烦重新说一次手头的食材。'
 		writePending(null)
 	}
 
-	function markPending(text) {
-		writePending({ taskId: taskId.value, text: String(text || '').slice(0, 120), at: Date.now() })
+	function markPending() {
+		writePending({ taskId: taskId.value, at: Date.now() })
 	}
 
 	async function send(payload = {}) {
@@ -70,7 +70,7 @@ export function useMealConversation(request = requestMealPlan) {
 		// 每次提交一个新任务编号：并发交错时按编号判定结果属于谁
 		taskId.value = makeTaskId()
 		const currentTask = taskId.value
-		markPending(swap ? '换一道' : text)
+		markPending()
 		const userBubble = { id: ++sequence, role: 'user', text: swap ? '换一道' : text, taskId: currentTask }
 		messages.value.push(userBubble)
 		const bubble = { id: ++sequence, role: 'assistant', text: '', pending: true, taskId: currentTask }
@@ -122,10 +122,10 @@ export function useMealConversation(request = requestMealPlan) {
 		if (last && last.pending) {
 			Object.assign(last, {
 				pending: false, canceled: true, error: false,
-				text: '已停止等待这次选菜。后台请求可能还在进行，但结果不会再显示。'
+				text: '这次先不等了，结果不会再显示。需要的话，重新说一次食材就好。'
 			})
 		}
-		message.value = last?.text || '已停止等待这次选菜。'
+		message.value = last?.text || '这次先不等了。'
 		return true
 	}
 

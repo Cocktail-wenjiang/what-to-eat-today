@@ -27,13 +27,13 @@
  */
 import { cloudCallsEnabled } from '../utils/cloudHealth.js'
 import { recommendByRules, dedupeRecipes } from './ruleEngine.js'
-import { getCustomRecipes } from '../composables/useCustomRecipes.js'
 import {
 	isCloudHealthy,
 	noteSuccess,
 	noteFailure,
 	describeCloudState
 } from '../utils/cloudHealth.js'
+import { apiBaseUrl, normalizeRecipeImage, normalizeRecipeList, resolveApiUrl } from '../utils/media.js'
 
 /** 云函数名 */
 const CLOUD_FUNCTION = 'recommend'
@@ -212,16 +212,41 @@ export function loadLocalSeed() {
 
 	const url = '/static/data/recipes.json'
 	return new Promise((resolve) => {
+		const loadLocalFile = () => {
+			// eslint-disable-next-line no-undef
+			uni.request({
+				url,
+				method: 'GET',
+				success: (res) => {
+					const list = normalizeRecipeList(Array.isArray(res.data) ? res.data : res.data?.recipes || [])
+					localSeedCache = list
+					resolve(list)
+				},
+				fail: () => resolve([])
+			})
+		}
+
+		// 独立前端配置了后端时，菜谱数据和图片地址从后端读取。
+		// 后端不可达时继续读本地种子，保证 HBuilderX 离线演示不白屏。
+		if (!apiBaseUrl()) {
+			loadLocalFile()
+			return
+		}
 		// eslint-disable-next-line no-undef
 		uni.request({
-			url,
+			url: `${apiBaseUrl()}/api/recipes`,
 			method: 'GET',
+			timeout: 8000,
 			success: (res) => {
-				const list = Array.isArray(res.data) ? res.data : res.data?.recipes || []
-				localSeedCache = list
-				resolve(list)
+				const list = normalizeRecipeList(res.data?.recipes)
+				if (list.length) {
+					localSeedCache = list
+					resolve(list)
+					return
+				}
+				loadLocalFile()
 			},
-			fail: () => resolve([])
+			fail: loadLocalFile
 		})
 	})
 }
@@ -230,10 +255,10 @@ export function loadLocalSeed() {
 
 async function recommendViaCloud(request) {
 	if (!cloudReady()) {
-		throw new ApiError('推荐服务暂时不可用', { type: 'network', channel: 'uniCloud' })
+		throw new ApiError('这会儿没能连上，请稍后重试', { type: 'network', channel: 'uniCloud' })
 	}
 	if (!isCloudHealthy()) {
-		throw new ApiError('推荐服务暂时不可用', {
+		throw new ApiError('这会儿没能连上，请稍后重试', {
 			type: 'network',
 			channel: 'uniCloud',
 			detail: describeCloudState()
@@ -251,7 +276,7 @@ async function recommendViaCloud(request) {
 		noteFailure(error, '[recommend]')
 		throw error instanceof ApiError
 			? error
-			: new ApiError('推荐服务暂时不可用', {
+			: new ApiError('这会儿没能连上，请稍后重试', {
 					type: 'network',
 					channel: 'uniCloud',
 					detail: String(error?.errMsg || error?.message || error)
@@ -259,7 +284,7 @@ async function recommendViaCloud(request) {
 	}
 	const payload = res?.result
 	if (!payload) {
-		throw new ApiError('推荐服务暂时不可用', { type: 'business', channel: 'uniCloud' })
+		throw new ApiError('这会儿没能连上，请稍后重试', { type: 'business', channel: 'uniCloud' })
 	}
 	if (payload.error) {
 		// 云端菜谱库为空（新空间未导数据）属于**可降级**的结构性故障，
@@ -335,11 +360,12 @@ export function mapRecipeRow(row) {
 		recipeId: row.recipeId || row.recipe_id || row._id,
 		name: row.name,
 		ingredients: row.ingredients || [],
+		ingredientDetails: row.ingredientDetails || [],
 		steps: row.steps || [],
 		minutes: row.minutes,
 		tags: row.tags || [],
 		// 菜品图路径（/static/images/recipes/R-0XX.jpg）；缺图时为空串，组件按无图渲染
-		image: row.image || '',
+		image: normalizeRecipeImage({ image: row.image || '' }).image,
 		reason: row.reason || '',
 		fitTags: row.fitTags || [],
 		source: row.source || 'db'
@@ -420,6 +446,36 @@ async function recommendViaLocal(request) {
 	}
 }
 
+async function recommendViaHttp(request) {
+	return new Promise((resolve, reject) => {
+		uni.request({
+			url: resolveApiUrl('/api/recommend'),
+			method: 'POST',
+			data: request,
+			timeout: TIMEOUT_MS,
+			success: (res) => {
+				const payload = res?.data
+				if (res.statusCode === 200 && payload && !payload.error) {
+					resolve({
+						id: payload.id ?? null,
+						recommendations: enrichRecommendations(payload.recommendations || [], request),
+						mode: payload.mode || 'rule-match',
+						channel: 'backend'
+					})
+					return
+				}
+				reject(new ApiError('这会儿没能连上，请稍后重试', { type: 'network', channel: 'backend' }))
+			},
+			fail: (error) =>
+				reject(new ApiError('这会儿没能连上，请稍后重试', {
+					type: 'network',
+					channel: 'backend',
+					detail: String(error?.errMsg || error?.message || error)
+				}))
+		})
+	})
+}
+
 // ============ 对外统一接口 ============
 
 /**
@@ -428,6 +484,15 @@ async function recommendViaLocal(request) {
  */
 async function getRecommendation(request) {
 	const attempts = []
+	if (apiBaseUrl()) {
+		try {
+			const result = await recommendViaHttp(request)
+			return { ...result, degraded: false, attempts }
+		} catch (err) {
+			attempts.push({ channel: 'backend', reason: err?.detail || err?.message })
+			console.warn('[channel] 独立后端不可用，改用本地规则：', err?.detail || err?.message)
+		}
+	}
 	if (!cloudReady()) return { ...await recommendViaLocal(request), degraded: false, attempts }
 
 	// 1) uniCloud 云函数
@@ -469,6 +534,10 @@ export async function requestRecommendation(request) {
 	const result = await getRecommendation(request)
 	saveLocalHistory(request, result)
 	return result
+}
+
+export function recordRecommendationHistory(request, response) {
+	saveLocalHistory(request, response)
 }
 
 /** 推荐历史仅保存在当前设备，并限制为最近50条。 */
@@ -523,12 +592,11 @@ export function normalizeHistoryRow(row) {
  * 加载顺序：uniCloud 云库 → 本地种子。
  */
 export async function ensureRecipePool() {
-	const mergeCustom = (recipes) => [...getCustomRecipes(), ...(recipes || [])]
 	try {
-		return mergeCustom(await fetchCloudRecipes())
+		return await fetchCloudRecipes()
 	} catch (err) {
 		console.warn('[pool] 云库不可用，改用本地种子：', err?.detail || err?.message)
-		return mergeCustom(await loadLocalSeed())
+		return await loadLocalSeed()
 	}
 }
 

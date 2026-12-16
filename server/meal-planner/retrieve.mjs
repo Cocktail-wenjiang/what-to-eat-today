@@ -25,6 +25,7 @@ export function loadRecipes() {
 			id: r.recipeId,
 			name: r.name,
 			ingredients: (r.ingredients || []).map((s) => String(s).trim()).filter(Boolean),
+			ingredientDetails: r.ingredientDetails || [],
 			minutes: Number(r.minutes) || 30,
 			tags: r.tags || [],
 			steps: r.steps || []

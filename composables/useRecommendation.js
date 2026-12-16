@@ -12,10 +12,11 @@
  */
 import { reactive, ref, computed, watch } from 'vue'
 import {
-	requestRecommendation,
 	requestHistory,
-	parseNaturalLanguage
+	parseNaturalLanguage,
+	recordRecommendationHistory
 } from '../api/client.js'
+import { requestMealPlan } from '../api/mealPlan.js'
 import { validateForm, toRequestPayload } from '../utils/validators.js'
 import { toImageDataUrl } from '../utils/image.js'
 import { useMealConversation } from './useMealConversation.js'
@@ -121,20 +122,27 @@ export function useRecommendation() {
 
 		try {
 			const payload = toRequestPayload(form)
-			const response = await requestRecommendation(payload)
+			const response = await requestMealPlan({
+				action: 'recommend',
+				servings: payload.servings,
+				maxMinutes: payload.max_minutes,
+				preference: payload.preference,
+				avoid: payload.allergy
+			})
 
 			results.value = response.recommendations || []
-			usedMode.value = response.mode || ''
+			usedMode.value = response.mode || 'ai-meal-plan'
 			status.value = results.value.length ? 'success' : 'empty'
 
 			// 推荐成功后刷新历史
+			if (results.value.length) recordRecommendationHistory(payload, response)
 			loadHistory()
 		} catch (err) {
 			status.value = 'error'
 			errorMessage.value =
 				err?.type === 'network'
-					? '服务暂时不可用，请稍后重试'
-					: err?.message || '推荐失败，请稍后重试'
+					? '这会儿没能连上，请稍后重试'
+					: err?.message || '这次没选好，请稍后重试'
 		} finally {
 			loading.value = false
 		}
@@ -191,7 +199,7 @@ export function useRecommendation() {
 		try {
 			// 本地路径先编码成 data URL；编码失败按请求失败处理（图片不可用）
 			if (!image && path) {
-				const encoded = await toImageDataUrl(path)
+				const encoded = await toImageDataUrl(path, payload.imageMime)
 				image = encoded?.dataUrl || ''
 				if (!image) throw new Error('这张图片暂时用不了，换一张试试')
 			}

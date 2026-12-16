@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const ignoredDirectories = new Set(['.git', '.hbuilderx', '.superpowers', 'node_modules', 'unpackage', 'tools', 'dist', 'output', '.playwright-cli', 'lab10', 'pm', 'superpowers'])
+const ignoredDirectories = new Set(['.git', '.hbuilderx', 'node_modules', 'unpackage', 'dist', 'output', '.playwright-cli'])
 const files = []
 
 async function collect(directory) {
@@ -39,7 +39,7 @@ for (const file of files) {
 
 let javascriptFiles = 0
 for (const file of files) {
-  if (!file.endsWith('.js') && !file.endsWith('.mjs')) continue
+  if (!['.js', '.mjs', '.cjs'].includes(path.extname(file))) continue
   const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' })
   if (result.status !== 0) {
     throw new Error(result.stderr || `${path.relative(root, file)} failed syntax check`)

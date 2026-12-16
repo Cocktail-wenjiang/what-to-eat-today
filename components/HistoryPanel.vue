@@ -22,15 +22,15 @@
 					</view>
 					<text class="history-cond">{{ preferenceSummary(item) }}</text>
 					<text class="history-result">{{ resultNames(item) }}</text>
-					<view class="history-replay" @tap="$emit('replay', item)">
+					<button role="button" tabindex="0" class="history-replay" @tap="$emit('replay', item)">
 						<text>用这组条件</text>
-					</view>
+					</button>
 				</view>
 			</view>
 
-			<view v-if="canExpand" class="history-toggle" @tap="expanded = !expanded">
+			<button role="button" tabindex="0" v-if="canExpand" class="history-toggle" :aria-expanded="expanded" @tap="expanded = !expanded">
 				<text>{{ expanded ? '收起 ↑' : `展开全部 ${items.length} 条 ↓` }}</text>
-			</view>
+			</button>
 		</view>
 	</view>
 </template>
@@ -77,16 +77,18 @@ function resultNames(item) {
 </script>
 
 <style scoped>
-.history-panel { margin-top: 28px; padding: 20px 0; border-top: 1px solid var(--archive-line); }
+.history-panel { position: relative; margin-top: 38px; padding: 28px; border: 1px solid var(--archive-line); background: var(--archive-card); box-shadow: var(--archive-shadow); }
 .history-head, .history-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.history-title { color: var(--archive-ink); font-size: 21px; font-weight: 700; }
+.history-title { color: var(--archive-ink); font-family: 'Songti SC', serif; font-size: 25px; font-weight: 700; }
 .history-count { color: var(--archive-soft); font-size: 14px; }
 .history-state { display: block; margin-top: 14px; color: var(--archive-soft); font-size: 14px; line-height: 1.8; }
 .history-list { margin-top: 12px; }
-.history-item { padding: 18px 0; border-bottom: 1px solid var(--archive-line); }
+.history-item { padding: 18px 0; border-bottom: 1px dashed var(--archive-line); }
 .history-time { color: var(--archive-ink); font-size: 14px; font-weight: 600; }
 .history-mode { color: var(--archive-soft); font-size: 12px; }
 .history-cond, .history-result { display: block; margin-top: 8px; color: var(--archive-soft); font-size: 14px; line-height: 1.75; }
 .history-cond { color: var(--archive-olive); }
-.history-replay, .history-toggle { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 12px; padding: 0 16px; border: 1px solid var(--archive-line); border-radius: 10px; color: var(--archive-olive); background: #fffefa; font-size: 14px; }
+.history-replay, .history-toggle { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 12px 0 0; padding: 8px 16px; border: 1px solid var(--archive-line); border-radius: 0; color: var(--archive-olive); background: #e3e8d8; font-size: 13px; }
+.history-toggle { width: 100%; background: transparent; }
+@media (max-width: 760px) { .history-panel { padding: 22px 18px; } .history-cond, .history-result, .history-time { font-size: 12px; } }
 </style>

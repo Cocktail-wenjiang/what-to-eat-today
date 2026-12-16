@@ -6,16 +6,18 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { RUN_DIR } from './config.mjs'
+import privacy from '../aiPrivacy.cjs'
 
 const SENSITIVE_FIELDS = new Set([
-	'input', 'text', 'raw', 'question', 'ingredients', 'avoid', 'nopantry', 'quantities'
+	'input', 'text', 'raw', 'question', 'ingredients', 'avoid', 'nopantry', 'quantities', 'message', 'content'
 ])
 
 function sanitizeLogData(value, key = '') {
-	if (process.env.LAB7_REDACT_LOGS === 'true' && SENSITIVE_FIELDS.has(key.toLowerCase())) {
+	if (process.env.LAB7_REDACT_LOGS !== 'false' && SENSITIVE_FIELDS.has(key.toLowerCase())) {
 		return '[已脱敏]'
 	}
 	if (Array.isArray(value)) return value.map((item) => sanitizeLogData(item))
+	if (typeof value === 'string') return privacy.redactPrivateText(value)
 	if (!value || typeof value !== 'object') return value
 	return Object.fromEntries(
 		Object.entries(value).map(([childKey, childValue]) => [

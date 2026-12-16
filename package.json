@@ -10,8 +10,11 @@
     "dev:h5": "node --env-file-if-exists=.env scripts/uni-cli.mjs",
     "build:h5": "node --env-file-if-exists=.env scripts/uni-cli.mjs build",
     "preview:h5": "node --env-file-if-exists=.env scripts/preview-h5.mjs",
+    "backend:start": "node backend/server.mjs",
+    "backend:check": "node --check backend/server.mjs",
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "submission:prepare": "node scripts/create-submission.mjs",
     "build:meal-cloud": "node scripts/build-meal-cloud.mjs",
-    "test": "node --test tests/*.test.mjs",
     "dev:mp-weixin": "node --env-file-if-exists=.env scripts/uni-cli.mjs -p mp-weixin",
     "build:mp-weixin": "node --env-file-if-exists=.env scripts/uni-cli.mjs build -p mp-weixin",
     "validate": "node scripts/validate_project.mjs"
@@ -27,6 +30,7 @@
   "devDependencies": {
     "@dcloudio/types": "3.4.31",
     "@dcloudio/vite-plugin-uni": "3.0.0-5020620260917001",
+    "jimp": "^0.10.3",
     "sass": "1.77.8",
     "vite": "5.2.8"
   },

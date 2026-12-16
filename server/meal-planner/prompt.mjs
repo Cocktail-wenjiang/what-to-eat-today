@@ -4,7 +4,7 @@
  * 三个版本放在同一文件里，是为了让「每一版到底改了什么」可以逐句对照，
  * 而不是散落在多次提交的 diff 里。
  *
- * v1 的问题（评测暴露，见报告 3.5/3.6）：
+ * v1 的问题（评测暴露）：
  *   1. 抽食材不做归一，用户说「西红柿」，库里 36 道番茄菜一道也进不了候选；
  *   2. 选菜不要求引用，理由与候选对不上时无从核查；
  *   3. 没有「信息不足 / 超出范围」的出口，候选为空时仍然硬凑菜。
@@ -98,7 +98,7 @@ export const SELECT_SYSTEM_V3 = `你是配餐助手。下面是用户手头的�
 
 规则：
 - recipeId 与 cite 必须来自候选列表，cite 写该菜对应的编号（不带方括号），不能自己编；
-- reason 不超过 30 字，写清「用到哪几样、缺什么」；
+- reason 不超过 30 字，写清「用到哪几样、缺什么」，语气平实具体，不夸赞、不重复菜名；
 - 用户说了忌口，含忌口食材的候选一律不选；
 - 候选非空但全部缺料时，选缺料最少的1到2道，并明确缺什么；这些会被系统放入“需要补充后再做”，不能因为缺料返回空数组；
 - 不得把几道菜各自使用的食材数量相加后声称够一餐，也不得把食材种类齐全说成份量足够；
@@ -118,10 +118,12 @@ export const RAW_SYSTEM = `你是家常菜助手。根据用户描述的现有�
 const PARSE_SYSTEM = { v1: PARSE_SYSTEM_V1, v2: PARSE_SYSTEM_V2, v3: PARSE_SYSTEM_V3 }
 const SELECT_SYSTEM = { v1: SELECT_SYSTEM_V1, v2: SELECT_SYSTEM_V2, v3: SELECT_SYSTEM_V3 }
 
+import privacy from '../aiPrivacy.cjs'
+
 export function buildParseMessages(version, input) {
 	return [
 		{ role: 'system', content: PARSE_SYSTEM[version] || PARSE_SYSTEM_V1 },
-		{ role: 'user', content: input }
+		{ role: 'user', content: privacy.redactPrivateText(input) }
 	]
 }
 
@@ -141,13 +143,13 @@ export function buildSelectMessages(version, input, req, cands, lines) {
 	].filter((s) => s !== '')
 	return [
 		{ role: 'system', content: SELECT_SYSTEM[version] || SELECT_SYSTEM_V1 },
-		{ role: 'user', content: parts.join('\n') }
+		{ role: 'user', content: privacy.redactPrivateText(parts.join('\n')) }
 	]
 }
 
 export function buildRawMessages(input) {
 	return [
 		{ role: 'system', content: RAW_SYSTEM },
-		{ role: 'user', content: input }
+		{ role: 'user', content: privacy.redactPrivateText(input) }
 	]
 }

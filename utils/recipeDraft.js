@@ -39,7 +39,7 @@ export function createCustomRecipe(draft = {}, createdAt = new Date().toISOStrin
 		ingredients: splitDraftItems(draft.ingredientsText),
 		steps: splitDraftItems(draft.stepsText),
 		tags: tags.length ? tags : ['自制'],
-		image: '',
+		image: String(draft.image || ''),
 		source: 'custom',
 		createdAt
 	}

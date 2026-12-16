@@ -1,5 +1,7 @@
 'use strict'
 
+const { redactPrivateText } = require('./privacy.cjs')
+
 /**
  * 拍照识材云函数：一张图 → 只认食材 → 联网找做法 → 固定格式返回
  *
@@ -61,7 +63,7 @@ const LIMITS = {
   /** 最多返回几道菜 */
   maxDishes: 3,
   /** 每道菜最多几条步骤 */
-  maxSteps: 10,
+  maxSteps: 20,
 
   // ---- 时间预算（单位 ms） ----
   // 关系必须严格递增：单次外呼 ≤ 该段预算 < 云函数超时(60s) < 客户端超时(65s)。
@@ -146,7 +148,8 @@ const EXTRACT_PROMPT =
   '"uses":["用到的食材"],"steps":["步骤，一条一句"],"tips":"一句话要点，可为空串","sourceIndex":资料编号}]}。' +
   '要求：' +
   '1) 最多 3 道菜，优先选主要食材用得最多的；' +
-  '2) steps 3-6 条，每条不超过 40 字，写清火候与顺序；' +
+  '2) 保留资料中的完整制作顺序，按切配、腌制、烹调、熟度检查和出锅拆成可操作的步骤，通常 6-12 条，最多 20 条，每条不超过 160 字；' +
+  '资料提供的用量、切配尺寸、火候、温度、时长与熟度状态都应保留，分次用料写清各次用量，资料没有给出的数字不要编造；' +
   '3) uses 只能写用户现有的食材；' +
   '4) minutes 按资料里的时间估，资料没写就按步骤数量合理给整数；' +
   '5) 资料不足以支撑一道完整菜谱时，dishes 返回空数组，不要凑；' +
@@ -172,7 +175,7 @@ function clamp(value, min, max) {
 }
 
 function cleanText(value, maxLength) {
-  return String(value == null ? '' : value).trim().slice(0, maxLength)
+  return redactPrivateText(String(value == null ? '' : value).trim()).slice(0, maxLength)
 }
 
 function firstNonEmpty(...values) {
@@ -827,7 +830,7 @@ async function extractDishes(ingredients, pages, config, timeoutMs = LIMITS.extr
   const body = {
     model: config.extractModel,
     temperature: 0,
-    max_tokens: 700,
+    max_tokens: 2200,
     messages: [
       { role: 'system', content: EXTRACT_PROMPT },
       { role: 'user', content: `现有食材：${names.join('、')}\n\n${ctx}` }
@@ -853,7 +856,7 @@ async function extractDishes(ingredients, pages, config, timeoutMs = LIMITS.extr
     if (!page) continue
 
     const steps = (Array.isArray(raw.steps) ? raw.steps : [])
-      .map((step) => cleanText(step, 60))
+      .map((step) => cleanText(step, 240))
       .filter(Boolean)
       .slice(0, LIMITS.maxSteps)
     if (steps.length < 2) continue
@@ -935,7 +938,7 @@ exports.main = async (event) => {
 
   const config = readConfig()
   if (!config.apiKey) {
-    return failResult('MODEL_UNAVAILABLE', '识图服务这会儿没配置好，先用下面的条件推荐吧', meta)
+    return failResult('MODEL_UNAVAILABLE', '拍照识材这会儿还没准备妥当，稍后再试试吧', meta)
   }
   meta.model = config.visionModel
 

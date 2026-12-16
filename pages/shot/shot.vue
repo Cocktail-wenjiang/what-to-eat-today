@@ -1,28 +1,13 @@
 <template>
 	<view class="shot-shell">
-		<!-- ===== 顶部品牌栏（与全站一致） ===== -->
-		<view class="shot-topbar">
-			<button role="button" tabindex="0" aria-label="返回上一页" class="shot-back" @tap="goBack"><image class="shot-back-icon" src="/static/icons/chevron-left.svg" mode="aspectFit" /></button>
-			<view class="brand">
-				<view class="brand-mark"><text>食</text></view>
-				<view class="brand-text">
-					<text class="brand-name">拍图做菜</text>
-					<text class="brand-sub">从手边食材，到一桌好菜</text>
-				</view>
-			</view>
-
-		</view>
-
-		<view class="shot-head">
-
-			<text class="shot-title">让食材，给你一点灵感。</text>
-			<text class="shot-hint">拍清楚手边的食材，帮你找找今天能做的菜。</text>
-		</view>
-
+  <SiteHeader active="shot" />
+  <view class="shot-workspace scrap-container">
+   <view class="shot-introduction"><button role="button" tabindex="0" class="scrap-link shot-back" aria-label="返回上一页" @tap="goBack">← 返回上一页</button><text class="scrap-eyebrow">A SNAPSHOT OF INSPIRATION</text><text class="shot-cover-title">灵感，<text>就在镜头里。</text></text><text class="scrap-description">把手边的食材拍下来，<text>看看今天能拼出怎样的一餐。</text></text><view class="shot-instructions"><view><text class="instruction-mark">☀</text><view><text>找一点好光线</text><text>明亮、清晰，更容易认出食材。</text></view></view><view><text class="instruction-mark">⊞</text><view><text>把食材放在一起</text><text>让每一样都完整出现在画面里。</text></view></view><view><text class="instruction-mark">↗</text><view><text>剩下的，交给灵感</text><text>查看食材，再翻翻能做的菜。</text></view></view></view></view>
+   <view class="shot-main">
 		<!-- ===== 选图 / 预览 ===== -->
 		<view class="shot-stage">
 			<button role="button" tabindex="0" v-if="!photoPath" class="shot-drop" @tap="pick">
-				<image class="shot-drop-photo" src="/static/images/app/home-editorial-v1.jpg" mode="aspectFill" /><view class="shot-drop-shade" /><view class="shot-camera"><image src="/static/icons/camera.svg" mode="aspectFit" /></view>
+				<view class="viewfinder-corner corner-tl" /><view class="viewfinder-corner corner-tr" /><view class="viewfinder-corner corner-bl" /><view class="viewfinder-corner corner-br" /><view class="shot-camera"><image src="/static/icons/camera.svg" mode="aspectFit" /></view>
 				<text class="shot-drop-title">拍一张或从相册选</text>
 				<text class="shot-drop-hint">把食材放在一起，拍清楚就好</text>
 			</button>
@@ -109,6 +94,9 @@
 		</view>
 
 		<text class="shot-footnote">光线明亮、食材清晰，识别会更准确。结果供做饭时参考。</text>
+   </view>
+  </view>
+  <BottomTabbar active="shot" />
 	</view>
 </template>
 
@@ -127,6 +115,9 @@
  *      不冒充联网结果。
  */
 import { ref, computed, onUnmounted } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import SiteHeader from '../../components/SiteHeader.vue'
+import BottomTabbar from '../../components/BottomTabbar.vue'
 import { choosePhoto } from '../../utils/image.js'
 import { requestDishFromPhoto, fallbackDishesFromLocal } from '../../api/visionRecipe.js'
 
@@ -136,7 +127,7 @@ const dishes = ref([])
 const message = ref('')
 const failed = ref(false)
 const working = ref(false)
-/** 兜底来源说明：非空表示这次的结果来自本地菜谱库 */
+/** 兜底来源说明：非空表示这次的结果来自本机菜谱 */
 const sourceNote = ref('')
 
 /**
@@ -165,6 +156,13 @@ function stopStages() {
 }
 
 onUnmounted(stopStages)
+
+onLoad((options) => {
+	const selectedPhoto = typeof options?.photo === 'string' ? options.photo : ''
+	if (!selectedPhoto) return
+	photoPath.value = selectedPhoto
+	run()
+})
 
 function goBack() {
 	uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/index/index' }) })
@@ -219,7 +217,7 @@ async function run() {
 		if (local.length) {
 			dishes.value = local
 			failed.value = false
-			sourceNote.value = '联网这次没搜到合适的菜谱，下面几道来自本地菜谱库。'
+			sourceNote.value = '这次没在网上翻到合适的菜谱，下面几道来自本机菜谱。'
 			message.value = ''
 		} else {
 			failed.value = true
@@ -236,7 +234,7 @@ async function run() {
 /** 打开来源：H5 直接新窗口；小程序/App 没有外链能力，复制到剪贴板并提示 */
 function openSource(source) {
 	if (!source || !source.url) {
-		uni.showToast({ title: '这条来自本地菜谱库', icon: 'none' })
+		uni.showToast({ title: '这道来自本机菜谱', icon: 'none' })
 		return
 	}
 	// #ifdef H5
@@ -311,4 +309,41 @@ function openSource(source) {
 .shot-footnote { display: block; margin: 17px 28px 0; color: var(--archive-soft); font-size: 10px; line-height: 1.8; text-align: center; }
 @media (min-width: 700px) { .shot-stage { max-width: 570px; } .shot-drop, .shot-preview { height: 390px; } .shot-actions { max-width: 570px; } }
 @media (prefers-reduced-motion: reduce) { .shot-dot { animation: none; } }
+
+.shot-shell { max-width: none; padding-bottom: 45px; background: transparent; }
+.shot-workspace { display: grid; grid-template-columns: .85fr 1.15fr; gap: 65px; padding-top: 30px; align-items: start; }
+.shot-introduction { position: sticky; top: 22px; }
+.shot-back { display: inline-flex; width: auto; padding: 0; margin: 0 0 24px; font-size: 11px; }
+.shot-cover-title { display: block; margin: 25px 0 24px; font-size: clamp(44px,5vw,66px); font-weight: 850; letter-spacing: -.06em; line-height: 1.3; }
+.shot-cover-title text { display: table; margin-top: 3px; padding: 0 10px 5px; background: var(--archive-olive); color: #fff6dc; transform: rotate(-3deg); }
+.shot-introduction .scrap-description text { display: block; }
+.shot-instructions { display: flex; flex-direction: column; gap: 25px; margin-top: 38px; padding-top: 24px; border-top: 1px dashed #b1baa0; }
+.shot-instructions > view { display: flex; align-items: center; gap: 17px; }
+.instruction-mark { width: 35px; color: var(--archive-tomato); font-size: 31px; text-align: center; }
+.shot-instructions > view > view > text { display: block; font-size: 14px; font-family: 'Songti SC', serif; font-weight: 700; }
+.shot-instructions > view > view > text + text { margin-top: 3px; font-size: 10px; color: var(--archive-soft); font-family: inherit; font-weight: 400; }
+.shot-main { padding-top: 35px; min-width: 0; }
+.shot-stage { position: relative; margin: 0; padding: 14px 14px 32px; background: #fffcf2; box-shadow: 5px 6px 0 #252c251c; transform: rotate(1.5deg); }
+.shot-stage::before { content: ''; position: absolute; z-index: 1; top: -11px; left: 38%; width: 92px; height: 26px; background: #bdc6a28c; transform: rotate(-7deg); }
+.shot-stage::after { content: '把今天的食材，装进这一格。'; position: absolute; bottom: 7px; right: 20px; font-family: 'KaiTi', serif; font-size: 12px; color: #7d826f; }
+.shot-drop { height: 375px; border-radius: 0; background: #dce4d7; border: 1px solid #bdc9b3; }
+.viewfinder-corner { position: absolute; width: 34px; height: 34px; border-color: #7b9073; border-style: solid; }
+.corner-tl { top: 22px; left: 22px; border-width: 2px 0 0 2px; } .corner-tr { top: 22px; right: 22px; border-width: 2px 2px 0 0; } .corner-bl { bottom: 22px; left: 22px; border-width: 0 0 2px 2px; } .corner-br { bottom: 22px; right: 22px; border-width: 0 2px 2px 0; }
+.shot-camera { width: 83px; height: 83px; border-radius: 0; border: 1px solid var(--archive-olive); background: #fff9e9; box-shadow: 4px 4px 0 #647e58; transform: rotate(-7deg); }
+.shot-camera image { width: 38px; height: 38px; }
+.shot-drop-title { font-family: 'Songti SC', serif; font-size: 23px; font-weight: 700; margin-top: 10px; }
+.shot-drop-hint { color: #6c7863; font-size: 11px; }
+.shot-preview { height: 375px; border-radius: 0; }
+.shot-actions { margin: 26px 0 0; }
+.shot-action { border: 1px solid var(--archive-olive); border-radius: 0; color: var(--archive-olive); }
+.shot-action-primary { background: var(--archive-olive); color: #fff8e8; box-shadow: 3px 3px 0 #252c25; }
+.shot-footnote { margin-right: 0; margin-left: 0; }
+.shot-block { margin: 30px 0 0; }
+.shot-block-title { font-family: 'Songti SC', serif; font-size: 25px; }
+.shot-chip { border-radius: 0; background: #e0e6d4; border: 1px solid #c0caaa; }
+.shot-card { border: 1px solid #d0d1bf; margin-top: 16px; padding: 24px; background: #fffcf2; box-shadow: 4px 4px 0 #252c250c; }
+.shot-card-index { color: var(--archive-tomato); }
+.shot-uses, .shot-tips, .shot-message { border-radius: 0; }
+.shot-message { margin: 25px 0 0; border-left: 3px solid var(--archive-tomato); }
+@media (max-width: 760px) { .shot-shell { padding-bottom: calc(100px + env(safe-area-inset-bottom)); } .shot-workspace { grid-template-columns: 1fr; gap: 12px; padding-top: 18px; } .shot-introduction { position: relative; top: auto; } .shot-back { margin-bottom: 17px; } .shot-cover-title { font-size: 45px; margin: 18px 0 20px; } .shot-instructions { flex-direction: row; gap: 10px; margin-top: 25px; padding-top: 17px; } .shot-instructions > view { flex: 1; flex-direction: column; align-items: flex-start; gap: 5px; } .instruction-mark { font-size: 24px; width: auto; } .shot-instructions > view > view > text { font-size: 11px; } .shot-instructions > view > view > text + text { display: none; } .shot-main { padding-top: 22px; } .shot-stage { padding: 10px 10px 30px; } .shot-drop, .shot-preview { height: 290px; } .shot-camera { width: 68px; height: 68px; } .shot-camera image { width: 30px; height: 30px; } .shot-drop-title { font-size: 21px; } .shot-drop-hint { font-size: 10px; } .shot-card { padding: 20px 16px; } }
 </style>

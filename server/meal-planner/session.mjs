@@ -3,7 +3,7 @@
  *
  * 只存最小必要信息：上次的输入、抽出的需求、已经给过的菜。
  * 不存候选列表——候选由检索现场重算，避免状态与菜谱库不同步。
- * 一次会话一个文件，放在 output/lab7/sessions/，与运行日志同目录层级。
+ * 一次会话一个文件，放在运行输出目录的 sessions/ 下，与运行日志同层级。
  */
 import fs from 'node:fs'
 import path from 'node:path'

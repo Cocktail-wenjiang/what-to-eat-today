@@ -27,6 +27,22 @@
             "title": "烹饪步骤",
             "description": "详细制作过程，按顺序排列"
         },
+        "ingredientDetails": {
+            "bsonType": "array",
+            "title": "准备食材及用量",
+            "description": "主料、辅料和调味料的名称、数量、单位及参考用量标记",
+            "items": {
+                "bsonType": "object",
+                "required": ["name", "amount", "unit"],
+                "properties": {
+                    "name": { "bsonType": "string" },
+                    "amount": { "bsonType": "double" },
+                    "unit": { "bsonType": "string" },
+                    "estimated": { "bsonType": "bool" },
+                    "note": { "bsonType": "string" }
+                }
+            }
+        },
         "minutes": {
             "bsonType": "int",
             "title": "预计用时",

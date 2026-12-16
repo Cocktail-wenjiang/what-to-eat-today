@@ -20,8 +20,10 @@ function readStorage() {
 function persist() {
 	try {
 		uni.setStorageSync(STORAGE_KEY, JSON.stringify(customRecipes.value))
+		return true
 	} catch (error) {
 		console.warn('[custom-recipes] 保存失败：', error?.message)
+		return false
 	}
 }
 
@@ -41,8 +43,12 @@ export function useCustomRecipes() {
 		if (customRecipes.value.some((item) => item.recipeId === recipe.recipeId)) {
 			recipe.recipeId = `${recipe.recipeId}-${Date.now().toString(36).slice(-4)}`
 		}
-		customRecipes.value = [recipe, ...customRecipes.value]
-		persist()
+		const previous = customRecipes.value
+		customRecipes.value = [recipe, ...previous]
+		if (!persist()) {
+			customRecipes.value = previous
+			return { recipe: null, errors: { storage: '本机存储空间不足，请移除部分菜谱后再试' } }
+		}
 		return { recipe, errors: {} }
 	}
 
@@ -50,8 +56,12 @@ export function useCustomRecipes() {
 		if (!recipeId) return false
 		const next = customRecipes.value.filter((recipe) => recipe.recipeId !== recipeId)
 		if (next.length === customRecipes.value.length) return false
+		const previous = customRecipes.value
 		customRecipes.value = next
-		persist()
+		if (!persist()) {
+			customRecipes.value = previous
+			return false
+		}
 		return true
 	}
 

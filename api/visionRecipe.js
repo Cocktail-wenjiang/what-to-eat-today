@@ -41,10 +41,10 @@ function withTimeout(promise, ms) {
  */
 export async function requestDishFromPhoto(filePath, note = '') {
 	if (!cloudCallsEnabled() || typeof uniCloud === 'undefined' || typeof uniCloud.callFunction !== 'function') {
-		throw Object.assign(new Error('拍照找菜这会儿用不了，先用手动条件吧'), { type: 'network' })
+		throw Object.assign(new Error('拍照识材这会儿用不了，稍后再试试吧'), { type: 'network' })
 	}
 	if (!isCloudHealthy()) {
-		throw Object.assign(new Error('拍照找菜这会儿用不了，先用手动条件吧'), {
+		throw Object.assign(new Error('拍照识材这会儿用不了，稍后再试试吧'), {
 			type: 'network',
 			detail: describeCloudState()
 		})
@@ -61,7 +61,7 @@ export async function requestDishFromPhoto(filePath, note = '') {
 	} catch (error) {
 		const kind = noteFailure(error, '[vision-recipe]')
 		throw Object.assign(
-			new Error(kind === 'quota' ? '拍照找菜这会儿用不了，先用手动条件吧' : '网络似乎不太顺畅，请稍后重试'),
+			new Error(kind === 'quota' ? '拍照识材这会儿用不了，稍后再试试吧' : '网络似乎不太顺畅，请稍后重试'),
 			{ type: kind === 'quota' ? 'network' : 'timeout', detail: String(error?.errMsg || error?.message || error) }
 		)
 	}
@@ -103,8 +103,8 @@ export async function fallbackDishesFromLocal(ingredients) {
 		minutes: Number(recipe.minutes) || null,
 		difficulty: (recipe.steps || []).length > 6 ? '中等' : '简单',
 		uses: have,
-		steps: (recipe.steps || []).slice(0, 8),
-		tips: `用到手边的 ${have.join('、')}，覆盖 ${Math.round(coverage * 100)}% 主料`,
-		source: { title: '本地菜谱库', url: '' }
+		steps: recipe.steps || [],
+		tips: `用上了手边的 ${have.join('、')}，主料凑齐了 ${Math.round(coverage * 100)}%`,
+		source: { title: '本机菜谱', url: '' }
 	}))
 }

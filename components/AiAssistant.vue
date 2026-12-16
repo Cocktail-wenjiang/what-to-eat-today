@@ -1,22 +1,42 @@
 <template>
-	<!-- ===== 悬浮纸签（面板打开时隐藏，避免从遮罩下透出） ===== -->
+	<!-- ===== 贴边悬浮窗（面板打开时隐藏，避免从遮罩下透出） =====
+	     展开态是可拖动的「问」纸签；松手会吸附到最近的屏幕边缘并收进侧边栏，鼠标移开也会自动收回。
+	     收起后只在屏幕边缘留一条窄书签，悬停（桌面）或点击再滑出来。 -->
 	<view
 		v-if="!visible"
+		ref="dockRoot"
 		class="ai-fab"
-		:class="{ 'ai-fab-dragging': fabDragging, 'ai-fab-snapping': fabSnapping, 'ai-fab-left': fabEdgeSide === 'left' }"
+		:class="{
+			'ai-fab-dragging': fabDragging,
+			'ai-fab-snapping': fabSnapping,
+			'ai-fab-left': fabEdgeSide === 'left',
+			'ai-fab-folded': fabFolded
+		}"
 		:style="fabStyle"
-		@pointerdown.stop.prevent="startFabDrag"
-		@pointermove.stop="moveFabDrag"
-		@pointerup.stop="endFabDrag"
-		@pointercancel.stop="endFabDrag"
+		@mousedown.stop.prevent="startFabDrag"
 		@touchstart.stop="startFabDrag"
 		@touchmove.stop="moveFabDrag"
 		@touchend.stop="endFabDrag"
 		@touchcancel.stop="endFabDrag"
+		@mouseenter="handleDockEnter"
+		@mouseleave="handleDockLeave"
 	>
+		<!-- 收进侧边栏：贴边的窄书签 -->
+		<button
+			v-if="fabFolded"
+			role="button"
+			tabindex="0"
+			class="ai-dock-handle"
+			aria-label="展开选菜助手悬浮窗"
+			@tap.stop="handleDockHandleTap"
+		>
+			<text class="ai-dock-handle-label" aria-hidden="true">问</text>
+			<text class="ai-dock-handle-arrow" aria-hidden="true">{{ fabEdgeSide === 'left' ? '›' : '‹' }}</text>
+		</button>
 
-		<button role="button" tabindex="0" class="ai-dock-action ai-dock-ask" aria-label="打开选菜助手" @tap.stop="handleFabTap">
-			<image class="ai-dock-icon" src="/static/icons/message-circle-more.svg" mode="aspectFit" />
+		<!-- 展开态：「问」纸签 -->
+		<button v-else role="button" tabindex="0" class="ai-dock-action ai-dock-ask" aria-label="打开选菜助手" @tap.stop="handleFabTap">
+			<text class="ai-dock-label" aria-hidden="true">问</text>
 		</button>
 	</view>
 
@@ -27,11 +47,11 @@
 		<view ref="assistantPanel" class="ai-panel" role="dialog" aria-modal="true" aria-label="选菜助手" tabindex="-1">
 			<!-- 头部：只留标题与两个动作，不堆说明文字 -->
 			<view class="ai-head">
-				<view class="ai-head-main">
-					<text class="ai-head-title">今天，做点什么？</text><text class="ai-head-sub">说说手头食材，帮你挑一顿好饭。</text>
+				<view class="ai-head-main"><text class="ai-studio-label">THE MEAL STUDIO / 选餐工作台</text>
+					<text class="ai-head-title">把这一餐，安排明白。</text><text class="ai-head-sub">说说手头食材，帮你挑一顿好饭。</text>
 				</view>
 				<view class="ai-head-actions">
-					<button role="button" tabindex="0" v-if="messages.length" class="ai-head-button" :disabled="parsing" @tap="$emit('reset-chat')">
+					<button role="button" tabindex="0" v-if="messages.length" class="ai-head-button" :disabled="parsing" @tap="resetChat">
 						<text>新对话</text>
 					</button>
 					<button role="button" tabindex="0" class="ai-head-button ai-head-close" aria-label="关闭选菜助手" @tap="$emit('close')"><image class="ui-icon" src="/static/icons/x.svg" mode="aspectFit" aria-hidden="true" /></button>
@@ -53,7 +73,7 @@
 			>
 				<!-- 空状态：只给引导语与几个可点的例子 -->
 				<view v-if="!messages.length" class="ai-empty">
-					<view class="ai-welcome-icon"><image src="/static/icons/sparkles-selected.svg" mode="aspectFit" /></view><text class="ai-empty-title">{{ mode === 'meal' ? '打开冰箱，灵感就来了。' : '这顿饭，按你的节奏来。' }}</text>
+					<view class="ai-welcome-icon"><image src="/static/icons/book-open-selected.svg" mode="aspectFit" /></view><text class="ai-empty-title">{{ mode === 'meal' ? '打开冰箱，灵感就来了。' : '这顿饭，按你的节奏来。' }}</text>
 					<text class="ai-empty-hint">{{ mode === 'meal' ? '说说冰箱里有什么，直接选菜、查看做法。数量和用完的调料也可以一起说。' : '说人数、用时和口味，帮你填好首页的筛选条件。' }}</text>
 					<view class="ai-phrase-row">
 						<button role="button" tabindex="0"
@@ -90,13 +110,12 @@
 						<view v-if="item.pending" class="ai-waiting">
 							<view class="ai-typing"><view class="ai-dot" /><view class="ai-dot" /><view class="ai-dot" /></view>
 							<text class="ai-pending-hint">{{ mode === 'meal' ? '正在根据食材选菜，请稍等…' : '正在整理条件…' }}</text>
-							<text v-if="item.taskId" class="ai-task-id">任务 {{ item.taskId }}</text>
-							<text v-if="slowWaiting" class="ai-pending-slow">还在处理，模型有时需要半分钟，可以再等一会</text>
+							<text v-if="slowWaiting" class="ai-pending-slow">还在翻菜谱，可能需要半分钟，再等一小会儿吧</text>
 							<button role="button" tabindex="0" class="ai-cancel" @tap="$emit('cancel')">放弃等待</button>
 						</view>
 						<text v-else-if="item.text" class="ai-bubble-text">{{ item.text }}</text>
 						<view v-if="item.degraded" class="ai-degraded">
-							<text class="ai-degraded-text">规则匹配结果（选菜服务暂不可用，本次暂不支持换一道）</text>
+							<text class="ai-degraded-text">这次是按食材快速筛的，不如平时细致，暂时也不能换一道</text>
 						</view>
 						<view v-if="item.error" class="ai-bubble-actions">
 							<button role="button" tabindex="0" class="ai-bubble-action" :disabled="parsing" @tap="$emit('retry')">重试</button>
@@ -143,15 +162,29 @@
 				<view class="ai-attach-clear" @tap="clearPhoto"><text>移除</text></view>
 			</view>
 
+			<view v-if="photoEncoding" class="ai-voice-status" role="status" aria-live="polite"><text>正在读取图片…</text></view>
+			<view v-if="voiceStatus" class="ai-voice-status" :class="{ 'ai-voice-error': voiceError }" role="status" aria-live="polite">
+				<text>{{ voiceStatus }}</text>
+			</view>
 			<!-- 输入条 -->
 			<view class="ai-composer">
 				<button role="button" tabindex="0" v-if="mode === 'conditions'" class="ai-composer-photo" :disabled="parsing" aria-label="选择食材图片" @tap="pickPhoto"><image class="ui-icon" src="/static/icons/camera.svg" mode="aspectFit" aria-hidden="true" /></button>
+				<button
+					role="button"
+					tabindex="0"
+					class="ai-voice-button"
+					:class="{ 'ai-voice-active': voiceActive }"
+					:disabled="parsing || voiceState === 'processing'"
+					:aria-label="voiceActive ? '结束语音输入' : '开始语音输入'"
+					:aria-pressed="voiceActive"
+					@tap="toggleVoice"
+				><text>{{ voiceActive ? '结束' : '语音' }}</text></button>
 				<view class="ai-composer-field">
 					<input
 						class="ai-composer-input"
 						type="text"
 						v-model="draft"
-						:disabled="parsing"
+						:disabled="parsing || voiceActive"
 						:placeholder="mode === 'meal' ? '有什么食材？几个人吃？' : '人数、用时和口味'"
 						placeholder-style="color: #666d65"
 						aria-label="输入食材或用餐要求"
@@ -191,7 +224,9 @@
  *  - 可见性由页面持有，因为「关闭时展示提示条」需要页面拿到最终条件。
  */
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { choosePhoto } from '../utils/image.js'
+import { onHide } from '@dcloudio/uni-app'
+import { choosePhoto, toImageDataUrl } from '../utils/image.js'
+import { createSpeechInput } from '../utils/speechInput.js'
 
 /** 输入长度上限，与云函数的 maxText 保持一致 */
 const AI_MAX_LEN = 120
@@ -244,25 +279,109 @@ watch(
 
 /** 输入框草稿（组件内部状态，不写入表单草稿） */
 const draft = ref('')
-/** 待发送图片的本地路径，仅用于预览 */
-const photoPath = ref('')
-watch(() => props.mode, () => {
-	draft.value = ''
-	photoPath.value = ''
+const voiceState = ref('idle')
+const voicePreview = ref('')
+const voiceError = ref('')
+const voiceActive = computed(() => voiceState.value !== 'idle')
+const voiceStatus = computed(() => {
+	if (voiceError.value) return voiceError.value
+	if (voiceState.value === 'starting') return '正在打开麦克风，请允许使用麦克风'
+	if (voiceState.value === 'processing') return '正在整理识别文字…'
+	if (voiceState.value === 'listening') return voicePreview.value || '正在听，请说普通话，点击“结束”完成输入'
+	return ''
+})
+let voicePrefix = ''
+const voiceInput = createSpeechInput({
+	onText(text) {
+		draft.value = (voicePrefix + text).slice(0, AI_MAX_LEN)
+		if (voicePrefix.length + text.length >= AI_MAX_LEN) {
+			voiceInput.stop()
+			voiceError.value = `已达到${AI_MAX_LEN}字上限，请确认后发送`
+		}
+	},
+	onState(state) { voiceState.value = state },
+	onPreview(text) { voicePreview.value = text },
+	onError(message) { voiceError.value = message }
 })
 
-/** 悬浮纸签位置：首次使用沿用 CSS 默认位，拖动后改用 viewport 坐标并持久化。 */
-const FAB_STORAGE_KEY = 'ai-assistant-dock-position'
-const FAB_WIDTH = 56
-const FAB_HEIGHT = 56
-const FAB_EDGE_GAP = 0
-const FAB_BOTTOM_GAP = 100
-const fabPosition = ref({ x: null, y: null })
+function toggleVoice() {
+	if (props.parsing) return
+	if (voiceActive.value) {
+		voiceInput.stop()
+		return
+	}
+	voiceError.value = ''
+	voicePrefix = draft.value
+	if (voicePrefix.length >= AI_MAX_LEN) {
+		voiceError.value = `输入已达到${AI_MAX_LEN}字上限，请删减后再使用语音`
+		return
+	}
+	voiceInput.start()
+}
+
+function cancelVoice() {
+	voiceInput.cancel()
+	voiceError.value = ''
+}
+
+function resetChat() {
+	cancelVoice()
+	draft.value = ''
+	emit('reset-chat')
+	releasePendingPhoto()
+}
+
+watch(() => [props.visible, props.mode, props.parsing], cancelVoice, { flush: 'sync' })
+onHide(cancelVoice)
+onUnmounted(() => voiceInput.cancel())
+/** 待发送图片的本地路径，仅用于预览 */
+const photoPath = ref('')
+const photoMime = ref('')
+const photoEncoding = ref(false)
+let photoGeneration = 0
+
+function releasePendingPhoto() {
+	photoGeneration++
+	photoPath.value = ''
+	photoMime.value = ''
+	photoEncoding.value = false
+}
+
+watch(() => props.mode, () => {
+	draft.value = ''
+	releasePendingPhoto()
+})
+onUnmounted(releasePendingPhoto)
+watch(() => props.visible, (visible) => {
+	if (!visible) releasePendingPhoto()
+})
+
+/** 贴边悬浮窗：展开时是可拖动的「问」纸签，可以随意拖到页面任意位置停留；
+ *  拖到左右屏幕边缘松手才会吸附并收进侧边，收成一条窄书签（26×62），悬停或点击再滑出来。
+ *  位置、所在边、是否收起持久化在本地，刷新后保持。 */
+const DOCK_STORAGE_KEY = 'ai-assistant-dock'
+const LEGACY_DOCK_KEY = 'ai-assistant-dock-position'
+const FAB_WIDTH = 50
+const FAB_HEIGHT = 50
+const FOLD_WIDTH = 26
+const FOLD_HEIGHT = 62
+const DOCK_EDGE_GAP = 12
+const DOCK_BOTTOM_GAP = 96
+const DOCK_TOP_GAP = 8
+/** 松手时离屏幕左/右边缘不超过这个距离才算「拖到侧边」，否则就停在原地 */
+const DOCK_SNAP = 24
+
+const dockRoot = ref(null)
 const fabEdgeSide = ref('right')
+/** 是否贴边：贴边时鼠标移开自动收回侧边栏，自由摆放时一直留在原处 */
+const fabDocked = ref(true)
+const fabFolded = ref(true)
 const fabDragging = ref(false)
 const fabSnapping = ref(false)
 const fabMoved = ref(false)
 const suppressFabTap = ref(false)
+const fabPosition = ref({ x: null, y: null })
+const viewportSize = ref({ width: 0, height: 0 })
 const fabDrag = {
 	startX: 0,
 	startY: 0,
@@ -271,8 +390,22 @@ const fabDrag = {
 	viewportWidth: 0,
 	viewportHeight: 0
 }
+
 const fabStyle = computed(() => {
-	if (fabPosition.value.x === null || fabPosition.value.y === null) return {}
+	const viewport = viewportSize.value
+	if (!viewport.width || fabPosition.value.x === null || fabPosition.value.y === null) return {}
+	if (fabDocked.value && fabFolded.value) {
+		const top = Math.min(
+			Math.max(fabPosition.value.y + (FAB_HEIGHT - FOLD_HEIGHT) / 2, 0),
+			Math.max(0, viewport.height - FOLD_HEIGHT)
+		)
+		return {
+			left: `${fabEdgeSide.value === 'left' ? 0 : viewport.width - FOLD_WIDTH}px`,
+			top: `${top}px`,
+			right: 'auto',
+			bottom: 'auto'
+		}
+	}
 	return {
 		left: `${fabPosition.value.x}px`,
 		top: `${fabPosition.value.y}px`,
@@ -281,18 +414,9 @@ const fabStyle = computed(() => {
 	}
 })
 
-onMounted(() => {
-	try {
-		const saved = uni.getStorageSync(FAB_STORAGE_KEY)
-		if (saved && Number.isFinite(Number(saved.x)) && Number.isFinite(Number(saved.y))) {
-			const viewport = getViewport()
-			fabPosition.value = clampFabPosition(Number(saved.x), Number(saved.y), viewport)
-			fabEdgeSide.value = fabPosition.value.x + FAB_WIDTH / 2 < viewport.width / 2 ? 'left' : 'right'
-		}
-	} catch (error) {
-		// 本地存储不可用时回退到 CSS 默认位置，不影响悬浮入口使用。
-	}
-})
+function defaultDockY(viewport = getViewport()) {
+	return viewport.height - FAB_HEIGHT - DOCK_BOTTOM_GAP
+}
 
 function getViewport() {
 	if (typeof window !== 'undefined') {
@@ -302,12 +426,102 @@ function getViewport() {
 	return { width: systemInfo.windowWidth, height: systemInfo.windowHeight }
 }
 
-function clampFabPosition(x, y, viewport = getViewport()) {
+/** 展开态贴边时的 x：左右各留 DOCK_EDGE_GAP，硬阴影不被屏幕裁掉 */
+function dockedX(side, viewport) {
+	return side === 'left' ? DOCK_EDGE_GAP : Math.max(DOCK_EDGE_GAP, viewport.width - FAB_WIDTH - DOCK_EDGE_GAP)
+}
+
+function clampDockY(y, viewport) {
+	const maxY = Math.max(DOCK_TOP_GAP, viewport.height - FAB_HEIGHT - 24)
+	return Math.min(Math.max(y, DOCK_TOP_GAP), maxY)
+}
+
+function clampDockPosition(x, y, viewport = getViewport()) {
 	return {
-		x: Math.min(Math.max(x, FAB_EDGE_GAP), Math.max(FAB_EDGE_GAP, viewport.width - FAB_WIDTH - FAB_EDGE_GAP)),
-		y: Math.min(Math.max(y, FAB_EDGE_GAP), Math.max(FAB_EDGE_GAP, viewport.height - FAB_HEIGHT - FAB_BOTTOM_GAP))
+		x: Math.min(Math.max(x, 0), Math.max(0, viewport.width - FAB_WIDTH)),
+		y: clampDockY(y, viewport)
 	}
 }
+
+function saveDockState() {
+	try {
+		uni.setStorageSync(DOCK_STORAGE_KEY, fabDocked.value
+			? {
+				docked: true,
+				side: fabEdgeSide.value,
+				y: fabPosition.value.y,
+				folded: fabFolded.value
+			}
+			: {
+				docked: false,
+				x: fabPosition.value.x,
+				y: fabPosition.value.y
+			})
+	} catch (error) {
+		// 位置记忆失败时仍保留本次会话中的位置。
+	}
+}
+
+onMounted(() => {
+	const viewport = getViewport()
+	viewportSize.value = viewport
+	let docked = true
+	let side = 'right'
+	let y = defaultDockY(viewport)
+	let x = null
+	let folded = true
+	let saved = null
+	try {
+		saved = uni.getStorageSync(DOCK_STORAGE_KEY)
+	} catch (error) {
+		// 本地存储不可用时回退到默认贴边位。
+	}
+	if (saved && typeof saved === 'object') {
+		if (saved.docked === false) {
+			// 上次是自由摆放：停在原处展开显示
+			docked = false
+			folded = false
+			if (Number.isFinite(Number(saved.x)) && Number.isFinite(Number(saved.y))) {
+				x = Number(saved.x)
+				y = Number(saved.y)
+			}
+		} else {
+			side = saved.side === 'left' ? 'left' : 'right'
+			if (Number.isFinite(Number(saved.y))) y = Number(saved.y)
+			folded = saved.folded !== false
+		}
+	} else {
+		// 兼容旧版只存 { x, y } 的位置：沿用它所在的边和高度，并按「收进侧边」处理
+		let legacy = null
+		try {
+			legacy = uni.getStorageSync(LEGACY_DOCK_KEY)
+		} catch (error) {}
+		if (legacy && Number.isFinite(Number(legacy.x)) && Number.isFinite(Number(legacy.y))) {
+			side = Number(legacy.x) + FAB_WIDTH / 2 < viewport.width / 2 ? 'left' : 'right'
+			y = Number(legacy.y)
+		}
+	}
+	fabEdgeSide.value = side
+	fabDocked.value = docked
+	fabFolded.value = docked ? folded : false
+	fabPosition.value = docked
+		? { x: dockedX(side, viewport), y: clampDockY(y, viewport) }
+		: clampDockPosition(x ?? dockedX('right', viewport), y, viewport)
+	// #ifdef H5
+	window.addEventListener('resize', handleDockResize)
+	// #endif
+})
+
+// #ifdef H5
+function handleDockResize() {
+	const viewport = getViewport()
+	viewportSize.value = viewport
+	if (fabPosition.value.x === null || fabPosition.value.y === null || fabDragging.value) return
+	fabPosition.value = fabDocked.value
+		? { x: dockedX(fabEdgeSide.value, viewport), y: clampDockY(fabPosition.value.y, viewport) }
+		: clampDockPosition(fabPosition.value.x, fabPosition.value.y, viewport)
+}
+// #endif
 
 function getTouchPoint(event) {
 	if (Number.isFinite(event.clientX) && Number.isFinite(event.clientY)) {
@@ -317,23 +531,108 @@ function getTouchPoint(event) {
 	return touch ? { x: touch.clientX ?? touch.pageX, y: touch.clientY ?? touch.pageY } : null
 }
 
-function getFabOrigin(viewport) {
-	if (fabPosition.value.x !== null && fabPosition.value.y !== null) return fabPosition.value
-	return {
-		x: fabEdgeSide.value === 'left' ? FAB_EDGE_GAP : viewport.width - FAB_WIDTH - FAB_EDGE_GAP,
-		y: viewport.height - FAB_HEIGHT - FAB_BOTTOM_GAP
+/** 桌面端（有真悬停）才做「移开自动收回」；触屏靠点击/拖动 */
+function isHoverCapable() {
+	if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+	return window.matchMedia('(hover: hover)').matches
+}
+
+function dockNode() {
+	return dockRoot.value?.$el || dockRoot.value
+}
+
+function isDockFocused() {
+	const node = dockNode()
+	return !!(node && typeof document !== 'undefined' && document.activeElement && node.contains(document.activeElement))
+}
+
+function focusDock(selector) {
+	// #ifdef H5
+	nextTick(() => {
+		dockNode()?.querySelector?.(selector)?.focus?.({ preventScroll: true })
+	})
+	// #endif
+}
+
+let dockUnfoldTimer = null
+let dockFoldTimer = null
+function clearDockTimers() {
+	clearTimeout(dockUnfoldTimer)
+	clearTimeout(dockFoldTimer)
+	dockUnfoldTimer = null
+	dockFoldTimer = null
+}
+
+function isPointerOverDock() {
+	const node = dockNode()
+	if (!node || typeof node.matches !== 'function') return false
+	return node.matches(':hover')
+}
+
+function unfoldFab() {
+	clearDockTimers()
+	if (!fabFolded.value) return
+	const viewport = getViewport()
+	const hadFocus = isDockFocused()
+	fabDocked.value = true
+	fabFolded.value = false
+	fabPosition.value = {
+		x: dockedX(fabEdgeSide.value, viewport),
+		y: clampDockY(fabPosition.value.y ?? defaultDockY(viewport), viewport)
 	}
+	saveDockState()
+	if (hadFocus) focusDock('.ai-dock-action')
+}
+
+function foldFab() {
+	clearDockTimers()
+	if (fabFolded.value || !fabDocked.value) return
+	const hadFocus = isDockFocused()
+	fabFolded.value = true
+	saveDockState()
+	if (hadFocus) focusDock('.ai-dock-handle')
+}
+
+/** 贴边时，指针离开后延迟收回；到点时指针还在纸签上就再等等。自由摆放的不自动收回 */
+function scheduleAutoFold(delay = 700) {
+	clearTimeout(dockFoldTimer)
+	if (fabFolded.value || !fabDocked.value || !isHoverCapable()) return
+	dockFoldTimer = setTimeout(() => {
+		if (fabDragging.value || props.visible) return
+		if (isPointerOverDock()) {
+			scheduleAutoFold(900)
+			return
+		}
+		foldFab()
+	}, delay)
+}
+
+function handleDockEnter() {
+	clearTimeout(dockFoldTimer)
+	if (!fabFolded.value || fabDragging.value || !isHoverCapable()) return
+	clearTimeout(dockUnfoldTimer)
+	dockUnfoldTimer = setTimeout(() => {
+		if (fabFolded.value && !fabDragging.value) unfoldFab()
+	}, 90)
+}
+
+function handleDockLeave() {
+	clearTimeout(dockUnfoldTimer)
+	if (fabFolded.value || !fabDocked.value || fabDragging.value) return
+	scheduleAutoFold(700)
 }
 
 function startFabDrag(event) {
+	if (fabDragging.value) return
 	const point = getTouchPoint(event)
 	if (!point) return
-	if (Number.isFinite(event.pointerId) && event.currentTarget?.setPointerCapture) {
-		event.currentTarget.setPointerCapture(event.pointerId)
-	}
+	clearDockTimers()
 	fabSnapping.value = false
 	const viewport = getViewport()
-	const origin = getFabOrigin(viewport)
+	const origin = {
+		x: fabPosition.value.x ?? dockedX(fabEdgeSide.value, viewport),
+		y: fabPosition.value.y ?? defaultDockY(viewport)
+	}
 	fabDrag.startX = point.x
 	fabDrag.startY = point.y
 	fabDrag.originX = origin.x
@@ -342,6 +641,23 @@ function startFabDrag(event) {
 	fabDrag.viewportHeight = viewport.height
 	fabMoved.value = false
 	fabDragging.value = true
+	// uni-app H5 会把组件上的事件包装成小程序事件对象（没有 pointerId / pointer capture），
+	// 鼠标拖动直接监听 window 的 mousemove / mouseup，保证指针移出纸签后仍能跟手。
+	// #ifdef H5
+	if (typeof window !== 'undefined') {
+		window.addEventListener('mousemove', moveFabDrag)
+		window.addEventListener('mouseup', endFabDrag)
+	}
+	// #endif
+}
+
+function unbindMouseDrag() {
+	// #ifdef H5
+	if (typeof window !== 'undefined') {
+		window.removeEventListener('mousemove', moveFabDrag)
+		window.removeEventListener('mouseup', endFabDrag)
+	}
+	// #endif
 }
 
 function moveFabDrag(event) {
@@ -350,52 +666,72 @@ function moveFabDrag(event) {
 	if (!point) return
 	const deltaX = point.x - fabDrag.startX
 	const deltaY = point.y - fabDrag.startY
-	if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) fabMoved.value = true
-	const next = clampFabPosition(
+	if (!fabMoved.value) {
+		if (Math.abs(deltaX) <= 8 && Math.abs(deltaY) <= 8) return
+		fabMoved.value = true
+		// 从侧边栏把窄书签「拉」出来：一拖就展开成完整纸签
+		fabFolded.value = false
+	}
+	fabPosition.value = clampDockPosition(
 		fabDrag.originX + deltaX,
 		fabDrag.originY + deltaY,
 		{ width: fabDrag.viewportWidth, height: fabDrag.viewportHeight }
 	)
-	fabPosition.value = next
 }
 
 function endFabDrag(event) {
 	if (!fabDragging.value) return
-	// pointer capture 让拖动离开纸签后仍能收到移动事件，松手时释放它。
-	if (Number.isFinite(event?.pointerId) && event.currentTarget?.releasePointerCapture) {
-		event.currentTarget.releasePointerCapture(event.pointerId)
-	}
+	unbindMouseDrag()
 	fabDragging.value = false
 	if (!fabMoved.value) return
 
 	const viewport = getViewport()
-	const current = clampFabPosition(fabPosition.value.x, fabPosition.value.y, viewport)
-	const snappedX = current.x + FAB_WIDTH / 2 < viewport.width / 2
-	fabEdgeSide.value = snappedX ? 'left' : 'right'
-	fabPosition.value = {
-		x: snappedX ? FAB_EDGE_GAP : viewport.width - FAB_WIDTH - FAB_EDGE_GAP,
-		y: current.y
-	}
-	fabSnapping.value = true
-	setTimeout(() => { fabSnapping.value = false }, 280)
-	try {
-		uni.setStorageSync(FAB_STORAGE_KEY, fabPosition.value)
-	} catch (error) {
-		// 位置记忆失败时仍保留本次会话中的位置。
+	const current = fabPosition.value
+	const leftGap = current.x
+	const rightGap = viewport.width - (current.x + FAB_WIDTH)
+	const nearLeft = leftGap <= DOCK_SNAP
+	const nearRight = rightGap <= DOCK_SNAP
+	if (nearLeft || nearRight) {
+		// 拖到屏幕边缘：吸附并收进侧边栏
+		const side = nearLeft && (!nearRight || leftGap <= rightGap) ? 'left' : 'right'
+		fabEdgeSide.value = side
+		fabDocked.value = true
+		fabPosition.value = { x: dockedX(side, viewport), y: clampDockY(current.y, viewport) }
+		fabSnapping.value = true
+		setTimeout(() => { fabSnapping.value = false }, 240)
+		clearTimeout(dockFoldTimer)
+		dockFoldTimer = setTimeout(() => {
+			if (!fabDragging.value && fabDocked.value && !fabFolded.value) foldFab()
+		}, 300)
+	} else {
+		// 放在页面中间：就地停留，不再自动收回
+		fabDocked.value = false
+		fabFolded.value = false
+		fabPosition.value = clampDockPosition(current.x, current.y, viewport)
+		saveDockState()
 	}
 	suppressFabTap.value = true
-	setTimeout(() => { suppressFabTap.value = false }, 160)
+	setTimeout(() => { suppressFabTap.value = false }, 220)
 }
 
 function handleFabTap() {
-	if (suppressFabTap.value || fabMoved.value) return
+	if (suppressFabTap.value) return
+	clearDockTimers()
 	emit('open')
 }
 
-function scrollToHome() {
-	if (suppressFabTap.value || fabMoved.value) return
-	uni.pageScrollTo({ scrollTop: 0, duration: 320 })
+function handleDockHandleTap() {
+	if (suppressFabTap.value) return
+	unfoldFab()
 }
+
+onUnmounted(() => {
+	clearDockTimers()
+	unbindMouseDrag()
+	// #ifdef H5
+	window.removeEventListener('resize', handleDockResize)
+	// #endif
+})
 
 /**
  * 触发「滚到底」的哨兵值。
@@ -428,17 +764,20 @@ watch(
 	}
 )
 
-const canSend = computed(() => !props.parsing && (!!draft.value.trim() || !!photoPath.value))
+const canSend = computed(() => !props.parsing && !voiceActive.value && !photoEncoding.value && (!!draft.value.trim() || !!photoPath.value))
 
 /** 面板关闭时清掉输入残留（对话本身保留，重开还能接着聊） */
 watch(
 	() => props.visible,
 	(value) => {
+		clearDockTimers()
 		if (!value) {
 			draft.value = ''
 			photoPath.value = ''
 			// 归零哨兵：重开时从「贴顶」开始，再按需滚到底
 			scrollTop.value = 0
+			// 面板关掉后纸签重新出现；如果指针不在它上面，稍等片刻收进侧边栏
+			nextTick(() => scheduleAutoFold(600))
 		}
 	}
 )
@@ -446,16 +785,20 @@ watch(
 /** 快捷语句：直接作为一条消息发出，不落进输入框再让用户按一次发送 */
 function usePhrase(phrase) {
 	if (props.parsing) return
+	cancelVoice()
 	emit('send', { text: phrase })
 }
 
 function sendText() {
 	if (!canSend.value) return
+	voiceError.value = ''
 	const text = draft.value.trim()
 	const path = photoPath.value
+	const imageMime = photoMime.value
 	draft.value = ''
 	photoPath.value = ''
-	emit('send', { text, path })
+	photoMime.value = ''
+	emit('send', { text, path, imageMime })
 }
 
 /** 选图：先挂到输入条上方预览，用户可补一句话再一起发出去 */
@@ -463,11 +806,55 @@ async function pickPhoto() {
 	if (props.parsing) return
 	const path = await choosePhoto()
 	if (!path) return
+	releasePendingPhoto()
 	photoPath.value = path
 }
 
 function clearPhoto() {
-	photoPath.value = ''
+	releasePendingPhoto()
+}
+
+async function pasteImage(event) {
+	// #ifdef H5
+	if (props.parsing) return
+	const panel = assistantPanel.value?.$el || assistantPanel.value
+	if (!panel?.contains(event.target)) return
+	const items = event.clipboardData?.items
+	if (!items) return
+
+	const imageItem = [...items].find((item) =>
+		item.type.startsWith('image/')
+	)
+	const file = imageItem?.getAsFile()
+	if (!file) return
+
+	event.preventDefault()
+	cancelVoice()
+	if (props.mode !== 'conditions') {
+		const text = draft.value
+		emit('mode-change', 'conditions')
+		uni.showToast({ title: '已切换到条件模式，可以识别图片了', icon: 'none' })
+		await nextTick()
+		if (!props.visible || props.parsing || props.mode !== 'conditions') return
+		draft.value = text
+	}
+	const current = ++photoGeneration
+	photoEncoding.value = true
+	const path = URL.createObjectURL(file)
+	try {
+		const encoded = await toImageDataUrl(path, file.type === 'image/jpg' ? 'image/jpeg' : file.type)
+		if (current !== photoGeneration || !props.visible || props.parsing) return
+		photoPath.value = encoded.dataUrl
+		photoMime.value = encoded.dataUrl.slice(5, encoded.dataUrl.indexOf(';'))
+	} catch (error) {
+		if (current === photoGeneration && props.visible) {
+			uni.showToast({ title: error?.message || '图片读取失败，请重新粘贴', icon: 'none' })
+		}
+	} finally {
+		URL.revokeObjectURL(path)
+		if (current === photoGeneration) photoEncoding.value = false
+	}
+	// #endif
 }
 
 const assistantPanel = ref(null)
@@ -478,6 +865,7 @@ let assistantLocked = false
 function unlockAssistant() {
  if (!assistantLocked) return
  document.removeEventListener('keydown', assistantKeys, true)
+ document.removeEventListener('paste', pasteImage, true)
  document.body.style.overflow = assistantPreviousOverflow
  assistantLocked = false
  assistantPreviousFocus?.focus?.({preventScroll:true})
@@ -488,6 +876,7 @@ watch(() => props.visible, async visible => {
   assistantPreviousOverflow = document.body.style.overflow
   document.body.style.overflow = 'hidden'; assistantLocked = true
   document.addEventListener('keydown', assistantKeys, true)
+  document.addEventListener('paste', pasteImage, true)
   await nextTick()
   const node=assistantPanel.value?.$el || assistantPanel.value
   node?.focus?.({preventScroll:true})
@@ -512,10 +901,20 @@ function assistantKeys(event) {
 
 <style scoped>
 .ui-icon { display: block; width: 22px; height: 22px; flex-shrink: 0; }
-.ai-fab { position: fixed; right: 0; bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 500; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; }
-.ai-dock-action { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 1px solid var(--archive-line); border-radius: 16px; background: #fff; }
-.ai-dock-icon { width: 24px; height: 24px; }
-.ai-fab-snapping { transition: left .2s ease-out, top .2s ease-out; }
+.ai-fab { position: fixed; right: 0; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 500; display: flex; align-items: flex-end; justify-content: center; width: 50px; height: 50px; touch-action: none; user-select: none; transition: left .22s ease-out, top .22s ease-out, width .18s ease-out, height .18s ease-out; }
+.ai-fab-left { right: auto; left: 0; }
+.ai-fab-folded { right: 0; bottom: calc(90px + env(safe-area-inset-bottom)); width: 26px; height: 62px; }
+.ai-fab-left.ai-fab-folded { right: auto; left: 0; }
+.ai-fab-dragging, .ai-fab-dragging * { transition: none; }
+.ai-fab-snapping { transition: left .2s ease-out, top .2s ease-out, width .18s ease-out, height .18s ease-out; }
+.ai-dock-action { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 45px; height: 45px; margin: 0; padding: 0; border: 1px dashed #82764f; border-radius: 0; background: #eee0af; box-shadow: 3px 3px 0 #252c25; }
+.ai-dock-label { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--archive-olive); font-family: 'STKaiti', 'KaiTi', serif; font-size: 18px; font-weight: 700; }
+.ai-dock-action:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #252c25; }
+.ai-dock-handle { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 26px; height: 62px; margin: 0; padding: 0; border: 1px dashed #82764f; border-right: 0; border-radius: 0; background: #eee0af; color: var(--archive-olive); box-shadow: -3px 3px 0 #252c25; }
+.ai-fab-left .ai-dock-handle { border-right: 1px dashed #82764f; border-left: 0; box-shadow: 3px 3px 0 #252c25; }
+.ai-dock-handle:active { transform: translateY(1px); }
+.ai-dock-handle-label { font-family: 'STKaiti', 'KaiTi', serif; font-size: 16px; font-weight: 700; line-height: 1; }
+.ai-dock-handle-arrow { font-size: 13px; line-height: 1; opacity: .75; }
 .ai-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; background: var(--archive-paper); }
 .ai-panel { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--archive-paper); }
 .ai-head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 20px; background: #fffefa; }
@@ -544,7 +943,6 @@ function assistantKeys(event) {
 .ai-bubble-user .ai-bubble-text { color: #fff; }
 .ai-bubble-error { background: var(--archive-tomato-soft); }
 .ai-pending-slow { display: block; margin-top: 6px; color: var(--archive-soft); font-size: 13px; line-height: 1.6; }
-.ai-task-id { display: block; margin-top: 4px; color: var(--archive-soft); font-size: 11px; letter-spacing: .2px; }
 .ai-cancel { display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 40px; margin: 8px 0 0; padding: 0 14px; border: 1px solid var(--archive-line); border-radius: 20px; background: transparent; color: var(--archive-olive); font-size: 13px; }
 .ai-bubble-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .ai-bubble-action { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: 0; padding: 0 14px; border: 1px solid var(--archive-olive); border-radius: 20px; background: transparent; color: var(--archive-olive); font-size: 13px; }
@@ -574,6 +972,12 @@ function assistantKeys(event) {
 .ai-composer-input { width: 100%; height: 48px; min-width: 0; padding: 0 12px; font-size: 16px; color: var(--archive-ink); }
 .ai-composer-photo, .ai-send { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex: 0 0 48px; margin: 0; padding: 0; border-radius: 12px; }
 .ai-composer-photo { background: var(--archive-olive-soft); }
+.ai-voice-button { display: flex; align-items: center; justify-content: center; flex: 0 0 48px; height: 48px; margin: 0; padding: 0; border: 1px solid #aebc9a; border-radius: 0; color: var(--archive-olive); background: var(--archive-olive-soft); font-size: 13px; }
+.ai-voice-active { color: #fffaf0; background: var(--archive-tomato); border-color: var(--archive-tomato); }
+.ai-voice-button[disabled] { opacity: .48; }
+.ai-voice-button:focus-visible { outline: 2px solid var(--archive-olive); outline-offset: 2px; }
+.ai-voice-status { flex-shrink: 0; padding: 10px 16px; border-top: 1px dashed #b6c0a3; color: var(--archive-olive); background: #f9f5e7; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.ai-voice-error { color: var(--archive-tomato); }
 .ai-send { background: var(--archive-olive); }
 .ai-attach { display: flex; flex-shrink: 0; align-items: center; gap: 10px; padding: 8px 16px; background: #fffefa; }
 .ai-attach-thumb { width: 48px; height: 48px; border-radius: 8px; }
@@ -581,9 +985,6 @@ function assistantKeys(event) {
 .ai-attach-clear { display: flex; align-items: center; min-height: 48px; padding: 0 12px; color: var(--archive-tomato); font-size: 14px; }
 .disabled { opacity: .48; }
 
-.ai-fab { right: 12px; bottom: calc(94px + env(safe-area-inset-bottom)); width: 50px; height: 50px; }
-.ai-dock-action { width: 45px; height: 45px; border: 0; border-radius: 50%; background: #fffdf8; box-shadow: 0 4px 18px rgba(59,48,29,.13); }
-.ai-dock-icon { width: 22px; height: 22px; }
 .ai-panel { height: 100vh; height: 100dvh; outline: none; }
 .ai-head { padding: calc(var(--status-bar-height, 0px) + 20px) 13px 19px 22px; background: transparent; }
 .ai-head-title { font-size: 19px; }
@@ -612,4 +1013,33 @@ function assistantKeys(event) {
 .ai-composer-input { height: 48px; font-size: 14px; }
 .ai-send { border-radius: 11px; }
 @media (min-width: 700px) { .ai-overlay { align-items: center; justify-content: center; padding: 24px; background: rgba(36,31,23,.5); } .ai-panel { max-width: 620px; height: min(820px,92dvh); border-radius: 16px; } }
+
+.ai-overlay { background: #1d3029b8; backdrop-filter: blur(4px); }
+.ai-panel { border: 1px solid #293c2a; border-radius: 0; background: #f9f5e7; box-shadow: 7px 0 0 #d6be80; }
+.ai-head { padding: 24px 24px 19px; background: #e0e7d5; border-bottom: 1px dashed #acb99a; }
+.ai-studio-label { display: block; margin-bottom: 12px; color: #708062; font-family: 'Courier New', monospace; font-size: 9px; letter-spacing: .08em; }
+.ai-head-title { font-family: 'Songti SC', serif; font-size: 26px; font-weight: 700; }
+.ai-head-sub { margin-top: 9px; font-size: 11px; }
+.ai-head-button { border-radius: 0; color: var(--archive-olive); }
+.ai-modes { margin: 17px 24px 0; padding: 0; gap: 0; border: 1px solid #b7c0a4; border-radius: 0; background: #ececda; }
+.ai-mode { border-radius: 0; min-height: 43px; font-size: 12px; }
+.ai-mode.active { background: var(--archive-olive); color: #fff9ea; }
+.ai-stream { padding-right: 24px; padding-left: 24px; }
+.ai-empty { padding-top: 28px; }
+.ai-welcome-icon { width: 58px; height: 62px; border-radius: 0; background: #e4d39b; box-shadow: 3px 3px 0 #c0aa72; transform: rotate(-7deg); }
+.ai-empty-title { font-family: 'Songti SC', serif; font-size: 27px; }
+.ai-empty-hint { font-size: 12px; }
+.ai-phrase-row { gap: 12px; border: 0; }
+.ai-phrase { min-height: 58px; padding: 15px; border: 1px solid #ccd0b9; border-radius: 0; background: #fffcf2; box-shadow: 3px 3px 0 #252c250b; font-size: 12px; }
+.ai-phrase:nth-child(even) { background: #eee1b7; transform: rotate(1deg); }
+.ai-bubble-ai { border: 1px solid #ccd0b9; border-radius: 0; background: #fffcf2; box-shadow: 3px 3px 0 #252c250b; }
+.ai-bubble-user { border-radius: 0; background: var(--archive-olive); }
+.ai-meal-card, .ai-composer-field, .ai-send { border-radius: 0; }
+.ai-meal-card { background: #f4f1e2; }
+.ai-composer { border-top: 1px dashed #b6c0a3; background: #f9f5e7; }
+.ai-composer-field { border: 1px solid #aebc9a; background: #fffcf2; }
+.ai-send { background: var(--archive-tomato); }
+@media (max-width: 760px) { .ai-head { padding: 20px 18px 15px; } .ai-head-title { font-size: 23px; } .ai-studio-label { font-size: 8px; } .ai-head-sub { font-size: 10px; } .ai-modes { margin: 14px 18px 0; } .ai-stream { padding-right: 18px; padding-left: 18px; } .ai-empty-title { font-size: 24px; } }
+/* 手机端底部标签栏已有「问一问」，悬浮「问」会压住首页「找灵感」按钮，这里隐藏 */
+@media (max-width: 760px) { .ai-fab { display: none; } }
 </style>

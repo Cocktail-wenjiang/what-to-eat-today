@@ -1,9 +1,11 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { runProto, runRule } from './meal-planner/pipeline.mjs'
 import { loadRecipes } from './meal-planner/retrieve.mjs'
+import { parseJson } from './meal-planner/llm.mjs'
+import privacy from './aiPrivacy.cjs'
 
 const OUT_OF_SCOPE_RE = /(一周|整周|七天|营养处方|血糖|糖尿病|减脂餐单|代买|下单|帮我买|采购|外卖)/
-const FALLBACK_CONSTRAINT_RE = /(分钟|钟头|小时|限时|忌口|过敏|不[能可要想吃放加用含]|没有|用[光完]|没[了吃放加用]|忌食|避免|内做完)/
+const FALLBACK_CONSTRAINT_RE = /(分钟|钟头|小时|限时|忌口|过敏|不[能可要想吃放加用含]|没有|用[光完]|没[了吃放加用]|忌食|避免|内做完|只有|只剩|仅剩|[零一二三四五六七八九十半两\d]+(?:个|人|根|克|斤|块|把|棵|只|份|毫升))/
 
 const MESSAGES = {
 	OK: '按你手头的食材选好了，点菜名可以查看做法。',
@@ -12,13 +14,13 @@ const MESSAGES = {
 	OUT_OF_SCOPE: '暂时只能根据现有食材选菜，还不能安排营养处方、整周食谱或代下单。',
 	NO_MATCH: '菜谱库里没有同时满足这些食材、忌口和用时的菜。可以补充食材或调整条件。',
 	NO_MORE: '这些条件下没有更多菜了。换几样食材或调整用时再试试。',
-	VERIFY_FAILED: '这次选出的菜没有通过检查，请再试一次。',
-	SCHEMA_INVALID: '这次没有读懂返回结果，请重试。',
-	MODEL_FAILED: '选菜服务暂时没有响应，请稍后重试。',
+	VERIFY_FAILED: '这次选出的菜没对上你的要求，请再试一次。',
+	SCHEMA_INVALID: '这次没理清菜单，请再试一次。',
+	MODEL_FAILED: '这会儿没能选好菜，请稍后再试一次。',
 	SESSION_EXPIRED: '这次对话已过期，请重新说说手头的食材。',
 	INVALID_INPUT: '请用120字以内说说手头的食材。',
-	BUSY: '正在处理其他选菜请求，请稍后再试。',
-	DEGRADED: '选菜服务暂时不可用，先用规则匹配给你找了这几道，结果可能不如平时准。'
+	BUSY: '上一条还在选着，稍等一下再试。',
+	DEGRADED: '这次先按手头食材快速筛了几道，结果可能不如平时准。'
 }
 
 /** Web 和云函数使用同一条原型链路，签名上下文使换菜不依赖本机文件。 */
@@ -58,15 +60,91 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 		return {
 			recipeId: recipe.id, name: recipe.name, minutes: recipe.minutes,
 			ingredients: recipe.ingredients, steps: recipe.steps, tags: recipe.tags,
+			ingredientDetails: recipe.ingredientDetails,
 			image: `/static/images/recipes/${recipe.id}.jpg`,
 			have: dish.have, missing: dish.missing, portionShort: dish.portionShort,
 			coverage: dish.coverage, reason
 		}
 	}
 
+	const recommendFromConditions = async (body) => {
+		const servings = Number(body.servings)
+		const maxMinutes = Number(body.maxMinutes)
+		const preference = String(body.preference || '').trim()
+		const avoid = String(body.avoid || '').split(/[，,、\s]+/).map((item) => item.trim()).filter(Boolean)
+		if (!Number.isInteger(servings) || servings < 1 || servings > 20 ||
+			!Number.isInteger(maxMinutes) || maxMinutes < 5 || maxMinutes > 240 ||
+			!preference || preference.length > 30 || avoid.some((item) => item.length > 30)) {
+			return { status: 'INVALID_INPUT', message: '请检查人数、用时、口味和忌口后再试。', recommendations: [] }
+		}
+		const safeAvoid = avoid.map((item) => privacy.redactPrivateText(item))
+		const candidates = [...recipes.values()].filter((recipe) =>
+			recipe.minutes <= maxMinutes &&
+			!safeAvoid.some((item) => recipe.ingredients.some((ingredient) => ingredient.includes(item)))
+		)
+		if (!candidates.length) {
+			return { status: 'NO_MATCH', message: '菜谱库里没有同时满足用时和忌口要求的菜。', recommendations: [] }
+		}
+		candidates.sort((a, b) => Number((b.tags || []).includes(preference)) - Number((a.tags || []).includes(preference)))
+		const shortlist = candidates.slice(0, 60)
+		const lines = shortlist.map((recipe, index) =>
+			`[C${index + 1}] ${recipe.id} ${recipe.name}｜${recipe.minutes}分钟｜标签:${recipe.tags.join('、') || '无'}｜食材:${recipe.ingredients.join('、')}`
+		)
+		let selected
+		try {
+			const response = await chat([
+				{
+					role: 'system',
+					content: '你是家常菜推荐助手。根据用户人数、最长用时、口味偏好和忌口，从给定菜谱中挑选1到3道最合适的菜。只返回JSON，不要代码块或解释，格式为 {"dishes":[{"recipeId":"R-001","cite":"C1","reason":"简短推荐理由"}]}。recipeId和cite必须严格对应候选项，不能虚构。忌口是硬限制。优先选择标签符合口味的菜，人数作为份量参考。'
+				},
+				{
+					role: 'user',
+					content: privacy.redactPrivateText([
+						`用餐人数：${servings}`,
+						`最长用时：${maxMinutes}分钟`,
+						`口味偏好：${preference}`,
+						safeAvoid.length ? `忌口：${safeAvoid.join('、')}` : '',
+						'候选菜谱：',
+						...lines
+					].filter(Boolean).join('\n'))
+				}
+			], { maxTokens: 1200 })
+			if (!response?.ok) throw new Error('model-unavailable')
+			selected = parseJson(response.text)?.dishes
+		} catch {
+			return { status: 'MODEL_FAILED', message: 'AI暂时没有返回可靠的推荐，请稍后重试。', recommendations: [] }
+		}
+		if (!Array.isArray(selected)) {
+			return { status: 'MODEL_FAILED', message: 'AI返回的菜品暂时无法核对，请重试。', recommendations: [] }
+		}
+		const byId = new Map(shortlist.map((recipe, index) => [recipe.id, { recipe, cite: `C${index + 1}` }]))
+		const seen = new Set()
+		const recommendations = []
+		for (const dish of selected.slice(0, 3)) {
+			const hit = byId.get(dish?.recipeId)
+			if (!hit || seen.has(hit.recipe.id) || dish.cite !== hit.cite ||
+				safeAvoid.some((item) => hit.recipe.ingredients.some((ingredient) => ingredient.includes(item)))) continue
+			seen.add(hit.recipe.id)
+			recommendations.push({
+				recipeId: hit.recipe.id,
+				name: hit.recipe.name,
+				minutes: hit.recipe.minutes,
+				ingredients: hit.recipe.ingredients,
+				ingredientDetails: hit.recipe.ingredientDetails,
+				steps: hit.recipe.steps,
+				tags: hit.recipe.tags,
+				image: `/static/images/recipes/${hit.recipe.id}.jpg`,
+				reason: String(dish.reason || '').trim()
+			})
+		}
+		return recommendations.length
+			? { status: 'OK', message: '已按你的条件挑好菜谱。', recommendations, mode: 'ai-meal-plan' }
+			: { status: 'NO_MATCH', message: 'AI没有选出通过条件核对的菜品，请稍后重试或调整条件。', recommendations: [] }
+	}
+
 	/**
 	 * AI 不可用时的兜底：用 B0 规则链路（子串抽食材 + 覆盖率排序）出一版结果。
-	 * 明确标注 degraded，前端据此提示「本次为规则匹配」，不把降级结果说成正常结果。
+	 * 明确标注 degraded，前端据此提示「按食材快速筛的」，不把降级结果说成正常结果。
 	 * 换菜依赖签名上下文，降级时没有可信条件可签，因此 canSwap 一律 false。
 	 */
 	const degrade = (input, reason, previousReq) => {
@@ -112,9 +190,11 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 
 	const handle = async (body = {}) => {
 		if (!body || typeof body !== 'object' || Array.isArray(body)) return empty('INVALID_INPUT')
+		if (body.action === 'recommend') return recommendFromConditions(body)
 		const swap = body.action === 'swap'
-		const text = typeof body.text === 'string' ? body.text.trim() : ''
-		if ((!swap && !text) || text.length > 120) return empty('INVALID_INPUT')
+		const rawText = typeof body.text === 'string' ? body.text.trim() : ''
+		if ((!swap && !rawText) || rawText.length > 120) return empty('INVALID_INPUT')
+		const text = privacy.redactPrivateText(rawText)
 		const previous = body.context ? decode(body.context) : null
 		if ((body.context && !previous) || (swap && !previous?.req)) return empty('SESSION_EXPIRED')
 		const session = { id: randomUUID(), exclude: swap ? previous.exclude : [] }
