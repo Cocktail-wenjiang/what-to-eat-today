@@ -14,14 +14,26 @@ const ignored = new Set([
 	'.playwright-cli'
 ])
 
+function shouldInclude(source) {
+	const name = path.basename(source)
+	const isEnvironmentFile = name === '.env' || (name.startsWith('.env.') && name !== '.env.example')
+	const isPrivateFile =
+		name === 'config.local.js' ||
+		/^credentials.*\.json$/i.test(name) ||
+		/\.(pem|key|p12|pfx)$/i.test(name)
+
+	return !ignored.has(name) && !isEnvironmentFile && !isPrivateFile
+}
+
 await rm(target, { recursive: true, force: true })
 await mkdir(path.dirname(target), { recursive: true })
 
 const entries = await readdir(root, { withFileTypes: true })
 for (const entry of entries) {
-	if (ignored.has(entry.name)) continue
+	if (!shouldInclude(entry.name)) continue
 	await cp(path.join(root, entry.name), path.join(target, entry.name), {
-		recursive: entry.isDirectory()
+		recursive: entry.isDirectory(),
+		filter: shouldInclude
 	})
 }
 

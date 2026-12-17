@@ -8,7 +8,7 @@ const tempDir = `${imageDir}.optimized`
 
 let Jimp
 try {
-	Jimp = (await import('jimp')).default
+	Jimp = (await import('jimp')).Jimp
 } catch {
 	throw new Error('图片压缩需要 jimp。当前项目的 node_modules 中没有找到它，请先 npm install jimp --save-dev')
 }
@@ -28,8 +28,8 @@ for (const file of files) {
 	const sourceStat = await stat(source)
 	before += sourceStat.size
 	const image = await Jimp.read(await readFile(source))
-	image.scaleToFit(480, 480).quality(55)
-	const buffer = await image.getBufferAsync(Jimp.MIME_JPEG)
+	image.scaleToFit({ w: 480, h: 480 })
+	const buffer = await image.getBuffer('image/jpeg', { quality: 55 })
 	await writeFile(target, buffer)
 	after += buffer.length
 }

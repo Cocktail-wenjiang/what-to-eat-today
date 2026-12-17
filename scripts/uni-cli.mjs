@@ -11,9 +11,8 @@
  *     因此这里先探测本地二进制，不可用时回退到 HBuilderX 自带的那一份。
  *
  *     注意：回退要求「版本号完全一致」，因为 esbuild 的 JS 层会校验二进制版本。
- *     package.json 里的 overrides 把 esbuild 锁在 0.20.1，正是为了与 HBuilderX 5.24
- *     内置的版本对齐；升级 HBuilderX 后若版本变了，这里的回退会自动失效（探测不到就报错），
- *     届时同步调整 overrides 即可。
+ *     package.json 里的 overrides 将 esbuild 固定在 0.25.12。若 HBuilderX 内置版本不同，
+ *     这里不会使用不匹配的二进制，届时应同步调整 overrides 或 HBuilderX 安装版本。
  *
  * 用法：
  *   node scripts/uni-cli.mjs            # 等价于 uni（开发服务器，H5）
