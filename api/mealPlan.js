@@ -18,6 +18,7 @@ export async function requestMealPlan(body) {
 					if (res.statusCode === 200 && res.data?.status) {
 						resolve({
 							...res.data,
+							recommendations: normalizeRecipeList(res.data.recommendations),
 							dishes: normalizeRecipeList(res.data.dishes),
 							suggestions: normalizeRecipeList(res.data.suggestions)
 						})
@@ -42,6 +43,7 @@ export async function requestMealPlan(body) {
 		if (!response?.result?.status) throw new Error('这会儿没能选成菜，请稍后再试')
 		return {
 			...response.result,
+			recommendations: normalizeRecipeList(response.result.recommendations),
 			dishes: normalizeRecipeList(response.result.dishes),
 			suggestions: normalizeRecipeList(response.result.suggestions)
 		}

@@ -92,11 +92,6 @@ export function isCloudHealthy() {
 	return Date.now() >= cooldownUntil
 }
 
-/** 当前是否处于「配额耗尽」冷却中（调用方可据此给出不同文案） */
-export function isQuotaExhausted() {
-	return lastKind === 'quota' && Date.now() < cooldownUntil
-}
-
 /** 剩余冷却秒数，供日志使用 */
 export function cooldownSeconds() {
 	const left = cooldownUntil - Date.now()
@@ -144,17 +139,6 @@ export function describeCloudTarget() {
 	} catch (error) {
 		return blank
 	}
-}
-
-/**
- * 供日志用的一行描述。
- * 取不到时要说清楚「为什么取不到」，否则排查的人只能对着一行空白发呆。
- */
-export function cloudTargetLine() {
-	const target = describeCloudTarget()
-	if (!target.readable) return '云空间：取不到（uniCloud 未注入，或 config 不可读）'
-	if (!target.spaceId) return '云空间：已注入但无 spaceId（未关联服务空间）'
-	return `云空间：${target.provider || '未知服务商'} / ${target.spaceId}`
 }
 
 /**
@@ -207,12 +191,4 @@ export function noteFailure(error, label = '[cloud]') {
 	}
 	// 业务错误（参数校验失败等）与云端健康无关，不参与熔断
 	return kind
-}
-
-/** 仅供测试：重置全部状态 */
-export function __resetCloudHealth() {
-	cooldownUntil = 0
-	lastKind = ''
-	transientStreak = 0
-	warned = false
 }

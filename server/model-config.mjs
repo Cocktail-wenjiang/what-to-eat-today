@@ -22,19 +22,19 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
  * 找不到任何一份配置时返回 `{ok:false, reason}`，由调用方给出可执行的提示，
  * 而不是抛一个 "Cannot read property of undefined"。
  */
-export function readModelConfig(env = process.env) {
+export function readModelConfig(env = process.env, cloudOrder = ['ragQuery', 'mealPlan']) {
 	const fromEnv = {
 		apiKey: env.AI_API_KEY || env.DASHSCOPE_API_KEY || env.OPENAI_API_KEY || '',
 		baseUrl: env.AI_API_URL || env.AI_BASE_URL || env.OPENAI_BASE_URL || '',
 		model: env.AI_MODEL || ''
 	}
 	const fromLocal = readLocalConfig(path.join(ROOT, 'server/config.local.js'))
-	const fromCloud = readCloudFunctionConfig()
+	const fromCloud = readCloudFunctionConfig(cloudOrder)
 
 	const apiKey = fromEnv.apiKey || fromLocal.apiKey || fromCloud.apiKey || ''
 	const baseUrl = fromEnv.baseUrl || fromLocal.baseUrl || fromCloud.baseUrl || 'https://api.hcnsec.cn/v1'
-	const model = fromEnv.model || fromLocal.model || fromCloud.model || 'MiniMax-M3.1-Flash'
-	const visionModel = env.AI_VISION_MODEL || fromLocal.visionModel || 'sensenova-6.8-flash'
+	const model = fromEnv.model || fromLocal.model || fromCloud.model || 'qwen4-35b-a3b'
+	const visionModel = env.AI_VISION_MODEL || fromLocal.visionModel || fromCloud.visionModel || 'qwen4-35b-a3b'
 
 	if (!apiKey || !baseUrl || !model) {
 		return {
@@ -45,6 +45,14 @@ export function readModelConfig(env = process.env) {
 		}
 	}
 	return { ok: true, apiKey, baseUrl: baseUrl.replace(/\/+$/, ''), model, visionModel }
+}
+
+/**
+ * 选菜专用配置：优先读 mealPlan 自己的云函数配置，
+ * 避免 ragQuery 的问答模型调整连带换掉选菜模型。
+ */
+export function readMealModelConfig(env = process.env) {
+	return readModelConfig(env, ['mealPlan', 'ragQuery'])
 }
 
 /** 读取一份 CommonJS 格式的本地配置；不存在或格式错误一律返回空对象 */
@@ -60,13 +68,13 @@ function readLocalConfig(file) {
 }
 
 /** 复用云函数的本地配置，避免同一份密钥在仓库里存两处 */
-function readCloudFunctionConfig() {
+function readCloudFunctionConfig(functionNames = ['ragQuery', 'mealPlan']) {
 	try {
 		const dirs = fs
 			.readdirSync(ROOT, { withFileTypes: true })
 			.filter((e) => e.isDirectory() && e.name.startsWith('uniCloud-'))
 			.map((e) => e.name)
-		for (const functionName of ['ragQuery', 'mealPlan']) {
+		for (const functionName of functionNames) {
 			for (const dir of dirs) {
 				const file = path.join(ROOT, dir, 'cloudfunctions', functionName, 'config.local.js')
 				if (fs.existsSync(file)) {

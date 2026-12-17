@@ -78,68 +78,93 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 			return { status: 'INVALID_INPUT', message: '请检查人数、用时、口味和忌口后再试。', recommendations: [] }
 		}
 		const safeAvoid = avoid.map((item) => privacy.redactPrivateText(item))
+		// 单人两道、双人三道，多人按人数安排菜数，六人对应五菜一汤。
+		const dishCount = servings <= 2 ? servings + 1 : servings
+		const isSoup = (recipe) => recipe.tags.includes('汤') || /[汤羹]$/.test(recipe.name)
 		const candidates = [...recipes.values()].filter((recipe) =>
 			recipe.minutes <= maxMinutes &&
-			!safeAvoid.some((item) => recipe.ingredients.some((ingredient) => ingredient.includes(item)))
+			!safeAvoid.some((item) => [
+				...recipe.ingredients, ...recipe.ingredientDetails.map((ingredient) => ingredient.name)
+			].some((ingredient) => ingredient.includes(item)))
 		)
-		if (!candidates.length) {
-			return { status: 'NO_MATCH', message: '菜谱库里没有同时满足用时和忌口要求的菜。', recommendations: [] }
-		}
 		candidates.sort((a, b) => Number((b.tags || []).includes(preference)) - Number((a.tags || []).includes(preference)))
-		const shortlist = candidates.slice(0, 60)
+		const soupCount = candidates.some(isSoup) ? 1 : 0
+		const mainCount = dishCount - soupCount
+		if (candidates.filter((recipe) => !isSoup(recipe)).length < mainCount) {
+			return { status: 'NO_MATCH', message: `当前条件下菜谱数量不足，无法为${servings}人安排${dishCount}道菜，请调整用时或口味后重试。`, recommendations: [] }
+		}
+		const shortlist = [
+			...candidates.filter((recipe) => !isSoup(recipe)).slice(0, 24),
+			...candidates.filter(isSoup).slice(0, 6)
+		]
 		const lines = shortlist.map((recipe, index) =>
 			`[C${index + 1}] ${recipe.id} ${recipe.name}｜${recipe.minutes}分钟｜标签:${recipe.tags.join('、') || '无'}｜食材:${recipe.ingredients.join('、')}`
 		)
-		let selected
-		try {
-			const response = await chat([
-				{
-					role: 'system',
-					content: '你是家常菜推荐助手。根据用户人数、最长用时、口味偏好和忌口，从给定菜谱中挑选1到3道最合适的菜。只返回JSON，不要代码块或解释，格式为 {"dishes":[{"recipeId":"R-001","cite":"C1","reason":"简短推荐理由"}]}。recipeId和cite必须严格对应候选项，不能虚构。忌口是硬限制。优先选择标签符合口味的菜，人数作为份量参考。'
-				},
-				{
-					role: 'user',
-					content: privacy.redactPrivateText([
-						`用餐人数：${servings}`,
-						`最长用时：${maxMinutes}分钟`,
-						`口味偏好：${preference}`,
-						safeAvoid.length ? `忌口：${safeAvoid.join('、')}` : '',
-						'候选菜谱：',
-						...lines
-					].filter(Boolean).join('\n'))
-				}
-			], { maxTokens: 1200 })
-			if (!response?.ok) throw new Error('model-unavailable')
-			selected = parseJson(response.text)?.dishes
-		} catch {
-			return { status: 'MODEL_FAILED', message: 'AI暂时没有返回可靠的推荐，请稍后重试。', recommendations: [] }
-		}
-		if (!Array.isArray(selected)) {
-			return { status: 'MODEL_FAILED', message: 'AI返回的菜品暂时无法核对，请重试。', recommendations: [] }
-		}
 		const byId = new Map(shortlist.map((recipe, index) => [recipe.id, { recipe, cite: `C${index + 1}` }]))
 		const seen = new Set()
 		const recommendations = []
-		for (const dish of selected.slice(0, 3)) {
-			const hit = byId.get(dish?.recipeId)
-			if (!hit || seen.has(hit.recipe.id) || dish.cite !== hit.cite ||
-				safeAvoid.some((item) => hit.recipe.ingredients.some((ingredient) => ingredient.includes(item)))) continue
-			seen.add(hit.recipe.id)
-			recommendations.push({
-				recipeId: hit.recipe.id,
-				name: hit.recipe.name,
-				minutes: hit.recipe.minutes,
-				ingredients: hit.recipe.ingredients,
-				ingredientDetails: hit.recipe.ingredientDetails,
-				steps: hit.recipe.steps,
-				tags: hit.recipe.tags,
-				image: `/static/images/recipes/${hit.recipe.id}.jpg`,
-				reason: String(dish.reason || '').trim()
+		let selectedSoups = 0
+		const messages = [
+			{
+				role: 'system',
+				content: `你是家常菜配餐助手。为${servings}人安排完整的一餐，必须选择${mainCount}道菜和${soupCount}道汤，共${dishCount}道，每道不同。只能从给定候选中选菜，兼顾荤素搭配、口味和忌口。只返回JSON，格式为 {"dishes":[{"recipeId":"R-001","cite":"C1","reason":"30字内的搭配理由"}]}。recipeId和cite必须严格对应候选项。菜谱用量为原始参考，不要声称单道原始用量足够所有人吃。`
+			},
+			{
+				role: 'user',
+				content: privacy.redactPrivateText([
+					`用餐人数：${servings}`,
+					`菜单数量：${mainCount}道菜、${soupCount}道汤，合计${dishCount}道`,
+					`最长用时：${maxMinutes}分钟`,
+					`口味偏好：${preference}`,
+					safeAvoid.length ? `忌口：${safeAvoid.join('、')}` : '',
+					'候选菜谱：',
+					...lines
+				].filter(Boolean).join('\n'))
+			}
+		]
+		for (let attempt = 0; attempt < 2; attempt++) {
+			let selected
+			try {
+				const response = await chat(messages, {
+					maxTokens: Math.max(4000, dishCount * 220), timeoutMs: 35000
+				})
+				if (!response?.ok) throw new Error('model-unavailable')
+				selected = parseJson(response.text)?.dishes
+			} catch {
+				return { status: 'MODEL_FAILED', message: 'AI暂时没有返回完整菜单，请稍后重试。', recommendations: [] }
+			}
+			for (const dish of Array.isArray(selected) ? selected : []) {
+				const hit = byId.get(dish?.recipeId)
+				if (!hit || seen.has(hit.recipe.id) || dish.cite !== hit.cite) continue
+				const soup = isSoup(hit.recipe)
+				if (soup ? selectedSoups >= soupCount : recommendations.length - selectedSoups >= mainCount) continue
+				seen.add(hit.recipe.id)
+				selectedSoups += Number(soup)
+				recommendations.push({
+					recipeId: hit.recipe.id,
+					name: hit.recipe.name,
+					minutes: hit.recipe.minutes,
+					ingredients: hit.recipe.ingredients,
+					ingredientDetails: hit.recipe.ingredientDetails,
+					steps: hit.recipe.steps,
+					tags: hit.recipe.tags,
+					image: `/static/images/recipes/${hit.recipe.id}.jpg`,
+					reason: String(dish.reason || '').trim()
+				})
+			}
+			if (recommendations.length === dishCount) {
+				return {
+					status: 'OK', message: `已为${servings}人安排${mainCount}道菜${soupCount ? '、1道汤' : ''}。`,
+					recommendations, mode: 'ai-meal-plan',
+					plan: { servings, dishCount, mainCount, soupCount }
+				}
+			}
+			messages.push({
+				role: 'user',
+				content: `当前已核验菜品：${[...seen].join('、') || '无'}。请补充${mainCount - (recommendations.length - selectedSoups)}道菜、${soupCount - selectedSoups}道汤。避开已选编号，仅返回需要补充的菜品，沿用原候选编号。`
 			})
 		}
-		return recommendations.length
-			? { status: 'OK', message: '已按你的条件挑好菜谱。', recommendations, mode: 'ai-meal-plan' }
-			: { status: 'NO_MATCH', message: 'AI没有选出通过条件核对的菜品，请稍后重试或调整条件。', recommendations: [] }
+		return { status: 'VERIFY_FAILED', message: `AI返回的菜单还未凑齐${servings}人需要的${dishCount}道菜，请重试。`, recommendations: [] }
 	}
 
 	/**
@@ -156,7 +181,7 @@ export function createMealPlanService({ chat, secret, now = Date.now } = {}) {
 		}
 		let rec
 		try {
-			rec = runRule(input)
+			rec = runRule(input, { persistSession: false })
 		} catch (error) {
 			console.warn('[meal-plan] 规则兜底也失败', error?.name || 'Error')
 			return empty('MODEL_FAILED')

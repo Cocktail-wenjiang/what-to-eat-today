@@ -10,7 +10,10 @@
 <style scoped>
 .collage-backdrop {
  position: fixed;
- inset: 0;
+ top: 0;
+ right: 0;
+ bottom: 0;
+ left: 0;
  z-index: -1;
  overflow: hidden;
  pointer-events: none;
@@ -86,7 +89,10 @@
 .background-postmark::before {
  content: '';
  position: absolute;
- inset: 5px;
+ top: 5px;
+ right: 5px;
+ bottom: 5px;
+ left: 5px;
  border: 1px dashed #b8664c20;
  border-radius: 50%;
 }

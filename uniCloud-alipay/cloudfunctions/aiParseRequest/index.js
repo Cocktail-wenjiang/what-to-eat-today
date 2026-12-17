@@ -116,20 +116,9 @@ const DEFAULT_BASE_URL = 'https://api.hcnsec.cn/v1'
  */
 const DEFAULT_NATIVE_BASE_URL = ''
 /**
- * 默认模型。
- *
- * 2026-10-24 切换为 MiniMax-M3.1-Flash。选它的依据是实测而非型号偏好：
- *  - 文本解析 1.2~2.9 s，直接返回纯 JSON，`response_format` 与 `enable_thinking`
- *    两个参数都能被接受（不需要走 400 降级重试）；
- *  - 识图可用：image_url + data URL 入参被接受，真实菜品图能识别菜名与食材，
- *    但耗时 3.6~18 s，明显慢于文本——这也是识图路径单独放宽超时的原因；
- *  - 该模型**强制输出推理内容**：`enable_thinking:false` 在文本路径能完全关掉，
- *    在识图路径压不住（换 `reasoning_effort:"none"`、`thinking:{type:"disabled"}`
- *    实测同样无效，reasoning_tokens 仍有 85~340），故取正文时保留
- *    「content 为空则回落 reasoning_content」的兼容逻辑。
- * 若网关后台开通了更强的模型，用环境变量 `AI_MODEL` 覆盖即可，无需改代码。
+ * 默认模型，可用环境变量 `AI_MODEL` 覆盖。
  */
-const DEFAULT_MODEL = 'MiniMax-M3.1-Flash'
+const DEFAULT_MODEL = 'qwen4-35b-a3b'
 
 /**
  * 文本解析的系统提示：要求纯 JSON，字段与前端表单一一对应。
@@ -217,7 +206,7 @@ function readLocalConfig() {
  *
  * 密钥优先级：DASHSCOPE_API_KEY → AI_API_KEY → OPENAI_API_KEY → 本地文件
  * 地址优先级：AI_API_URL → OPENAI_BASE_URL → 本地文件 → 默认网关
- * 模型优先级：AI_MODEL → 本地文件 → 默认 MiniMax-M3.1-Flash
+ * 模型优先级：AI_MODEL → 本地文件 → 默认模型
  */
 function readConfig() {
   const env = (typeof process !== 'undefined' && process.env) || {}
@@ -836,9 +825,3 @@ exports.main = async (event) => {
     return { ...fallback, source: 'keyword-fallback', fallbackReason: 'model-unavailable' }
   }
 }
-
-/**
- * 仅供本地测试使用（`tests/*.mjs` require 本文件时可直接取到）。
- * uniCloud 运行时不读取除 `main` 之外的导出，不影响线上行为。
- */
-exports.__internal = { buildReply, buildReplyFallback, REPLY_LEAK_PATTERN }

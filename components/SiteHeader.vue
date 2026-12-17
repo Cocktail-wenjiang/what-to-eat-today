@@ -34,7 +34,8 @@ const navigation = [
 ]
 let navigating = false
 function navigate(url) {
- const current = getCurrentPages().at(-1)
+ const pages = getCurrentPages()
+ const current = pages[pages.length - 1]
  if (navigating || current?.route === url.slice(1)) return
  navigating = true
  uni.reLaunch({ url, complete: () => { navigating = false } })

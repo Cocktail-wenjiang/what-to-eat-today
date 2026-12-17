@@ -113,8 +113,14 @@
 					</button>
 				</view>
 
-				<view v-if="wheelOptions.length" class="option-list">
-					<view v-for="(option, index) in wheelOptions" :key="option" class="option-chip" :class="{ 'option-chip-winner': option === wheelResult }">
+				<text v-if="wheelOptions.length > 1" class="sort-hint">按住卡片拖动可调整顺序，编号和转盘扇区会自动重排。</text>
+				<view v-if="wheelOptions.length" class="option-list" :class="{ 'option-list-sorting': draggingOption !== '' }">
+					<view
+						v-for="(option, index) in wheelOptions"
+						:key="option"
+						class="option-chip"
+						:class="{ 'option-chip-winner': option === wheelResult, 'option-chip-dragging': option === draggingOption }"
+					>
 						<text class="option-number">{{ String(index + 1).padStart(2, '0') }}</text>
 						<text class="option-name">{{ option }}</text>
 						<button role="button" tabindex="0" class="remove-option" :disabled="spinning" :aria-label="'移除' + option" @tap="removeOption(index)">
@@ -144,12 +150,13 @@
 import SiteHeader from '../../components/SiteHeader.vue'
 import BottomTabbar from '../../components/BottomTabbar.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { onBackPress, onLoad, onShow } from '@dcloudio/uni-app'
+import { onBackPress, onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { ensureRecipePool } from '../../api/client.js'
 import RecipeDetail from '../../components/RecipeDetail.vue'
 import {
 	addWheelOption as createWheelOption,
 	getNextWheelRotation,
+	moveWheelOption,
 	normalizeWheelOptions,
 	pickRandomItem,
 	pickRandomItemExcluding,
@@ -171,6 +178,7 @@ const spinDuration = ref(5000)
 const wheelResult = ref('')
 const spinning = ref(false)
 const activeRecipe = ref(null)
+const draggingOption = ref('')
 let spinTimer = null
 let optionsEdited = false
 let hasSavedOptions = false
@@ -227,6 +235,10 @@ onLoad(() => {
 })
 
 onMounted(async () => {
+	// #ifdef H5
+	document.addEventListener('mousedown', onOptionListMouseDown)
+	document.addEventListener('touchstart', onOptionListTouchStart, { passive: true })
+	// #endif
 	try {
 		const recipes = await ensureRecipePool()
 		recipePool.value = Array.isArray(recipes) ? recipes.filter((recipe) => recipe?.recipeId && recipe?.name) : []
@@ -246,6 +258,12 @@ onMounted(async () => {
 
 onShow(() => {
 	consumeLibrarySelection()
+})
+
+onHide(() => {
+	// #ifdef H5
+	cancelOptionDrag()
+	// #endif
 })
 
 function persistOptions() {
@@ -354,6 +372,204 @@ function removeOption(index) {
 	wheelResult.value = ''
 }
 
+// #ifdef H5
+const DRAG_START_DISTANCE = 4
+const TOUCH_SCROLL_DISTANCE = 8
+const TOUCH_LONG_PRESS_DELAY = 320
+const AUTO_SCROLL_EDGE = 72
+let optionDrag = null
+
+function findTouch(touchList, touchId) {
+	if (!touchList) return null
+	for (let index = 0; index < touchList.length; index += 1) {
+		if (touchList[index].identifier === touchId) return touchList[index]
+	}
+	return null
+}
+
+function getOptionListContext(target) {
+	if (!target || typeof target.closest !== 'function' || target.closest('.remove-option')) return null
+	const chip = target.closest('.option-chip')
+	const list = chip ? chip.closest('.option-list') : null
+	if (!chip || !list) return null
+	const chipIndex = Array.from(list.querySelectorAll('.option-chip')).indexOf(chip)
+	const name = chipIndex >= 0 ? wheelOptions.value[chipIndex] : ''
+	return name ? { list, name } : null
+}
+
+function onOptionListMouseDown(event) {
+	if (event.button !== 0 || spinning.value || optionDrag) return
+	const context = getOptionListContext(event.target)
+	if (!context) return
+	event.preventDefault()
+	optionDrag = {
+		list: context.list, name: context.name, pointerType: 'mouse', touchId: null,
+		startX: event.clientX, startY: event.clientY, lastX: event.clientX, lastY: event.clientY,
+		active: false, changed: false, pressTimer: null, frame: 0
+	}
+	window.addEventListener('mousemove', onOptionDragMouseMove)
+	window.addEventListener('mouseup', onOptionDragEnd)
+	window.addEventListener('blur', onOptionDragEnd)
+}
+
+function onOptionListTouchStart(event) {
+	if (spinning.value || optionDrag || !event.touches || event.touches.length !== 1) return
+	const context = getOptionListContext(event.target)
+	if (!context) return
+	const touch = event.touches[0]
+	const drag = {
+		list: context.list, name: context.name, pointerType: 'touch', touchId: touch.identifier,
+		startX: touch.clientX, startY: touch.clientY, lastX: touch.clientX, lastY: touch.clientY,
+		active: false, changed: false, pressTimer: null, frame: 0
+	}
+	optionDrag = drag
+	// 触屏用长按进入排序；长按前手指滑动超过阈值仍按正常滚动处理
+	drag.pressTimer = setTimeout(() => {
+		if (optionDrag !== drag) return
+		drag.pressTimer = null
+		activateOptionDrag()
+	}, TOUCH_LONG_PRESS_DELAY)
+	window.addEventListener('touchmove', onOptionDragTouchMove, { passive: false })
+	window.addEventListener('touchend', onOptionDragTouchEnd)
+	window.addEventListener('touchcancel', onOptionDragTouchEnd)
+	window.addEventListener('blur', onOptionDragEnd)
+}
+
+function onOptionDragMouseMove(event) {
+	if (!optionDrag || optionDrag.pointerType !== 'mouse') return
+	event.preventDefault()
+	optionDrag.lastX = event.clientX
+	optionDrag.lastY = event.clientY
+	if (!optionDrag.active) {
+		if (Math.hypot(event.clientX - optionDrag.startX, event.clientY - optionDrag.startY) < DRAG_START_DISTANCE) return
+		activateOptionDrag()
+	}
+	moveOptionToPointer(event.clientX, event.clientY)
+}
+
+function onOptionDragTouchMove(event) {
+	if (!optionDrag || optionDrag.pointerType !== 'touch') return
+	const touch = findTouch(event.touches, optionDrag.touchId)
+	if (!touch) return
+	optionDrag.lastX = touch.clientX
+	optionDrag.lastY = touch.clientY
+	if (!optionDrag.active) {
+		if (Math.hypot(touch.clientX - optionDrag.startX, touch.clientY - optionDrag.startY) > TOUCH_SCROLL_DISTANCE) cancelOptionDrag()
+		return
+	}
+	if (event.cancelable) event.preventDefault()
+	moveOptionToPointer(touch.clientX, touch.clientY)
+}
+
+function onOptionDragTouchEnd(event) {
+	if (!optionDrag || optionDrag.pointerType !== 'touch') return
+	if (!findTouch(event.changedTouches, optionDrag.touchId)) return
+	finishOptionDrag()
+}
+
+function onOptionDragEnd() {
+	if (!optionDrag || optionDrag.pointerType !== 'mouse') return
+	finishOptionDrag()
+}
+
+function activateOptionDrag() {
+	if (!optionDrag || optionDrag.active) return
+	optionDrag.active = true
+	draggingOption.value = optionDrag.name
+	startOptionAutoScroll()
+}
+
+function moveOptionToPointer(x, y) {
+	if (!optionDrag) return
+	const chips = Array.from(optionDrag.list.querySelectorAll('.option-chip'))
+	if (chips.length < 2) return
+	let nearestIndex = -1
+	let nearestDistance = Infinity
+	for (let index = 0; index < chips.length; index += 1) {
+		const rect = chips[index].getBoundingClientRect()
+		const dx = Math.max(rect.left - x, 0, x - rect.right)
+		const dy = Math.max(rect.top - y, 0, y - rect.bottom)
+		const distance = dx * dx + dy * dy
+		if (distance < nearestDistance) {
+			nearestDistance = distance
+			nearestIndex = index
+		}
+	}
+	const currentIndex = wheelOptions.value.indexOf(optionDrag.name)
+	if (nearestIndex < 0 || currentIndex < 0 || nearestIndex === currentIndex) return
+	wheelOptions.value = moveWheelOption(wheelOptions.value, currentIndex, nearestIndex)
+	optionDrag.changed = true
+}
+
+function getPageScrollTarget(list) {
+	let node = list ? list.parentElement : null
+	while (node && node !== document.body && node !== document.documentElement) {
+		const overflowY = window.getComputedStyle(node).overflowY
+		if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1) return node
+		node = node.parentElement
+	}
+	return document.scrollingElement || document.documentElement
+}
+
+function scrollPageBy(target, delta) {
+	if (!target) return false
+	if (target === document.scrollingElement || target === document.documentElement || target === document.body) {
+		const before = window.scrollY
+		window.scrollBy(0, delta)
+		return window.scrollY !== before
+	}
+	const before = target.scrollTop
+	target.scrollTop = before + delta
+	return target.scrollTop !== before
+}
+
+function startOptionAutoScroll() {
+	if (!optionDrag || typeof window === 'undefined') return
+	const scrollTarget = getPageScrollTarget(optionDrag.list)
+	const isWindowScroll = !scrollTarget || scrollTarget === document.scrollingElement || scrollTarget === document.documentElement || scrollTarget === document.body
+	const step = () => {
+		if (!optionDrag || !optionDrag.active) return
+		const top = isWindowScroll ? 0 : scrollTarget.getBoundingClientRect().top
+		const bottom = isWindowScroll ? window.innerHeight : scrollTarget.getBoundingClientRect().bottom
+		const y = optionDrag.lastY
+		let delta = 0
+		if (y < top + AUTO_SCROLL_EDGE) delta = -Math.min(18, Math.ceil((top + AUTO_SCROLL_EDGE - y) / 3))
+		else if (y > bottom - AUTO_SCROLL_EDGE) delta = Math.min(18, Math.ceil((y - (bottom - AUTO_SCROLL_EDGE)) / 3))
+		if (delta && scrollPageBy(scrollTarget, delta)) moveOptionToPointer(optionDrag.lastX, optionDrag.lastY)
+		optionDrag.frame = window.requestAnimationFrame(step)
+	}
+	optionDrag.frame = window.requestAnimationFrame(step)
+}
+
+function teardownOptionDrag() {
+	if (optionDrag) {
+		if (optionDrag.pressTimer) clearTimeout(optionDrag.pressTimer)
+		if (optionDrag.frame) window.cancelAnimationFrame(optionDrag.frame)
+	}
+	window.removeEventListener('mousemove', onOptionDragMouseMove)
+	window.removeEventListener('mouseup', onOptionDragEnd)
+	window.removeEventListener('touchmove', onOptionDragTouchMove)
+	window.removeEventListener('touchend', onOptionDragTouchEnd)
+	window.removeEventListener('touchcancel', onOptionDragTouchEnd)
+	window.removeEventListener('blur', onOptionDragEnd)
+	optionDrag = null
+	draggingOption.value = ''
+}
+
+function cancelOptionDrag() {
+	if (optionDrag) teardownOptionDrag()
+}
+
+function finishOptionDrag() {
+	if (!optionDrag) return
+	const reordered = optionDrag.active && optionDrag.changed
+	teardownOptionDrag()
+	if (!reordered) return
+	optionsEdited = true
+	if (!persistOptions()) showNotice('本机保存失败，调整后的顺序可能无法保留')
+}
+// #endif
+
 function spinWheel() {
 	if (spinning.value || wheelOptions.value.length < 2) return
 	const option = pickRandomItem(wheelOptions.value)
@@ -394,6 +610,11 @@ onBackPress(() => {
 
 onBeforeUnmount(() => {
 	if (spinTimer) clearTimeout(spinTimer)
+	// #ifdef H5
+	document.removeEventListener('mousedown', onOptionListMouseDown)
+	document.removeEventListener('touchstart', onOptionListTouchStart)
+	cancelOptionDrag()
+	// #endif
 })
 </script>
 
@@ -437,10 +658,12 @@ onBeforeUnmount(() => {
 .section-subtitle { margin-top: 5px; color: var(--archive-soft); font-size: 10px; }
 .local-badge { padding: 6px 8px; border-radius: 6px; color: var(--archive-olive); background: #e8ece0; font-size: 9px; white-space: nowrap; }
 .wheel-card { padding: 23px 18px 19px; border: 1px solid var(--archive-line); border-radius: 15px; background: #fffdf8; box-shadow: 0 10px 32px rgba(55, 48, 34, .045); text-align: center; }
-.wheel-stage { position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 0 auto; padding: 9px; border: 1px solid #e7dfd1; border-radius: 50%; background: #f7f1e7; box-shadow: 0 6px 15px rgba(73, 56, 39, .12), inset 0 0 0 4px rgba(255,255,255,.65); }
+.wheel-stage { position: relative; width: min(100%, 320px); margin: 0 auto; padding: 9px; border: 1px solid #e7dfd1; border-radius: 50%; background: #f7f1e7; box-shadow: 0 6px 15px rgba(73, 56, 39, .12), inset 0 0 0 4px rgba(255,255,255,.65); }
+/* 用撑高垫片保持 1:1 正方形，不依赖 aspect-ratio，旧版手机 WebView 里转盘也能正常显示 */
+.wheel-stage::before { content: ''; display: block; padding-top: 100%; }
 .wheel-pointer { position: absolute; z-index: 3; top: -3px; left: calc(50% - 13px); display: flex; justify-content: center; width: 26px; height: 34px; filter: drop-shadow(0 2px 2px rgba(43, 37, 27, .24)); }
 .wheel-pointer view, .wheel-pointer uni-view { width: 0; height: 0; border-top: 28px solid #fbf7ee; border-right: 13px solid transparent; border-left: 13px solid transparent; }
-.wheel-disc { position: relative; width: 100%; height: 100%; overflow: hidden; border: 4px solid #fffaf0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(65, 58, 46, .13); transition: transform 5s cubic-bezier(.12,.76,.11,1); }
+.wheel-disc { position: absolute; top: 11px; right: 11px; bottom: 11px; left: 11px; overflow: hidden; border: 4px solid #fffaf0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(65, 58, 46, .13); transition: transform 5s cubic-bezier(.12,.76,.11,1); }
 .wheel-disc.spinning { will-change: transform; }
 .wheel-label-anchor { position: absolute; width: 0; height: 0; }
 .wheel-label { display: block; width: 74px; overflow: hidden; color: #302d24; font-size: 10px; font-weight: 650; line-height: 1.4; text-align: center; text-overflow: ellipsis; white-space: nowrap; transform: translate(-50%, -50%); }
@@ -537,4 +760,10 @@ onBeforeUnmount(() => {
 .empty-options { border-radius: 0; }
 .signoff { padding: 39px 0 15px; color: var(--archive-olive); font-size: 18px; font-family: 'KaiTi', serif; }
 @media (max-width: 760px) { .wheel-page { padding-bottom: calc(100px + env(safe-area-inset-bottom)); } .page-content { padding: 0 22px; } .intro { padding: 20px 0 30px; } .wheel-back { margin-bottom: 14px; } .page-title { font-size: 43px; margin-top: 17px; } .page-title text { display: table; margin: 9px 0 0; } .page-subtitle { font-size: 12px; } .luck-workspace { grid-template-columns: 1fr; gap: 30px; } .wheel-card { padding: 30px 20px 25px; } .wheel-stage { max-width: 290px; } .wheel-section .section-heading { margin-bottom: 20px; } .random-card { padding: 21px 18px; } .random-title { font-size: 20px; } .random-copy { min-width: 155px; } .options-section { padding: 24px 17px; } .options-heading .section-title { font-size: 23px; } .random-result { flex-wrap: wrap; } .random-result-copy { min-width: 130px; } .random-dish-name { font-size: 18px; } .random-open { min-width: 80px; } }
+.sort-hint { display: block; margin-top: 13px; color: var(--archive-soft); font-size: 10px; line-height: 1.6; }
+.sort-hint + .option-list { margin-top: 6px; }
+.option-list .option-chip { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.option-list.option-list-sorting, .option-list-sorting .option-chip { cursor: grabbing; }
+.option-chip.option-chip-dragging { position: relative; z-index: 3; border-color: var(--archive-olive); background: #fff8e6; box-shadow: 4px 6px 0 rgba(37, 44, 37, .18); cursor: grabbing; transform: translateY(-2px) scale(1.035) rotate(-1deg); transition: none; }
+@media (prefers-reduced-motion: reduce) { .option-list .option-chip { transition: none; } .option-chip.option-chip-dragging { transform: none; } }
 </style>

@@ -7,13 +7,16 @@ export function createBudgetedChat({
 	config, models, deadline = Date.now() + 52000, now = Date.now, transport = postJson
 }) {
 	const chain = models?.length ? models : [config.model].filter(Boolean)
-	return async (messages, { maxTokens = 4000 } = {}) => {
+	return async (messages, { maxTokens = 4000, timeoutMs = 20000 } = {}) => {
 		if (!config.apiKey || !config.baseUrl || !chain.length) {
 			return { ok: false, code: 'NOT_CONFIGURED' }
 		}
-		for (const model of chain) {
+		for (let index = 0; index < chain.length; index++) {
+			const model = chain[index]
 			const left = deadline - now()
-			if (left <= 0) break
+			// 多个候选按剩余预算均分，避免第一个挂起的型号吃掉全部时间。
+			const slot = Math.floor(left / (chain.length - index))
+			if (slot <= 0) break
 			const started = now()
 			try {
 				const json = await transport(config, {
@@ -23,7 +26,7 @@ export function createBudgetedChat({
 					})),
 					temperature: 0, max_tokens: maxTokens,
 					enable_thinking: false
-				}, Math.min(20000, left))
+				}, Math.min(timeoutMs, slot))
 				const text = json.choices?.[0]?.message?.content
 				if (typeof text !== 'string' || !text.trim()) continue
 				return { ok: true, text, usage: json.usage || {}, model, ms: now() - started }

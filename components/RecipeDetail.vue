@@ -48,15 +48,24 @@ const panel = ref(null)
 const cooking = ref(false)
 const checkedIngredients = ref([])
 const ingredientCatalog = ref([])
+const catalogPending = ref(false)
 const currentRecipe = computed(() => resolveRecipeContent(props.recipe, ingredientCatalog.value))
 const cookingSteps = computed(() => currentRecipe.value?.steps || [])
 const recipeMinutes = computed(() => currentRecipe.value?.minutes)
 const preparationIngredients = computed(() => {
- return getRecipeIngredients(currentRecipe.value)
+ const items = getRecipeIngredients(currentRecipe.value)
+ return catalogPending.value
+  ? items.map(item => item.quantity === '用量待补充' ? { ...item, quantity: '…' } : item)
+  : items
 })
 watch(() => props.recipe, async (recipe) => {
  if (!recipe || recipe.source === 'custom' || ingredientCatalog.value.length) return
- ingredientCatalog.value = await loadRecipeIngredientCatalog()
+ catalogPending.value = true
+ try {
+  ingredientCatalog.value = await loadRecipeIngredientCatalog()
+ } finally {
+  catalogPending.value = false
+ }
 }, { immediate: true })
 const completedSteps = ref([])
 const currentStep = ref(0)
@@ -201,7 +210,7 @@ onBeforeUnmount(() => {
 })
 </script>
 <style scoped>
-.detail-overlay { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center; background: rgba(36,31,23,.52); }
+.detail-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center; background: rgba(36,31,23,.52); }
 .detail-panel { position: relative; width: 100%; max-height: calc(100% - var(--status-bar-height, 0px) - 16px); overflow-y: auto; overscroll-behavior: contain; border-radius: 19px 19px 0 0; background: var(--archive-paper); outline: none; }
 .detail-media { position: relative; height: 265px; background: var(--archive-paper-deep); }
 .detail-cover { display: block; width: 100%; height: 100%; }
@@ -288,8 +297,8 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: no-preference) { .detail-panel { animation: detail-in .35s cubic-bezier(.16,1,.3,1); } @keyframes detail-in { from { transform: translateY(32px); opacity: .65; } to { transform: translateY(0); opacity: 1; } } }
 
 .detail-overlay { align-items: center; padding: 28px; background: #1d3029b8; backdrop-filter: blur(5px); }
-.detail-panel { display: grid; grid-template-columns: .85fr 1.15fr; max-width: 1080px; width: 100%; max-height: calc(100dvh - 56px); border: 1px solid #252c25; border-radius: 0; background: #fffcf2; box-shadow: 8px 8px 0 #d4bc7e; }
-.detail-media { position: sticky; grid-column: 1; grid-row: 1 / 3; top: 0; height: calc(100dvh - 58px); padding: 20px; background: #dce3d3; }
+.detail-panel { display: grid; grid-template-columns: .85fr 1.15fr; max-width: 1080px; width: 100%; max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); border: 1px solid #252c25; border-radius: 0; background: #fffcf2; box-shadow: 8px 8px 0 #d4bc7e; }
+.detail-media { position: sticky; grid-column: 1; grid-row: 1 / 3; top: 0; height: calc(100vh - 58px); height: calc(100dvh - 58px); padding: 20px; background: #dce3d3; }
 .detail-cover { height: calc(100% - 65px); border: 10px solid #fffcf2; box-shadow: 4px 5px 0 #252c252b; transform: rotate(-3deg); }
 .detail-handle { display: none; }
 .detail-photo-label { left: 28px; right: 25px; bottom: 24px; padding: 0; background: transparent; color: #4d6345; font-family: 'KaiTi', serif; font-size: 16px; text-align: center; transform: rotate(-3deg); }
@@ -314,5 +323,5 @@ onBeforeUnmount(() => {
 .detail-bottom { grid-column: 2; padding: 14px 25px; background: #fffcf2f5; border-top: 1px dashed #b9c2aa; }
 .cooking-button { border: 1px solid #252c25; border-radius: 0; box-shadow: 3px 3px 0 #252c25; background: var(--archive-olive); }
 .cooking-finished { border-radius: 0; }
-@media (max-width: 760px) { .detail-overlay { padding: 12px; align-items: flex-end; } .detail-panel { display: block; max-height: calc(100dvh - 24px); box-shadow: 4px 0 0 #d4bc7e; } .detail-media { position: relative; height: 280px; padding: 16px 18px 31px; } .detail-cover { height: 100%; border-width: 7px; transform: rotate(-2deg); } .detail-photo-label { bottom: 7px; font-size: 11px; } .detail-close { position: absolute; top: 19px; right: 19px; } .detail-content { padding: 24px 21px; } .detail-sheet-heading { margin: 0 0 23px; } .detail-title { font-size: 30px; } .detail-bottom { padding: 13px 18px calc(13px + env(safe-area-inset-bottom)); } .cooking-helper { font-size: 8px; } }
+@media (max-width: 760px) { .detail-overlay { padding: 12px; align-items: flex-end; } .detail-panel { display: block; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); box-shadow: 4px 0 0 #d4bc7e; } .detail-media { position: relative; height: 280px; padding: 16px 18px 31px; } .detail-cover { height: 100%; border-width: 7px; transform: rotate(-2deg); } .detail-photo-label { bottom: 7px; font-size: 11px; } .detail-close { position: absolute; top: 19px; right: 19px; } .detail-content { padding: 24px 21px; } .detail-sheet-heading { margin: 0 0 23px; } .detail-title { font-size: 30px; } .detail-bottom { padding: 13px 18px calc(13px + env(safe-area-inset-bottom)); } .cooking-helper { font-size: 8px; } }
 </style>

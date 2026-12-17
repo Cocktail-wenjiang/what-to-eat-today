@@ -23,11 +23,11 @@ export const OUT_DIR = process.env.LAB7_OUTPUT_DIR || path.join(ROOT, 'output/la
 export const RUN_DIR = path.join(OUT_DIR, 'runs')
 
 /**
- * 模型选择。
+ * 模型降级链。
  *
- * 默认使用 MiniMax，单次请求失败后由调用方返回统一错误。
+ * 单次请求失败后按剩余预算依次换下一个型号（默认用网关 auto 路由兜底）。
  */
-export const MODEL_CHAIN = [process.env.LAB7_MODEL || 'MiniMax-M3.1-Flash']
+export const MODEL_CHAIN = [...new Set([process.env.LAB7_MODEL || 'qwen4-35b-a3b', 'auto'])]
 
 /** 对外展示的主模型 */
 export const MODEL = MODEL_CHAIN[0]

@@ -122,12 +122,33 @@ function base64Bytes(base64) {
 	return Math.floor((base64.length * 3) / 4) - padding
 }
 
-/** 从文件路径猜 MIME。猜不到时按 jpeg 处理——相机出图绝大多数是 jpeg */
-function guessMime(filePath) {
-	const match = String(filePath || '').toLowerCase().match(/\.(png|jpe?g|webp|gif|bmp)$/)
-	if (!match) return 'image/jpeg'
-	if (match[1] === 'jpg' || match[1] === 'jpeg') return 'image/jpeg'
-	return `image/${match[1]}`
+/** 规整调用方传入的 MIME：非 image/* 视为未提供，image/jpg 统一成 image/jpeg */
+export function normalizeImageMime(mime) {
+	if (typeof mime !== 'string') return ''
+	const value = mime.trim().toLowerCase()
+	if (value === 'image/jpg') return 'image/jpeg'
+	return value.startsWith('image/') ? value : ''
+}
+
+/** 从文件名或地址后缀推断图片 MIME，推不出返回空串 */
+export function getImageMimeFromName(name) {
+	const match = String(name || '').toLowerCase().match(/\.(png|jpe?g|webp|gif|bmp)(?:[?#].*)?$/)
+	if (!match) return ''
+	return match[1] === 'jpg' || match[1] === 'jpeg' ? 'image/jpeg' : `image/${match[1]}`
+}
+
+/**
+ * 从 base64 内容头识别真实图片格式。
+ * 从系统剪贴板粘贴的图片文件（blob: 地址、file.type 为空）没法靠路径猜格式，靠这个兜底。
+ */
+export function sniffImageMime(base64) {
+	const head = String(base64 || '').slice(0, 24)
+	if (head.startsWith('iVBORw0KGgo')) return 'image/png'
+	if (head.startsWith('/9j/')) return 'image/jpeg'
+	if (head.startsWith('R0lGOD')) return 'image/gif'
+	if (head.startsWith('UklGR')) return 'image/webp'
+	if (head.startsWith('Qk')) return 'image/bmp'
+	return ''
 }
 
 /**
@@ -146,9 +167,7 @@ export async function toImageDataUrl(filePath, sourceMime = '') {
 	let path = filePath
 	let base64 = await readBase64(path)
 	let bytes = base64Bytes(base64)
-	let mime = typeof sourceMime === 'string' && sourceMime.startsWith('image/')
-		? sourceMime
-		: guessMime(path)
+	let mime = sniffImageMime(base64) || normalizeImageMime(sourceMime) || getImageMimeFromName(path) || 'image/jpeg'
 
 	for (const quality of [60, 40]) {
 		if (bytes <= MAX_IMAGE_BYTES) break
@@ -157,7 +176,7 @@ export async function toImageDataUrl(filePath, sourceMime = '') {
 		if (compressedPath) {
 			path = compressedPath
 			base64 = await readBase64(path)
-			mime = guessMime(path)
+			mime = sniffImageMime(base64) || getImageMimeFromName(path) || 'image/jpeg'
 		} else {
 			const compressedUrl = await compressInH5(path, quality, 1280)
 			if (!compressedUrl) break

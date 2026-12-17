@@ -12,8 +12,8 @@ const failed = ref(false)
 </script>
 <style scoped>
 .collage-artwork { position: relative; min-height: 260px; }
-.collage-generated { width: 100%; height: 100%; position: absolute; inset: 0; mix-blend-mode: multiply; }
-.collage-fallback { position: absolute; inset: 0; overflow: hidden; }
+.collage-generated { width: 100%; height: 100%; position: absolute; top: 0; right: 0; bottom: 0; left: 0; mix-blend-mode: multiply; }
+.collage-fallback { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
 .art-paper { position: absolute; width: 55%; height: 65%; clip-path: polygon(0 5%, 96% 0, 100% 96%, 4% 100%); }
 .art-paper-green { right: 5%; top: 4%; background: #325742; transform: rotate(12deg); }
 .art-paper-blue { left: 12%; bottom: 5%; background: #4b6fbd; transform: rotate(-15deg); }

@@ -42,3 +42,16 @@ export function modeLabel(mode) {
 	if (mode === 'rule-fallback' || mode === 'local-fallback') return '已放宽口味'
 	return ''
 }
+
+/** 历史条件摘要：「2 人 · 30 分钟 · 清淡 · 忌 花生」 */
+export function preferenceSummary(item) {
+	const parts = [`${item.servings} 人`, `${item.maxMinutes} 分钟`, item.preference || '不限']
+	if (item.allergy) parts.push(`忌 ${item.allergy}`)
+	return parts.join(' · ')
+}
+
+/** 历史推荐菜名：「番茄鸡胸肉意面、香菇青菜豆腐汤」 */
+export function resultNames(item, emptyText = '当次没有匹配菜谱') {
+	const names = (item.recommendations || []).map((recipe) => recipe.name).filter(Boolean)
+	return names.length ? names.join('、') : emptyText
+}

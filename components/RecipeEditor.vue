@@ -143,7 +143,7 @@ onBeforeUnmount(unlockEditor)
 </script>
 
 <style scoped>
-.editor-overlay { position: fixed; inset: 0; z-index: 700; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(32,52,42,.7); backdrop-filter: blur(5px); }
+.editor-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 700; display: flex; align-items: center; justify-content: center; padding: 28px; background: rgba(32,52,42,.7); backdrop-filter: blur(5px); }
 .editor-panel { outline: none; width: 100%; max-width: 890px; max-height: 90vh; overflow-y: auto; padding: 30px; border: 1px solid var(--archive-ink); background: var(--archive-card); box-shadow: 8px 8px 0 #d2bd83; }
 .editor-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding-bottom: 23px; border-bottom: 1px dashed var(--archive-line); }
 .editor-kicker { display: block; color: var(--archive-olive); font-family: 'Courier New', monospace; font-size: 10px; letter-spacing: .1em; }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { readModelConfig } from './model-config.mjs'
+import { readMealModelConfig } from './model-config.mjs'
 import { MODEL_CHAIN } from './meal-planner/config.mjs'
 import { createMealPlanService } from './mealPlanService.mjs'
 import { createBudgetedChat } from './mealModel.mjs'
@@ -44,9 +44,11 @@ export function mealPlanPlugin() {
 					res.end(JSON.stringify({ message: '没有读到选菜条件，请重试' }))
 					return
 				}
-				const config = readModelConfig()
+				const config = readMealModelConfig()
 				const model = process.env.LAB7_MODEL || config.model
-				const chat = createBudgetedChat({ config, models: model ? [model] : MODEL_CHAIN })
+				const chat = createBudgetedChat({
+					config, models: model ? [model, ...MODEL_CHAIN.filter((m) => m !== model)] : MODEL_CHAIN
+				})
 				const service = createMealPlanService({ chat, secret })
 				const result = await service(body)
 				res.end(JSON.stringify(result))

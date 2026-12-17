@@ -1,34 +1,29 @@
-let catalogPromise = null
+import { loadLocalSeed } from '../api/client.js'
 
-/** 收藏和旧云端记录共享随应用发布的最新菜谱。 */
+/** 收藏和旧记录共享随应用发布的最新菜谱，复用统一的本地菜谱加载与缓存。 */
 export function loadRecipeIngredientCatalog() {
-	if (catalogPromise) return catalogPromise
-	catalogPromise = new Promise((resolve) => {
-		uni.request({
-			url: '/static/data/recipes.json',
-			method: 'GET',
-			success: (response) => {
-				const list = Array.isArray(response.data) ? response.data : []
-				if (!list.length) catalogPromise = null
-				resolve(list)
-			},
-			fail: () => {
-				catalogPromise = null
-				resolve([])
-			}
-		})
-	})
-	return catalogPromise
+	return loadLocalSeed()
 }
 
 /** 内置菜谱按 ID 与名称匹配更新，收藏状态等记录字段保留在调用方。 */
+function ingredientKey(list) {
+	return Array.isArray(list) ? list.map(item => String(item).trim()).filter(Boolean).join('|') : ''
+}
+
 export function resolveRecipeContent(recipe, catalog = []) {
 	if (!recipe || recipe.source === 'custom') return recipe
 	const id = recipe.recipeId || recipe.recipe_id || recipe._id
-	const current = catalog.find(item => item.recipeId === id && item.name === recipe.name)
+	const name = typeof recipe.name === 'string' ? recipe.name.trim() : ''
+	const key = ingredientKey(recipe.ingredients)
+	const details = Array.isArray(recipe.ingredientDetails) ? recipe.ingredientDetails : recipe.ingredient_details
+	const hasDetails = Array.isArray(details) && details.length > 0
+	const current = catalog.find(item => id && item.recipeId === id && item.name === recipe.name)
+		|| catalog.find(item => name && item.name === name)
+		|| (!hasDetails && key && catalog.find(item => ingredientKey(item.ingredients) === key))
 	if (!current) return recipe
 	return {
 		...recipe,
+		ingredients: current.ingredients,
 		steps: current.steps,
 		minutes: current.minutes,
 		ingredientDetails: current.ingredientDetails
@@ -38,7 +33,9 @@ export function resolveRecipeContent(recipe, catalog = []) {
 /** 食材名称保留用于检索，准备清单使用独立的结构化用量。 */
 export function getRecipeIngredients(recipe) {
 	if (!recipe) return []
-	const details = Array.isArray(recipe.ingredientDetails) ? recipe.ingredientDetails : []
+	const details = Array.isArray(recipe.ingredientDetails)
+		? recipe.ingredientDetails
+		: Array.isArray(recipe.ingredient_details) ? recipe.ingredient_details : []
 	if (details.length) {
 		return details.map((item) => ({
 			name: item.name,

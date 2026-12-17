@@ -20,6 +20,9 @@ import { candidateLine, candidates, extractBySubstring, loadRecipes, makeNormali
 import { newSessionId, saveSession } from './session.mjs'
 import { verify } from './verify.mjs'
 
+/** 服务调用不需要落盘运行日志，避免在项目目录生成一次性输出文件 */
+const NOOP_LOG = { file: '', write() {} }
+
 /** 把模型给的 quantities 规整成 {食材: {qty, unit}}，非法项直接丢弃 */
 function normQuantities(raw, normalizer) {
 	const out = {}
@@ -44,7 +47,7 @@ export async function runProto(input, version = 'v3', opts = {}) {
 	const cfgV = VERSIONS[version]
 	const callModel = opts.chat || chatStrict
 	const taskId = newTaskId()
-	const log = openLog(taskId)
+	const log = opts.persistSession === false ? NOOP_LOG : openLog(taskId)
 	const t0 = Date.now()
 	const rec = {
 		taskId, variant: version, mode: 'proto', promptVersion: PROMPT_VERSION[version],
@@ -237,9 +240,9 @@ export async function runProto(input, version = 'v3', opts = {}) {
 }
 
 /** 基线 B0：全程不调模型 */
-export function runRule(input) {
+export function runRule(input, opts = {}) {
 	const taskId = newTaskId()
-	const log = openLog(taskId)
+	const log = opts.persistSession === false ? NOOP_LOG : openLog(taskId)
 	const t0 = Date.now()
 	const rec = {
 		taskId, variant: 'B0', mode: 'rule', input, modelCalls: 0, pt: 0, ct: 0,

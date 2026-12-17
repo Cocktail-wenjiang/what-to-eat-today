@@ -28,7 +28,7 @@ fs.writeFileSync(path.join(dest, 'package.json'), JSON.stringify({
 fs.writeFileSync(path.join(dest, 'config.example.js'), `module.exports = {
 	apiKey: '', // 在 config.local.js 填写，或设置服务端 AI_API_KEY
 	baseUrl: 'https://api.hcnsec.cn/v1',
-	model: 'MiniMax-M3.1-Flash'
+	model: 'qwen4-35b-a3b'
 }
 `)
 console.log('mealPlan 云函数已生成，复用项目中的选菜链路与510条菜谱。')

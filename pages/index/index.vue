@@ -25,7 +25,7 @@
    <view v-if="aiNotice" class="ai-notice">{{ aiNotice }}</view>
    <view class="condition-section"><button role="button" tabindex="0" class="condition-toggle" :aria-expanded="plannerExpanded" @tap="togglePlanner"><view><text class="condition-pin">＋</text><text>给这一餐定个小计划</text></view><view><text>{{ form.servings }} 人 / {{ form.max_minutes }} 分钟 / {{ form.preference }}</text><text>{{ plannerExpanded ? '收起 −' : '展开 ＋' }}</text></view></button><PlannerForm v-show="plannerExpanded" :form="form" :errors="errors" :loading="loading" :status-text="statusText" :status="status" @submit="handleSubmit" @reset="reset" @validate="validateField" @choose-preference="choosePreference" /></view>
    <view v-if="hasSubmitted || status === 'loading'" id="planner-results" class="results-section">
-    <view class="scrap-section-head"><view><text class="scrap-eyebrow">YOUR MEAL PLAN</text><text class="scrap-heading">为这一餐，挑好了。</text><text v-if="results.length" class="section-sub">{{ displayedResults.length }} 道菜 · {{ matchNote || '按你的条件推荐' }}</text></view></view>
+    <view class="scrap-section-head"><view><text class="scrap-eyebrow">YOUR MEAL PLAN</text><text class="scrap-heading">为这一餐，挑好了。</text><text v-if="results.length" class="section-sub">{{ displayedResults.length }} 道菜 · {{ planSummary || matchNote || '按你的条件推荐' }}</text></view></view>
     <view v-if="results.length" class="result-tools"><button role="button" tabindex="0" v-for="tag in availableTags" :key="tag" class="filter-chip" :class="{ active: activeTag === tag }" @tap="toggleTag(tag)">{{ tag }}</button><button role="button" tabindex="0" v-if="activeTag" class="scrap-link" @tap="clearFilters">清除筛选</button></view>
     <ResultSkeleton v-if="status === 'loading'" /><EmptyState v-else-if="status === 'error'" variant="error" :message="errorMessage" @retry="handleSubmit" /><EmptyState v-else-if="!results.length" :variant="emptyVariant" :suggestions="suggestions" @retry="relaxAndRetry" @apply="applySuggestion" /><view v-else-if="filteredEmpty" class="filtered-empty"><text>这个分类暂时没有合适的菜。</text><button role="button" tabindex="0" class="scrap-link" @tap="clearFilters">清除筛选</button></view><view v-else ref="recipeList"><DishWaterfall :recipes="displayedResults" @detail="openDetail" /></view>
    </view>
@@ -39,7 +39,7 @@
     <DishWaterfall v-if="discoverRecipes.length" :recipes="discoverRecipes" @detail="openDetail" /><ResultSkeleton v-else />
     <button role="button" tabindex="0" class="browse-all" @tap="openLibrary"><text>还想再看看？</text><text>翻开全部 {{ recipeCount }} 道菜谱 ↗</text></button>
    </view>
-   <HistoryPanel v-if="history.length" :items="history" :loading="historyLoading" @replay="replay" />
+   <HistoryPanel v-if="history.length" :items="history" :loading="historyLoading" @replay="replay" @view-all="openHistoryRecords" />
    <view class="scrap-footer"><text class="scrap-footer-mark">日子有滋有味。</text><text>今天吃什么 · 你的日常吃饭手帐</text><text>菜谱与营养信息供日常参考</text></view>
   </view>
   <RecipeDetail :recipe="activeRecipe" @close="closeDetail" @delete="deleteCustomRecipe" />
@@ -67,6 +67,7 @@ import BottomTabbar from '../../components/BottomTabbar.vue'
 import SiteHeader from '../../components/SiteHeader.vue'
 import CollageArtwork from '../../components/CollageArtwork.vue'
 import { modeLabel } from '../../utils/format.js'
+import { confirmRecipeDelete } from '../../utils/confirmRecipeDelete.js'
 import { countStrictMatches } from '../../api/ruleEngine.js'
 import { ensureRecipePool } from '../../api/client.js'
 import { useCustomRecipes } from '../../composables/useCustomRecipes.js'
@@ -81,6 +82,7 @@ const {
 	form,
 	errors,
 	results,
+	planSummary,
 	history,
 	loading,
 	historyLoading,
@@ -94,6 +96,8 @@ const {
 	aiError,
 	aiMessages,
 	aiMode,
+	aiOpen,
+	aiUnread,
 	aiCanSwap,
 	restoreNotice,
 	setAiMode,
@@ -155,14 +159,13 @@ const heroDate = new Date().toLocaleDateString('zh-CN', { month: '2-digit', day:
 let resultMotion
 
 // ===== AI 助手悬浮窗 =====
-/** 悬浮窗是否展开（可见性由页面持有） */
-const aiOpen = ref(false)
 /** 关闭面板后的提示条文案；错误不在此展示，错误留在对话里让用户就地重说 */
 const aiNotice = ref('')
 let noticeTimer = null
 
 function openAi() {
 	aiOpen.value = true
+	aiUnread.value = false
 	// 只清掉上一次的提示条；**对话本身保留**——多轮对话的价值就在于能接着上一句说
 	aiNotice.value = ''
 }
@@ -296,9 +299,8 @@ function clearFilters() {
  * 依次尝试放宽单个条件，统计各方案能严格命中多少条，
  * 只保留有命中的方案，按命中数降序，最多 3 条。
  *
- * 注意用 countStrictMatches 而非 recommendByRules：
- * 后者带降级兜底（软条件无命中时会放开口味），
- * 会让「口味改为不限」这类建议的增量被掩盖。
+ * 注意只统计严格匹配（不含降级兜底），
+ * 否则「口味改为不限」这类建议的增量会被掩盖。
  */
 const recipePool = ref([])
 
@@ -412,6 +414,7 @@ function gsapScope() {
 onMounted(() => {
 	loadRecipePool()
 	loadHistory()
+	if (aiUnread.value || aiParsing.value) openAi()
 	// 刷新/重进页面时，如果上次任务没有跑到结束，明确提示不会恢复
 	if (restoreNotice?.value) showAiNotice(restoreNotice.value)
 })
@@ -497,23 +500,19 @@ onBackPress(() => {
 	return false
 })
 
-function deleteCustomRecipe(recipe) {
-	if (!recipe?.recipeId) return
-	const remove = () => {
-		removeCustomRecipe(recipe.recipeId)
-		if (isFavorite(recipe.recipeId)) toggleFavorite(recipe.recipeId)
-		activeRecipe.value = null
-		recipePool.value = recipePool.value.filter((item) => item.recipeId !== recipe.recipeId)
-		results.value = results.value.filter((item) => item.recipeId !== recipe.recipeId)
-	}
-	if (typeof uni.showModal !== 'function') return remove()
-	uni.showModal({
-		title: '删除这道自制菜？',
-		content: '删除后不会影响内置菜谱。',
-		confirmText: '删除',
-		confirmColor: '#b8422e',
-		success: ({ confirm }) => confirm && remove()
+async function deleteCustomRecipe(recipe) {
+	const confirmed = await confirmRecipeDelete(recipe, {
+		ui: { showModal: uni.showModal, showToast: uni.showToast }
 	})
+	if (!confirmed || activeRecipe.value?.recipeId !== recipe.recipeId) return
+	if (!removeCustomRecipe(recipe.recipeId)) {
+		uni.showToast?.({ title: '删除失败，请检查本机存储空间', icon: 'none' })
+		return
+	}
+	if (isFavorite(recipe.recipeId)) toggleFavorite(recipe.recipeId)
+	activeRecipe.value = null
+	recipePool.value = recipePool.value.filter((item) => item.recipeId !== recipe.recipeId)
+	results.value = results.value.filter((item) => item.recipeId !== recipe.recipeId)
 }
 
 /** 打开知识问答页 */
@@ -526,6 +525,11 @@ function openQa() {
 /** 打开菜谱库：把「只能被推荐 3 道」变成「可以自己翻」 */
 function openLibrary() {
 	uni.navigateTo({ url: '/pages/library/library' })
+}
+
+/** 首页只展示最近 3 条菜单，其余记录去手帐页的「历史菜谱记录」里查看 */
+function openHistoryRecords() {
+	uni.navigateTo({ url: '/pages/me/me?tab=history' })
 }
 
 function openDinnerWheel() {
@@ -592,7 +596,7 @@ watch(displayedResults, (items) => {
 .cover-stamp text + text { margin-top: 3px; font-size: 11px; }
 .decision-desk { display: grid; grid-template-columns: 1.9fr 1fr 1fr; gap: 20px; align-items: stretch; margin: 16px 0 32px; }
 .ingredient-note { position: relative; padding: 29px 27px 19px; border: 1px solid #9b87514d; background: #eadb9d; box-shadow: 0 0 0 4px #f5efdf, 0 0 0 5px #98865766, 7px 8px 0 -1px #d4c58b, 10px 12px 0 1px #252c2517; transform: rotate(-.7deg); }
-.ingredient-stitch { position: absolute; inset: 7px; z-index: 1; border: 1px dashed #806d3d66; pointer-events: none; }
+.ingredient-stitch { position: absolute; top: 7px; right: 7px; bottom: 7px; left: 7px; z-index: 1; border: 1px dashed #806d3d66; pointer-events: none; }
 .ingredient-note > .desk-label, .ingredient-note > .desk-description, .ingredient-note > .ingredient-composer, .ingredient-note > .ingredient-bottom { position: relative; z-index: 2; }
 .desk-label { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 25px; font-weight: 750; letter-spacing: -.04em; }
 .desk-utensil { flex: 0 0 36px; width: 36px; height: 36px; }
@@ -603,7 +607,7 @@ watch(displayedResults, (items) => {
 .ingredient-bottom { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin-top: 12px; color: #6b6549; font-size: 9px; }
 .ingredient-bottom button { min-height: 30px; padding: 5px 0; margin: 0; background: transparent; font-size: 10px; color: #384b30; }
 .desk-card { position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 15px; padding: 24px; margin: 0; border: 1px solid #5b6c6640; border-radius: 0; text-align: left; box-shadow: 0 0 0 4px #f5efdf, 0 0 0 5px #68736155, 7px 8px 0 -1px #cbd4c9, 10px 12px 0 1px #252c2517; }
-.desk-card-stitch { position: absolute; inset: 6px; z-index: 1; border: 1px dashed #5a6d6577; pointer-events: none; }
+.desk-card-stitch { position: absolute; top: 6px; right: 6px; bottom: 6px; left: 6px; z-index: 1; border: 1px dashed #5a6d6577; pointer-events: none; }
 .desk-card > image, .desk-card > text, .desk-card > view:not(.desk-card-stitch):not(.desk-card-tape) { position: relative; z-index: 2; }
 .desk-card-tape { position: absolute; z-index: 3; top: -7px; right: 20px; width: 49px; height: 16px; opacity: .86; transform: rotate(7deg); pointer-events: none; background: repeating-linear-gradient(90deg, #e8cf8ab8 0 7px, #fff9e4c9 7px 14px); }
 .camera-tape { right: 22px; transform: rotate(-5deg); }

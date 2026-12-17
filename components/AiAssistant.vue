@@ -155,13 +155,6 @@
 				<text class="ai-swap-hint">沿用这次食材，避开已经推荐的菜</text>
 			</view>
 
-			<!-- 待发送的图片：可以先挂上、再补一句说明 -->
-			<view v-if="photoPath" class="ai-attach">
-				<image class="ai-attach-thumb" :src="photoPath" mode="aspectFill" />
-				<text class="ai-attach-name">已选图片</text>
-				<view class="ai-attach-clear" @tap="clearPhoto"><text>移除</text></view>
-			</view>
-
 			<view v-if="photoEncoding" class="ai-voice-status" role="status" aria-live="polite"><text>正在读取图片…</text></view>
 			<view v-if="voiceStatus" class="ai-voice-status" :class="{ 'ai-voice-error': voiceError }" role="status" aria-live="polite">
 				<text>{{ voiceStatus }}</text>
@@ -169,17 +162,14 @@
 			<!-- 输入条 -->
 			<view class="ai-composer">
 				<button role="button" tabindex="0" v-if="mode === 'conditions'" class="ai-composer-photo" :disabled="parsing" aria-label="选择食材图片" @tap="pickPhoto"><image class="ui-icon" src="/static/icons/camera.svg" mode="aspectFit" aria-hidden="true" /></button>
-				<button
-					role="button"
-					tabindex="0"
-					class="ai-voice-button"
-					:class="{ 'ai-voice-active': voiceActive }"
-					:disabled="parsing || voiceState === 'processing'"
-					:aria-label="voiceActive ? '结束语音输入' : '开始语音输入'"
-					:aria-pressed="voiceActive"
-					@tap="toggleVoice"
-				><text>{{ voiceActive ? '结束' : '语音' }}</text></button>
 				<view class="ai-composer-field">
+					<!-- 待发送的图片：缩在输入框内，右上角圆形 × 可移除；可以先挂上、再补一句说明 -->
+					<view v-if="photoPath" class="ai-attach">
+						<view class="ai-attach-thumb-wrap">
+							<image class="ai-attach-thumb" :src="photoPath" mode="aspectFill" />
+							<view class="ai-attach-clear" role="button" aria-label="移除图片" @tap.stop="clearPhoto"><text class="ai-attach-clear-icon">×</text></view>
+						</view>
+					</view>
 					<input
 						class="ai-composer-input"
 						type="text"
@@ -193,6 +183,24 @@
 						@confirm="sendText"
 					/>
 				</view>
+				<button
+					role="button"
+					tabindex="0"
+					class="ai-voice-button"
+					:class="{ 'ai-voice-active': voiceActive }"
+					:disabled="parsing || voiceState === 'processing'"
+					:aria-label="voiceState === 'processing' ? '正在识别语音' : voiceActive ? '结束语音输入' : '语音输入'"
+					:aria-pressed="voiceActive"
+					:title="voiceActive ? '结束语音输入' : '语音输入'"
+					@tap="toggleVoice"
+				>
+					<image
+						class="ai-voice-icon"
+						src="/static/icons/voice-wave.svg"
+						mode="aspectFit"
+						aria-hidden="true"
+					/>
+				</button>
 				<button role="button" tabindex="0"
 					class="ai-send"
 					:disabled="!canSend"
@@ -226,7 +234,8 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { onHide } from '@dcloudio/uni-app'
 import { choosePhoto, toImageDataUrl } from '../utils/image.js'
-import { createSpeechInput } from '../utils/speechInput.js'
+import { resolvePastedImage, acquirePastedImage, pastedImageErrorTitle } from '../utils/clipboardImage.js'
+import { useVoiceInput } from '../composables/useVoiceInput.js'
 
 /** 输入长度上限，与云函数的 maxText 保持一致 */
 const AI_MAX_LEN = 120
@@ -279,50 +288,20 @@ watch(
 
 /** 输入框草稿（组件内部状态，不写入表单草稿） */
 const draft = ref('')
-const voiceState = ref('idle')
-const voicePreview = ref('')
-const voiceError = ref('')
-const voiceActive = computed(() => voiceState.value !== 'idle')
-const voiceStatus = computed(() => {
-	if (voiceError.value) return voiceError.value
-	if (voiceState.value === 'starting') return '正在打开麦克风，请允许使用麦克风'
-	if (voiceState.value === 'processing') return '正在整理识别文字…'
-	if (voiceState.value === 'listening') return voicePreview.value || '正在听，请说普通话，点击“结束”完成输入'
-	return ''
+const {
+	state: voiceState,
+	error: voiceError,
+	active: voiceActive,
+	status: voiceStatus,
+	toggle: toggleVoice,
+	cancel: cancelVoice
+} = useVoiceInput({
+	maxLength: AI_MAX_LEN,
+	listeningHint: '正在听，请说普通话，点击“结束”完成输入',
+	canStart: () => !props.parsing,
+	getDraft: () => draft.value,
+	setDraft: (value) => { draft.value = value }
 })
-let voicePrefix = ''
-const voiceInput = createSpeechInput({
-	onText(text) {
-		draft.value = (voicePrefix + text).slice(0, AI_MAX_LEN)
-		if (voicePrefix.length + text.length >= AI_MAX_LEN) {
-			voiceInput.stop()
-			voiceError.value = `已达到${AI_MAX_LEN}字上限，请确认后发送`
-		}
-	},
-	onState(state) { voiceState.value = state },
-	onPreview(text) { voicePreview.value = text },
-	onError(message) { voiceError.value = message }
-})
-
-function toggleVoice() {
-	if (props.parsing) return
-	if (voiceActive.value) {
-		voiceInput.stop()
-		return
-	}
-	voiceError.value = ''
-	voicePrefix = draft.value
-	if (voicePrefix.length >= AI_MAX_LEN) {
-		voiceError.value = `输入已达到${AI_MAX_LEN}字上限，请删减后再使用语音`
-		return
-	}
-	voiceInput.start()
-}
-
-function cancelVoice() {
-	voiceInput.cancel()
-	voiceError.value = ''
-}
 
 function resetChat() {
 	cancelVoice()
@@ -333,7 +312,7 @@ function resetChat() {
 
 watch(() => [props.visible, props.mode, props.parsing], cancelVoice, { flush: 'sync' })
 onHide(cancelVoice)
-onUnmounted(() => voiceInput.cancel())
+onUnmounted(cancelVoice)
 /** 待发送图片的本地路径，仅用于预览 */
 const photoPath = ref('')
 const photoMime = ref('')
@@ -817,16 +796,8 @@ function clearPhoto() {
 async function pasteImage(event) {
 	// #ifdef H5
 	if (props.parsing) return
-	const panel = assistantPanel.value?.$el || assistantPanel.value
-	if (!panel?.contains(event.target)) return
-	const items = event.clipboardData?.items
-	if (!items) return
-
-	const imageItem = [...items].find((item) =>
-		item.type.startsWith('image/')
-	)
-	const file = imageItem?.getAsFile()
-	if (!file) return
+	const pasted = resolvePastedImage(event.clipboardData)
+	if (!pasted) return
 
 	event.preventDefault()
 	cancelVoice()
@@ -840,18 +811,26 @@ async function pasteImage(event) {
 	}
 	const current = ++photoGeneration
 	photoEncoding.value = true
-	const path = URL.createObjectURL(file)
+	let asset = null
 	try {
-		const encoded = await toImageDataUrl(path, file.type === 'image/jpg' ? 'image/jpeg' : file.type)
+		asset = await acquirePastedImage(pasted)
+		// 剪贴板里只有 HTML <img src="data:image/...">：本身就是 data URL，直接挂上预览
+		if (pasted.kind === 'data' && !pasted.file) {
+			if (current !== photoGeneration || !props.visible || props.parsing) return
+			photoPath.value = asset.path
+			photoMime.value = asset.mime
+			return
+		}
+		const encoded = await toImageDataUrl(asset.path, asset.mime)
 		if (current !== photoGeneration || !props.visible || props.parsing) return
 		photoPath.value = encoded.dataUrl
 		photoMime.value = encoded.dataUrl.slice(5, encoded.dataUrl.indexOf(';'))
 	} catch (error) {
 		if (current === photoGeneration && props.visible) {
-			uni.showToast({ title: error?.message || '图片读取失败，请重新粘贴', icon: 'none' })
+			uni.showToast({ title: pastedImageErrorTitle(pasted, error), icon: 'none' })
 		}
 	} finally {
-		URL.revokeObjectURL(path)
+		if (asset?.objectUrl) URL.revokeObjectURL(asset.objectUrl)
 		if (current === photoGeneration) photoEncoding.value = false
 	}
 	// #endif
@@ -915,7 +894,7 @@ function assistantKeys(event) {
 .ai-dock-handle:active { transform: translateY(1px); }
 .ai-dock-handle-label { font-family: 'STKaiti', 'KaiTi', serif; font-size: 16px; font-weight: 700; line-height: 1; }
 .ai-dock-handle-arrow { font-size: 13px; line-height: 1; opacity: .75; }
-.ai-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; background: var(--archive-paper); }
+.ai-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1200; display: flex; background: var(--archive-paper); }
 .ai-panel { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--archive-paper); }
 .ai-head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 20px; background: #fffefa; }
 /* #ifndef H5 */
@@ -967,22 +946,25 @@ function assistantKeys(event) {
 .ai-meal-actions { display: flex; flex-shrink: 0; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--archive-line); background: #fffefa; }
 .ai-swap { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 48px; margin: 0; padding: 0 20px; border: 1px solid var(--archive-olive); border-radius: 24px; background: transparent; color: var(--archive-olive); font-size: 15px; }
 .ai-swap-hint { color: var(--archive-soft); font-size: 12px; line-height: 1.6; }
-.ai-composer { display: flex; flex-shrink: 0; align-items: center; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--archive-line); background: #fffefa; }
-.ai-composer-field { display: flex; align-items: center; flex: 1; min-width: 0; border: 1px solid #cbd2c7; border-radius: 12px; background: var(--archive-paper); }
+.ai-composer { display: flex; flex-shrink: 0; align-items: flex-end; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--archive-line); background: #fffefa; }
+.ai-composer-field { display: flex; flex-direction: column; align-items: stretch; flex: 1; min-width: 0; border: 1px solid #cbd2c7; border-radius: 12px; background: var(--archive-paper); }
 .ai-composer-input { width: 100%; height: 48px; min-width: 0; padding: 0 12px; font-size: 16px; color: var(--archive-ink); }
 .ai-composer-photo, .ai-send { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex: 0 0 48px; margin: 0; padding: 0; border-radius: 12px; }
 .ai-composer-photo { background: var(--archive-olive-soft); }
-.ai-voice-button { display: flex; align-items: center; justify-content: center; flex: 0 0 48px; height: 48px; margin: 0; padding: 0; border: 1px solid #aebc9a; border-radius: 0; color: var(--archive-olive); background: var(--archive-olive-soft); font-size: 13px; }
-.ai-voice-active { color: #fffaf0; background: var(--archive-tomato); border-color: var(--archive-tomato); }
+.ai-voice-button { display: flex; flex: 0 0 48px; align-items: center; justify-content: center; box-sizing: border-box; width: 48px; height: 48px; margin: 0; padding: 0; border: 1px solid #9aab8b; border-radius: 50%; color: var(--archive-olive); background: #e6ecdc; }
+.ai-voice-icon { width: 25px; height: 25px; }
+.ai-voice-active { background: var(--archive-tomato); border-color: var(--archive-tomato); box-shadow: 0 0 0 4px rgba(191, 75, 52, .16); }
+.ai-voice-active .ai-voice-icon { filter: brightness(0) invert(1); }
 .ai-voice-button[disabled] { opacity: .48; }
 .ai-voice-button:focus-visible { outline: 2px solid var(--archive-olive); outline-offset: 2px; }
 .ai-voice-status { flex-shrink: 0; padding: 10px 16px; border-top: 1px dashed #b6c0a3; color: var(--archive-olive); background: #f9f5e7; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .ai-voice-error { color: var(--archive-tomato); }
 .ai-send { background: var(--archive-olive); }
-.ai-attach { display: flex; flex-shrink: 0; align-items: center; gap: 10px; padding: 8px 16px; background: #fffefa; }
-.ai-attach-thumb { width: 48px; height: 48px; border-radius: 8px; }
-.ai-attach-name { flex: 1; color: var(--archive-soft); font-size: 14px; }
-.ai-attach-clear { display: flex; align-items: center; min-height: 48px; padding: 0 12px; color: var(--archive-tomato); font-size: 14px; }
+.ai-attach { display: flex; align-items: center; padding: 10px 12px 0; }
+.ai-attach-thumb-wrap { position: relative; width: 56px; height: 56px; flex: 0 0 56px; }
+.ai-attach-thumb { display: block; width: 56px; height: 56px; border-radius: 12px; background: #ece8df; }
+.ai-attach-clear { position: absolute; top: -8px; right: -8px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1px solid #d5cfbf; border-radius: 50%; background: #fffdf8; color: var(--archive-ink); box-shadow: 0 1px 2px rgba(37, 44, 37, .16); cursor: pointer; }
+.ai-attach-clear-icon { font-size: 16px; font-weight: 600; line-height: 1; }
 .disabled { opacity: .48; }
 
 .ai-panel { height: 100vh; height: 100dvh; outline: none; }
@@ -1012,7 +994,7 @@ function assistantKeys(event) {
 .ai-composer-field { border-color: #ddd5c6; background: #fffdf8; }
 .ai-composer-input { height: 48px; font-size: 14px; }
 .ai-send { border-radius: 11px; }
-@media (min-width: 700px) { .ai-overlay { align-items: center; justify-content: center; padding: 24px; background: rgba(36,31,23,.5); } .ai-panel { max-width: 620px; height: min(820px,92dvh); border-radius: 16px; } }
+@media (min-width: 700px) { .ai-overlay { align-items: center; justify-content: center; padding: 24px; background: rgba(36,31,23,.5); } .ai-panel { max-width: 620px; height: 82vh; height: min(820px,92dvh); border-radius: 16px; } }
 
 .ai-overlay { background: #1d3029b8; backdrop-filter: blur(4px); }
 .ai-panel { border: 1px solid #293c2a; border-radius: 0; background: #f9f5e7; box-shadow: 7px 0 0 #d6be80; }

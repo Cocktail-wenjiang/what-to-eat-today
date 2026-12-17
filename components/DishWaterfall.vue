@@ -88,8 +88,8 @@ function save(recipe) {
 .dish-card:nth-child(3n) { background: #f5e5cf; }
 .dish-open { display: block; width: 100%; padding: 0; margin: 0; border-radius: 0; background: transparent; text-align: left; }
 .dish-media { position: relative; height: 0; overflow: hidden; background: #e1dbc9; }
-.dish-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; transition: transform .6s; }
-.dish-placeholder { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; height: 100%; background: #e1dbc9; }
+.dish-photo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: block; width: 100%; height: 100%; transition: transform .6s; }
+.dish-placeholder { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; justify-content: center; align-items: center; height: 100%; background: #e1dbc9; }
 .dish-placeholder image { width: 40px; height: 40px; opacity: .4; }
 .dish-duration { position: absolute; left: 8px; bottom: 10px; display: flex; align-items: center; gap: 5px; padding: 5px 8px; background: #fffaf0e8; color: #354832; font-size: 10px; transform: rotate(-3deg); }
 .dish-duration image { width: 12px; height: 12px; }

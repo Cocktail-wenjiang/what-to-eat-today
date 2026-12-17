@@ -10,11 +10,12 @@
  * 说明：数据链路（云函数 / 云库直连 / 本地兜底）属于实现细节，
  * 只在本函数内部由 api/client.js 处理，不向上层组件暴露、也不渲染给用户。
  */
-import { reactive, ref, computed, watch } from 'vue'
+import { reactive, ref, computed, watch, effectScope } from 'vue'
 import {
 	requestHistory,
 	parseNaturalLanguage,
-	recordRecommendationHistory
+	recordRecommendationHistory,
+	LOCAL_HISTORY_LIMIT
 } from '../api/client.js'
 import { requestMealPlan } from '../api/mealPlan.js'
 import { validateForm, toRequestPayload } from '../utils/validators.js'
@@ -43,10 +44,105 @@ function loadDraft() {
 	}
 }
 
+const aiMode = ref('meal')
+const aiOpen = ref(false)
+const aiUnread = ref(false)
+const conditionAiParsing = ref(false)
+const conditionAiMessage = ref('')
+const conditionAiError = ref(false)
+const conditionAiMessages = ref([])
+let aiMessageSeed = 0
+let aiChatHydrated = false
+let sharedMeal = null
+const AI_CHAT_KEY = 'what-to-eat:condition-ai-chat-v1'
+const MAX_STORED_AI_MESSAGES = 30
+
+function readAiChat() {
+	if (typeof uni === 'undefined') return null
+	try {
+		const raw = uni.getStorageSync(AI_CHAT_KEY)
+		if (!raw) return null
+		const value = typeof raw === 'string' ? JSON.parse(raw) : raw
+		return value && typeof value === 'object' ? value : null
+	} catch {
+		return null
+	}
+}
+
+function saveAiChat() {
+	if (typeof uni === 'undefined') return
+	const messages = conditionAiMessages.value
+		.filter((item) => !item.pending && (item.text || item.dishes?.length || item.suggestions?.length))
+		.slice(-MAX_STORED_AI_MESSAGES)
+		.map((item) => ({
+			id: item.id,
+			role: item.role,
+			text: item.text || '',
+			image: item.image && !/^(blob:|data:)/.test(item.image) ? item.image : '',
+			error: Boolean(item.error),
+			degraded: Boolean(item.degraded),
+			dishes: item.dishes || [],
+			suggestions: item.suggestions || []
+		}))
+	try {
+		if (!messages.length && !conditionAiMessage.value && !conditionAiError.value && aiMode.value === 'meal') {
+			uni.removeStorageSync(AI_CHAT_KEY)
+			return
+		}
+		uni.setStorageSync(AI_CHAT_KEY, JSON.stringify({
+			mode: aiMode.value,
+			messages,
+			message: conditionAiMessage.value,
+			error: conditionAiError.value
+		}))
+	} catch {
+		/* 本机存储不可用时只保留当前会话 */
+	}
+}
+
+function hydrateAiChat() {
+	if (aiChatHydrated) return
+	aiChatHydrated = true
+	const saved = readAiChat()
+	if (saved) {
+		if (saved.mode === 'meal' || saved.mode === 'conditions') aiMode.value = saved.mode
+		if (Array.isArray(saved.messages)) {
+			const restored = saved.messages
+				.filter((item) => item && (item.role === 'user' || item.role === 'assistant') && typeof item.text === 'string')
+				.slice(-MAX_STORED_AI_MESSAGES)
+				.map((item) => ({
+					id: Number(item.id) || ++aiMessageSeed,
+					role: item.role,
+					text: item.text,
+					image: typeof item.image === 'string' ? item.image : '',
+					error: Boolean(item.error),
+					degraded: Boolean(item.degraded),
+					pending: false,
+					dishes: Array.isArray(item.dishes) ? item.dishes : [],
+					suggestions: Array.isArray(item.suggestions) ? item.suggestions : []
+				}))
+			conditionAiMessages.value = restored
+			aiMessageSeed = restored.reduce((max, item) => Math.max(max, item.id), aiMessageSeed)
+		}
+		if (typeof saved.message === 'string') conditionAiMessage.value = saved.message
+		conditionAiError.value = Boolean(saved.error)
+	}
+	effectScope(true).run(() => {
+		watch([aiMode, conditionAiMessages, conditionAiMessage, conditionAiError], saveAiChat, { deep: true })
+	})
+}
+
+function getSharedMeal() {
+	if (!sharedMeal) sharedMeal = useMealConversation()
+	return sharedMeal
+}
+
 export function useRecommendation() {
+	hydrateAiChat()
 	const form = reactive(loadDraft())
 	const errors = reactive({})
 	const results = ref([])
+	const planSummary = ref('')
 	const history = ref([])
 	const loading = ref(false)
 	const historyLoading = ref(false)
@@ -55,19 +151,6 @@ export function useRecommendation() {
 	const errorMessage = ref('')
 	const usedMode = ref('')
 	const hasSubmitted = ref(false)
-	const conditionAiParsing = ref(false)
-	const conditionAiMessage = ref('')
-	const conditionAiError = ref(false)
-	/**
-	 * AI 对话消息流。
-	 * 每项：{ id, role: 'user'|'assistant', text, image, error, pending }
-	 *  - image   仅用户消息可能有（本地路径，供气泡内预览，**不进历史**）
-	 *  - error   AI 回话失败，界面用弱化样式呈现，且**不进历史**
-	 *  - pending 等待回话中的占位气泡（界面渲染「正在想…」）
-	 */
-	const conditionAiMessages = ref([])
-	/** 消息自增 id，用于列表 key（比 index 稳定，插入/清空都不会错位） */
-	let aiMessageSeed = 0
 
 	/** 表单草稿持久化：输入即存，避免误返回/刷新丢失 */
 	watch(
@@ -87,7 +170,7 @@ export function useRecommendation() {
 		if (status.value === 'loading') return '正在匹配菜谱…'
 		if (status.value === 'error') return errorMessage.value
 		if (status.value === 'empty') return '没有同时满足条件的菜谱，试试放宽用时或换个口味'
-		if (status.value === 'success') return `已为你匹配到 ${results.value.length} 道菜谱`
+		if (status.value === 'success') return planSummary.value || `已为你匹配到 ${results.value.length} 道菜谱`
 		return '填写你的需求，开始一次匹配'
 	})
 
@@ -105,6 +188,7 @@ export function useRecommendation() {
 
 	/** 提交推荐请求 */
 	async function submit() {
+		if (loading.value) return
 		resetErrors()
 		const { valid, errors: found } = validateForm(form)
 		if (!valid) {
@@ -119,6 +203,7 @@ export function useRecommendation() {
 		errorMessage.value = ''
 		hasSubmitted.value = true
 		results.value = []
+		planSummary.value = ''
 
 		try {
 			const payload = toRequestPayload(form)
@@ -129,8 +214,12 @@ export function useRecommendation() {
 				preference: payload.preference,
 				avoid: payload.allergy
 			})
+			if (!['OK', 'NO_MATCH'].includes(response.status)) {
+				throw new Error(response.message || '这次菜单还没安排完整，请重试')
+			}
 
 			results.value = response.recommendations || []
+			planSummary.value = response.message || ''
 			usedMode.value = response.mode || 'ai-meal-plan'
 			status.value = results.value.length ? 'success' : 'empty'
 
@@ -230,8 +319,7 @@ export function useRecommendation() {
 		}
 	}
 
-	const aiMode = ref('meal')
-	const meal = useMealConversation()
+	const meal = getSharedMeal()
 	const aiMessages = computed(() => aiMode.value === 'meal' ? meal.messages.value : conditionAiMessages.value)
 	const aiParsing = computed(() => aiMode.value === 'meal' ? meal.parsing.value : conditionAiParsing.value)
 	const aiMessage = computed(() => aiMode.value === 'meal' ? meal.message.value : conditionAiMessage.value)
@@ -242,30 +330,35 @@ export function useRecommendation() {
 		if (mode === 'meal' || mode === 'conditions') aiMode.value = mode
 	}
 	function resetAiChat() {
+		aiUnread.value = false
 		if (aiMode.value === 'meal') meal.reset()
 		else resetConditionChat()
 	}
 	/** 放弃等待：只停止界面等待，迟到结果按任务编号丢弃 */
 	function cancelAi() {
+		aiUnread.value = false
 		return aiMode.value === 'meal' ? meal.cancel() : false
 	}
 	/** 就地重试上一条：换一道按键发起的仍按换一道重发，其余按原文重发 */
-	function retryAi() {
+	async function retryAi() {
 		if (aiMode.value !== 'meal') return null
 		const lastUser = [...meal.messages.value].reverse().find((m) => m.role === 'user')
 		if (!lastUser) return null
-		if (lastUser.text === '换一道') return meal.send({ action: 'swap' })
-		return meal.send({ text: lastUser.text })
+		const result = lastUser.text === '换一道' ? await meal.send({ action: 'swap' }) : await meal.send({ text: lastUser.text })
+		if (!aiOpen.value) aiUnread.value = true
+		return result
 	}
 	async function sendAiMessage(payload = {}) {
-		return aiMode.value === 'meal' ? meal.send(payload) : sendConditionMessage(payload)
+		const result = aiMode.value === 'meal' ? await meal.send(payload) : await sendConditionMessage(payload)
+		if (!aiOpen.value) aiUnread.value = true
+		return result
 	}
 
-	/** 加载历史记录 */
+	/** 加载历史记录（读取本机保留的全部记录，首页只截取前 3 条展示） */
 	async function loadHistory() {
 		historyLoading.value = true
 		try {
-			const { list } = await requestHistory(10)
+			const { list } = await requestHistory(LOCAL_HISTORY_LIMIT)
 			history.value = list
 		} finally {
 			historyLoading.value = false
@@ -286,6 +379,7 @@ export function useRecommendation() {
 		Object.assign(form, DEFAULT_FORM)
 		resetErrors()
 		results.value = []
+		planSummary.value = ''
 		status.value = 'idle'
 		errorMessage.value = ''
 		hasSubmitted.value = false
@@ -304,6 +398,7 @@ export function useRecommendation() {
 		form,
 		errors,
 		results,
+		planSummary,
 		history,
 		loading,
 		historyLoading,
@@ -317,6 +412,8 @@ export function useRecommendation() {
 		aiError,
 		aiMessages,
 		aiMode,
+		aiOpen,
+		aiUnread,
 		aiCanSwap,
 		/** 刷新后的一次性提示：上次任务没跑完，且不会恢复 */
 		restoreNotice: meal.restoreNotice,

@@ -11,10 +11,10 @@
      <text class="journal-index-title">这本手帐里</text>
      <button role="button" tabindex="0" class="journal-tab" :class="{ active: activeTab === 'favorites' }" @tap="activeTab = 'favorites'"><view><image src="/static/icons/heart.svg" mode="aspectFit" /><text>心动收藏</text></view><text class="journal-count">{{ favoriteCount }}</text></button>
      <button role="button" tabindex="0" class="journal-tab" :class="{ active: activeTab === 'custom' }" @tap="activeTab = 'custom'"><view><image src="/static/icons/book-open-muted.svg" mode="aspectFit" /><text>我的拿手菜</text></view><text class="journal-count">{{ customRecipes.length }}</text></button>
-     <button role="button" tabindex="0" class="journal-tab" :class="{ active: activeTab === 'history' }" @tap="activeTab = 'history'"><view><image src="/static/icons/clock.svg" mode="aspectFit" /><text>最近的菜单</text></view><text class="journal-count">{{ history.length }}</text></button>
+     <button role="button" tabindex="0" class="journal-tab" :class="{ active: activeTab === 'history' }" @tap="activeTab = 'history'"><view><image src="/static/icons/clock.svg" mode="aspectFit" /><text>历史菜谱记录</text></view><text class="journal-count">{{ history.length }}</text></button>
      <view class="journal-memo"><text>给自己的小提醒</text><text>认真吃饭，<text>也是在认真生活。</text></text><text>♡</text></view>
     </view>
-    <view class="journal-pages"><view class="journal-page-heading"><text class="scrap-heading">{{ activeTab === 'favorites' ? '攒下每一口喜欢。' : activeTab === 'custom' ? '家的味道，有迹可循。' : '这些日子，吃得不错。' }}</text><text class="journal-bookmark">{{ activeTab === 'favorites' ? 'FAVORITES' : activeTab === 'custom' ? 'MY RECIPES' : 'RECENT MEALS' }}</text></view>
+    <view class="journal-pages"><view class="journal-page-heading"><text class="scrap-heading">{{ activeTab === 'favorites' ? '攒下每一口喜欢。' : activeTab === 'custom' ? '家的味道，有迹可循。' : '这些日子，吃得不错。' }}</text><text class="journal-bookmark">{{ activeTab === 'favorites' ? 'FAVORITES' : activeTab === 'custom' ? 'MY RECIPES' : 'MEAL HISTORY' }}</text></view>
    <view v-show="activeTab === 'favorites'" class="me-section"><view v-if="favoriteRecipes.length" class="section-heading"><text class="section-copy">留住每一个想吃的瞬间</text><button role="button" tabindex="0" class="section-action" @tap="openFavorites">查看全部<image src="/static/icons/chevron-right.svg" mode="aspectFit" /></button></view><DishWaterfall v-if="favoriteRecipes.length" :recipes="favoriteRecipes" @detail="activeRecipe = $event" /><view v-else class="me-empty"><view class="empty-book"><image src="/static/icons/heart.svg" mode="aspectFit" /></view><text class="empty-title">你的口味，值得被记住。</text><text class="empty-copy">在菜谱上点一下爱心，
 慢慢攒一本自己的私房菜单。</text><button role="button" tabindex="0" class="empty-action" @tap="openLibrary">去发现喜欢的菜<image src="/static/icons/chevron-right.svg" mode="aspectFit" /></button></view></view>
    <view v-show="activeTab === 'custom'" class="me-section">
@@ -23,7 +23,7 @@
     <view v-else class="me-empty"><view class="empty-book"><image src="/static/icons/book-open-muted.svg" mode="aspectFit" /></view><text class="empty-title">第一道拿手菜，等你来记录。</text><text class="empty-copy">写下自己的食材搭配和做法，
 照片与菜谱只保存在当前设备。</text><button role="button" tabindex="0" class="empty-action" @tap="editorOpen = true">添加我的菜谱<text>＋</text></button></view>
    </view>
-   <view v-show="activeTab === 'history'" class="me-section history-section"><text v-if="historyLoading" class="history-state">正在翻看最近的菜单…</text><view v-else-if="!history.length" class="me-empty"><image class="history-empty-icon" src="/static/icons/book-open-muted.svg" mode="aspectFit" /><text class="empty-title">下一餐，就是新的开始。</text><text class="empty-copy">完成一次条件推荐，
+   <view v-show="activeTab === 'history'" class="me-section history-section"><text v-if="historyLoading" class="history-state">正在翻看历史菜谱记录…</text><view v-else-if="!history.length" class="me-empty"><image class="history-empty-icon" src="/static/icons/book-open-muted.svg" mode="aspectFit" /><text class="empty-title">下一餐，就是新的开始。</text><text class="empty-copy">完成一次条件推荐，
 这顿饭的安排就会记在这里。</text><button role="button" tabindex="0" class="empty-action" @tap="goHome">去安排一餐</button></view><view v-else class="history-list"><view v-for="item in history" :key="item.id || item.createdAt" class="history-item"><view class="history-topline"><text class="history-time">{{ formatTime(item.createdAt) }}</text><text class="history-mode">{{ modeLabel(item.mode) }}</text></view><text class="history-results">{{ resultNames(item) }}</text><view class="history-bottom"><text class="history-conditions">{{ preferenceSummary(item) }}</text><button role="button" tabindex="0" class="history-replay" @tap="replay(item)">再用这组条件<image src="/static/icons/chevron-right.svg" mode="aspectFit" /></button></view></view></view></view>
 
     </view>
@@ -41,7 +41,7 @@ import { onBackPress, onLoad } from '@dcloudio/uni-app'
 import { useFavorites } from '../../composables/useFavorites.js'
 import { useRecommendation } from '../../composables/useRecommendation.js'
 import { ensureRecipePool } from '../../api/client.js'
-import { formatTime, modeLabel } from '../../utils/format.js'
+import { formatTime, modeLabel, preferenceSummary, resultNames } from '../../utils/format.js'
 import DishWaterfall from '../../components/DishWaterfall.vue'
 import RecipeDetail from '../../components/RecipeDetail.vue'
 import RecipeEditor from '../../components/RecipeEditor.vue'
@@ -70,6 +70,7 @@ onMounted(async () => {
 
 onLoad((options) => {
 	if (options?.tab === 'custom') activeTab.value = 'custom'
+	if (options?.tab === 'history') activeTab.value = 'history'
 })
 
 function openLibrary() {
@@ -100,17 +101,6 @@ async function deleteCustomRecipe(recipe) {
 	if (isFavorite(recipe.recipeId)) toggleFavorite(recipe.recipeId)
 	activeRecipe.value = null
 	recipes.value = recipes.value.filter((item) => item.recipeId !== recipe.recipeId)
-}
-
-function preferenceSummary(item) {
-	const parts = [`${item.servings} 人`, `${item.maxMinutes} 分钟`, item.preference || '不限']
-	if (item.allergy) parts.push(`忌 ${item.allergy}`)
-	return parts.join(' · ')
-}
-
-function resultNames(item) {
-	const names = (item.recommendations || []).map((recipe) => recipe.name).filter(Boolean)
-	return names.length ? names.join('、') : '当次没有匹配菜谱'
 }
 
 async function replay(item) {

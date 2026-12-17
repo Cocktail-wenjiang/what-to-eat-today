@@ -30,6 +30,18 @@ export function removeWheelOption(options, index) {
 	return current.filter((_, itemIndex) => itemIndex !== index)
 }
 
+/** 把选项从 fromIndex 移到 toIndex（原位插入，其余项顺延），越界或原地不动时原样返回。 */
+export function moveWheelOption(options, fromIndex, toIndex) {
+	const current = normalizeWheelOptions(options)
+	if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex)) return current
+	if (fromIndex < 0 || fromIndex >= current.length || toIndex < 0 || toIndex >= current.length) return current
+	if (fromIndex === toIndex) return current
+	const next = current.slice()
+	const [moved] = next.splice(fromIndex, 1)
+	next.splice(toIndex, 0, moved)
+	return next
+}
+
 /** 从候选项中等概率抽一个，兼容旧调用留下的第二个“上一项”参数。 */
 export function pickRandomItem(items, randomOrPrevious = Math.random, maybeRandom) {
 	if (!Array.isArray(items) || !items.length) return null

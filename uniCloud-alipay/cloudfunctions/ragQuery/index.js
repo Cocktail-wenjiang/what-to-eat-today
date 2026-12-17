@@ -36,10 +36,9 @@ const LIMITS = {
  */
 const DEFAULT_BASE_URL = 'https://api.hcnsec.cn/v1'
 /**
- * 默认模型：与 aiParseRequest 保持一致（MiniMax-M3.1-Flash）。
- * 文本路径实测 1.3~1.6 s 返回，识图与长文本生成更慢，故两处超时预算不同。
+ * 默认对话模型（config.local.js 未配置时的兜底）。
  */
-const DEFAULT_MODEL = 'MiniMax-M3.1-Flash'
+const DEFAULT_MODEL = 'qwen4-35b-a3b'
 
 const SYSTEM_PROMPT = [
   '你是「今天吃什么」的厨房小助手，以饮食、烹饪、食材、菜谱创新和营养常识为主。你温和、亲切、有生活气息，像一位会做饭也愿意听人说话的朋友。',
@@ -171,7 +170,7 @@ function readLocalConfig() {
  * 读取模型服务配置。优先级：环境变量 > config.local.js > 内置默认。
  * 密钥优先级：DASHSCOPE_API_KEY → AI_API_KEY → OPENAI_API_KEY → 本地文件
  * 地址优先级：AI_API_URL → OPENAI_BASE_URL → 本地文件 → 默认网关
- * 模型优先级：AI_MODEL → 本地文件 → 默认 MiniMax-M3.1-Flash
+ * 模型优先级：AI_MODEL → 本地文件 → 默认模型
  */
 function readConfig(env = (typeof process !== 'undefined' && process.env) || {}) {
   const local = readLocalConfig()
@@ -180,7 +179,8 @@ function readConfig(env = (typeof process !== 'undefined' && process.env) || {})
     baseUrl: firstNonEmpty(env.AI_API_URL, env.AI_BASE_URL, env.OPENAI_BASE_URL, local.baseUrl, DEFAULT_BASE_URL),
     model: firstNonEmpty(env.AI_MODEL, local.model, DEFAULT_MODEL),
     fallbackModel: firstNonEmpty(env.AI_FALLBACK_MODEL, local.fallbackModel),
-    visionModel: firstNonEmpty(env.AI_VISION_MODEL, local.visionModel, 'sensenova-6.8-flash'),
+    // 识图模型：与对话模型统一。
+    visionModel: firstNonEmpty(env.AI_VISION_MODEL, local.visionModel, 'qwen4-35b-a3b'),
     searchMode: firstNonEmpty(env.QA_SEARCH_MODE, local.searchMode, 'auto'),
     searchApiKey: firstNonEmpty(env.QA_SEARCH_API_KEY, env.TAVILY_API_KEY, local.searchApiKey),
     searchApiUrl: firstNonEmpty(env.QA_SEARCH_API_URL, local.searchApiUrl, 'https://api.tavily.com/search')
@@ -687,10 +687,3 @@ function createHandler({ getConfig = readConfig, request = postJson, audit = (en
 exports.main = createHandler()
 exports.createHandler = createHandler
 exports.readConfig = readConfig
-
-/**
- * 仅供本地测试使用（`tools/probe-ai.cjs` / `tests/*.mjs` require 本文件时可直接取到）。
- * uniCloud 运行时不读取除 `main` 之外的导出，不影响线上行为。
- */
-exports.__internal = { guardAnswer, buildFallbackAnswer, DEFLECTION, LEAK_PATTERNS,
-  search, renderContextBlock, pickCited }

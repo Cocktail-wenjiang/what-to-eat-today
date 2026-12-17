@@ -87,15 +87,10 @@ const LIMITS = {
 /** 默认网关与模型（与 aiParseRequest 同源，换网关只改这里或环境变量） */
 const DEFAULT_BASE_URL = 'https://api.hcnsec.cn/v1'
 /**
- * 识图模型。
- *
- * 2026-11-10 在同一张菜品图上实测（tools/probe-vision.mjs）：
- *   sensenova-6.8-flash   10.6 s，直接给出合法 JSON，无多余叙述  ← 采用
- *   MiniMax-M3.1-Flash    超过 120 s 未返回（该模型强制长推理，识图档位不稳定）
- * 归纳任务同样用它：实测 6 s 出结构化 JSON，比换模型省一次鉴权与连接开销。
+ * 识图与归纳模型。
  */
-const DEFAULT_VISION_MODEL = 'sensenova-6.8-flash'
-const DEFAULT_EXTRACT_MODEL = 'sensenova-6.8-flash-lite'
+const DEFAULT_VISION_MODEL = 'qwen4-35b-a3b'
+const DEFAULT_EXTRACT_MODEL = 'qwen4-35b-a3b'
 
 /**
  * 识图提示词。
@@ -898,24 +893,6 @@ function failResult(status, message, meta) {
   return { ok: false, status, ingredients: [], dishes: [], message, meta }
 }
 
-/**
- * 把结构化结果渲染成固定文本格式（CLI 演示、日志、以及客户端不支持富渲染时的兜底）。
- * 格式固定：食材一行，每道菜一段（菜名/用时/难度 → 用到 → 步骤 → 来源）。
- */
-function toPlainText(result) {
-  if (!result.ok) return `【${result.status}】${result.message}`
-  const lines = [`食材：${result.ingredients.map((item) => (item.amount ? `${item.name}（${item.amount}）` : item.name)).join('、')}`]
-  result.dishes.forEach((dish, index) => {
-    const head = [`${index + 1}. ${dish.name}`, dish.minutes ? `${dish.minutes} 分钟` : '', dish.difficulty].filter(Boolean).join(' · ')
-    lines.push('', head)
-    if (dish.uses.length) lines.push(`   用到：${dish.uses.join('、')}`)
-    dish.steps.forEach((step, stepIndex) => lines.push(`   ${stepIndex + 1}) ${step}`))
-    if (dish.tips) lines.push(`   要点：${dish.tips}`)
-    lines.push(`   来源：${dish.source.title} ${dish.source.url}`)
-  })
-  return lines.join('\n')
-}
-
 function normalizeImage(value) {
   const raw = typeof value === 'string' ? value.trim() : ''
   if (!raw) return { error: '没有收到图片' }
@@ -1083,27 +1060,4 @@ exports.main = async (event) => {
 
   meta.ms = Date.now() - t0
   return okResult(normalized.list, extracted.dishes, meta)
-}
-
-/**
- * 仅供本地测试：tests/ 与 tools/vision 直接 require 本文件取内部函数。
- * uniCloud 运行时不读 main 之外的导出。
- */
-exports.__internal = {
-  normalizeIngredients,
-  rankResults,
-  search360,
-  searchSogou,
-  searchBing,
-  fetchPage,
-  isRecipeText,
-  isRecipeText,
-  normalizeUrl,
-  buildQueries,
-  toPlainText,
-  htmlToText,
-  extractJson,
-  PRIVACY_PATTERN,
-  NON_FOOD,
-  LIMITS
 }

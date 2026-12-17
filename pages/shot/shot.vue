@@ -260,15 +260,15 @@ function openSource(source) {
 .shot-hint { display: block; margin-top: 11px; color: var(--archive-soft); font-size: 12px; line-height: 1.9; }
 .shot-stage { margin: 0 22px; }
 .shot-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 330px; width: 100%; margin: 0; padding: 0; overflow: hidden; border-radius: 15px; background: #eee5d5; cursor: pointer; }
-.shot-drop-photo { position: absolute; inset: 0; width: 100%; height: 100%; }
-.shot-drop-shade { position: absolute; inset: 0; background: rgba(250,246,236,.83); }
+.shot-drop-photo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
+.shot-drop-shade { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(250,246,236,.83); }
 .shot-camera { position: relative; display: flex; align-items: center; justify-content: center; width: 66px; height: 66px; margin-bottom: 6px; border: 1px solid #b8b2a2; border-radius: 18px; background: rgba(250,248,242,.8); }
 .shot-camera image, .shot-camera uni-image { width: 30px; height: 30px; }
 .shot-drop-title { position: relative; color: var(--archive-ink); font-size: 17px; font-weight: 600; }
 .shot-drop-hint { position: relative; color: #625b4f; font-size: 11px; }
 .shot-preview { position: relative; height: 330px; overflow: hidden; border-radius: 15px; }
 .shot-photo { width: 100%; height: 100%; }
-.shot-photo-veil { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; background: rgba(35,30,23,.45); }
+.shot-photo-veil { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; background: rgba(35,30,23,.45); }
 .shot-dots { display: flex; gap: 6px; }
 .shot-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: shot-pulse 1s ease-in-out infinite; }
 .shot-dot:nth-child(2) { animation-delay: .15s; }

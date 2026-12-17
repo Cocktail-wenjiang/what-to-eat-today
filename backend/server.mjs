@@ -4,12 +4,11 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
-import { readModelConfig } from '../server/model-config.mjs'
+import { readModelConfig, readMealModelConfig } from '../server/model-config.mjs'
 import { MODEL_CHAIN } from '../server/meal-planner/config.mjs'
 import { createMealPlanService } from '../server/mealPlanService.mjs'
 import { createBudgetedChat } from '../server/mealModel.mjs'
 import rag from '../uniCloud-alipay/cloudfunctions/ragQuery/index.js'
-import { recommendByRules } from '../api/ruleEngine.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = Number(process.env.BACKEND_PORT || 8787)
@@ -98,9 +97,11 @@ async function serveMedia(req, res, fileName) {
 }
 
 async function createMealService() {
-	const config = readModelConfig()
+	const config = readMealModelConfig()
 	const model = process.env.LAB7_MODEL || config.model
-	const chat = createBudgetedChat({ config, models: model ? [model] : MODEL_CHAIN })
+	const chat = createBudgetedChat({
+		config, models: model ? [model, ...MODEL_CHAIN.filter((m) => m !== model)] : MODEL_CHAIN
+	})
 	return createMealPlanService({ chat, secret: MEAL_SECRET })
 }
 
@@ -126,18 +127,6 @@ const server = http.createServer(async (req, res) => {
 		}
 		if (req.method === 'GET' && pathname === '/api/recipes') {
 			sendJson(res, 200, { recipes: await loadRecipes() })
-			return
-		}
-		if (req.method === 'POST' && pathname === '/api/recommend') {
-			const request = await readJsonBody(req)
-			const recipes = await loadRecipes()
-			const result = recommendByRules(recipes, request)
-			sendJson(res, 200, {
-				id: null,
-				recommendations: result.recommendations,
-				mode: result.mode,
-				channel: 'backend'
-			})
 			return
 		}
 		if (req.method === 'GET' && pathname.startsWith('/media/')) {
